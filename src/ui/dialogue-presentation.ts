@@ -1,4 +1,4 @@
-import { colorForOwner } from "../game/team-colors";
+import { colorForUnit, colorForOwner } from "../game/team-colors";
 import type { Campaign, Unit } from "../game/types";
 import type { DialogueLine } from "../data/prologue";
 import { storyUnit } from "../game/prologue";
@@ -74,7 +74,7 @@ export function dialogueCast(
       name: u?.name ?? "La sorcière",
       asset,
       side,
-      teamColor: u ? colorForOwner(s.teamColors, u.owner) : undefined,
+      teamColor: u ? colorForUnit(s.teamColors, u) : undefined,
     };
     if (i === index) current = key;
   }

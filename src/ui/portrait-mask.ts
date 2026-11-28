@@ -42,6 +42,20 @@ export function portraitBackdropMask(
   // Explicit eye contours from the unchanged C03/C04/C06 originals. These dark
   // marks touch the exterior and must not be traversed by the backdrop flood.
   const eyes: Record<string, number[][]> = {
+    N01: [
+      [0.25, 0.23],
+      [0.63, 0.22],
+      [0.71, 0.43],
+      [0.43, 0.57],
+      [0.29, 0.45],
+    ],
+    N03: [
+      [0.25, 0.23],
+      [0.63, 0.22],
+      [0.71, 0.43],
+      [0.43, 0.57],
+      [0.29, 0.45],
+    ],
     C03: [
       [0.225, 0.28],
       [0.28, 0.28],
@@ -66,8 +80,12 @@ export function portraitBackdropMask(
   };
   const polygon = eyes[portraitId];
   if (polygon)
-    for (let y = 0; y < height * 0.4; y++)
-      for (let x = 0; x < width * 0.5; x++) {
+    for (let y = 0; y < height * (portraitId.startsWith("N") ? 0.62 : 0.4); y++)
+      for (
+        let x = 0;
+        x < width * (portraitId.startsWith("N") ? 0.8 : 0.5);
+        x++
+      ) {
         const px = x / width,
           py = y / height;
         let inside = false;

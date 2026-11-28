@@ -54,6 +54,16 @@ export function campLowWalls(
     if ((north || south) && (west || east))
       c.drawImage(stone, 340, 65, 96, 80, x, y, 64, 64);
     const top = campWallTopCells.has(p.y * scene.width + p.x + 1) ? 46 : 16;
+    if (top === 16) {
+      c.save();
+      c.beginPath();
+      c.rect(x, y, 64, top);
+      c.clip();
+      c.drawImage(horizontal, x % 128, 0, 64, 46, x, y, 64, top);
+      c.fillStyle = "#e2d2aa90";
+      c.fillRect(x, y, 64, 2);
+      c.restore();
+    }
     if (top === 16 || !south) {
       c.fillStyle = face;
       c.fillRect(x, y + top, 64, 64 - top);

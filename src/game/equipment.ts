@@ -13,6 +13,7 @@ export function requireOwnTurn(s: Campaign, u: Unit) {
     s.scene ||
     u.hp <= 0 ||
     u.owner === 0 ||
+    u.campAlly ||
     u.owner !== s.active ||
     current(s)?.id !== u.id
   )

@@ -9,6 +9,7 @@ import baseCombatAnchors from "../assets/tactical/combat-anchors.json";
 import { visualClasses } from "./visual-classes";
 import { recoloredImage, recolorSettings } from "./recolor";
 import {
+  colorForUnit,
   colorForOwner,
   type TeamColor,
   type TeamColors,
@@ -396,7 +397,7 @@ export async function warmSprites(
           64,
           64,
           true,
-          colorForOwner(colors, unit.owner),
+          colorForUnit(colors, unit),
           "world",
         );
 }

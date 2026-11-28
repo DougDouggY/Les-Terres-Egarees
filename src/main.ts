@@ -539,6 +539,8 @@ function chapterCinematic() {
       chapterFrame = null;
       busy = false;
       if (finished === "meeting") E.merge(s);
+      if (finished === "c2-camp-return")
+        focusToken = `${s.active}:${E.current(s)?.id}:${E.front(s).round}`;
       if (finished === "c1-recruit") {
         delete s.forestChapter!.talkActorId;
         origin = null;
@@ -638,13 +640,14 @@ function nextScene() {
   } else cinematic();
 }
 function portrait(u: Unit, large = false) {
-  return `<div class="portrait ${large ? "large" : ""}">${portraitMarkup(unitPortrait(state ?? undefined, u), u.name, false, E.colorForOwner(state?.teamColors ?? E.defaultTeamColors, u.owner))}</div>`;
+  return `<div class="portrait ${large ? "large" : ""}">${portraitMarkup(unitPortrait(state ?? undefined, u), u.name, false, E.colorForUnit(state?.teamColors ?? E.defaultTeamColors, u))}</div>`;
 }
 function canManageCharacter(u: Unit) {
   return (
     !!state &&
     !busy &&
     E.controlsOwner(u.owner) &&
+    !u.campAlly &&
     u.owner === state.active &&
     E.current(state)?.id === u.id &&
     !state.scene &&
@@ -655,6 +658,7 @@ function unitCard(u: Unit) {
   return characterSheet(u, canManageCharacter(u), state ?? undefined);
 }
 function promotionMarkup(u: Unit) {
+  if (u.campAlly) return "";
   const options = E.promotionOptions(u);
   return options.length
     ? `<div class="promotion-choice"><h3>Choisir une évolution</h3>${options.map((id) => button(E.classes[id].name, `promote-${u.id}:${id}`)).join("")}</div>`
@@ -798,7 +802,7 @@ function warmUpcomingCombat() {
           u.bearForm,
           u.fortified,
           u.combatSkinId,
-          E.colorForOwner(s.teamColors, u.owner),
+          E.colorForUnit(s.teamColors, u),
         ]),
       ),
   );
@@ -810,7 +814,7 @@ function warmUpcomingCombat() {
     unit.bearForm,
     unit.fortified,
     unit.combatSkinId,
-    E.colorForOwner(s.teamColors, unit.owner),
+    E.colorForUnit(s.teamColors, unit),
   ]);
   combatWarmPending = true;
   const work = async () => {
@@ -849,7 +853,7 @@ function battleUI() {
   screen = "battle";
   const u = E.current(s),
     sel = s.units.find((u) => u.id === selected),
-    own = u?.owner === s.active;
+    own = u?.owner === s.active && !u.campAlly;
   const token = `${s.active}:${u?.id}:${E.front(s).round}`;
   if (token !== focusToken) {
     focusToken = token;
@@ -892,7 +896,8 @@ function battleUI() {
     return;
   }
   if (!busy && showLeaderChoice()) return;
-  if (u?.owner === 0 && !busy && !s.unitReview?.finished) void enemyTurn();
+  if (u && E.isAutomaticUnit(u) && !busy && !s.unitReview?.finished)
+    void enemyTurn();
   else warmUpcomingCombat();
 }
 function showLeaderChoice() {
@@ -905,7 +910,10 @@ function showLeaderChoice() {
   modal.innerHTML = `<section class="modal wood-sheet" role="dialog" aria-modal="true" aria-label="Choisir le nouveau chef"><h2>Un nouveau chef</h2><p>${own ? `Joueur ${owner} · Qui prend le commandement ?` : "L’autre expédition choisit son nouveau chef…"}</p>${
     own
       ? s.units
-          .filter((u) => u.owner === owner && u.hp > 0 && !u.summonedBy)
+          .filter(
+            (u) =>
+              u.owner === owner && u.hp > 0 && !u.summonedBy && !u.campAlly,
+          )
           .map((u) =>
             button(
               `${esc(u.name)} · ${E.className(u)}`,
@@ -1161,7 +1169,7 @@ function drawSprite(
       size,
       size * 1.15,
       true,
-      E.colorForOwner(state?.teamColors, u.owner),
+      E.colorForUnit(state?.teamColors, u),
       "world",
       { idleTime: performance.now() },
     )
@@ -1718,7 +1726,7 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
       }
     }
   }
-  if (fogEnabled && !E.isForestMap(s.mapId))
+  if (fogEnabled && !s.campBattle && !E.isForestMap(s.mapId))
     mist.draw(ctx, visible, p, time, {
       x: cam.x * 32,
       y: cam.y * 32,
@@ -2026,6 +2034,7 @@ async function clickCell(x: number, y: number) {
     if (
       selected === u?.id &&
       u.owner === s.active &&
+      !u.campAlly &&
       target.owner === 0 &&
       E.canAttack(u, target)
     ) {
@@ -2036,6 +2045,7 @@ async function clickCell(x: number, y: number) {
       target.id === u?.id &&
       selected === u.id &&
       u.owner === s.active &&
+      !u.campAlly &&
       !moved
     ) {
       origin = {
@@ -2054,7 +2064,7 @@ async function clickCell(x: number, y: number) {
     battleUI();
     return;
   }
-  if (selected === u?.id && u?.owner === s.active) {
+  if (selected === u?.id && u?.owner === s.active && !u.campAlly) {
     const p = E.path(s, u, x, y, false, true);
     if (
       !moved &&
@@ -2205,14 +2215,15 @@ function finishTurn() {
   battleUI();
 }
 function preview(a: Unit, b: Unit) {
-  if (!E.controlsOwner(a.owner) || a.owner !== state?.active) return;
+  if (a.campAlly || !E.controlsOwner(a.owner) || a.owner !== state?.active)
+    return;
   const p = E.forecast(a, b, state!),
     q = E.forecast(b, a, state!, { counter: true });
   const modal = document.createElement("div");
   modal.className = "modal-back";
   modal.className = "modal-back forecast-back";
   const color = (u: Unit) =>
-    E.teamPalette[E.colorForOwner(state!.teamColors, u.owner)].rgb.join(",");
+    E.teamPalette[E.colorForUnit(state!.teamColors, u)].rgb.join(",");
   const value = (v: string | number, double = 1) =>
     `<b>${v}${double > 1 ? `<small class="forecast-double">×${double}</small>` : ""}</b>`;
   const weapon = (u: Unit, advantage: number) =>
@@ -2235,7 +2246,7 @@ function gameCombatHud(left: Unit, right: Unit, battle: Battle) {
       hit: ready ? p.hit : null,
       damage: ready ? p.damage : null,
       crit: ready ? p.crit : null,
-      color: E.teamPalette[E.colorForOwner(state?.teamColors, u.owner)].rgb,
+      color: E.teamPalette[E.colorForUnit(state?.teamColors, u)].rgb,
     };
   });
   return combatHud([panels[0], panels[1]]);
@@ -2363,7 +2374,7 @@ async function rewards(
     ...result,
     xp: result.xp.filter((e) => {
       const u = state!.units.find((u) => u.id === e.id);
-      return !!u && E.rewardVisible(state!, u, actingOwner);
+      return !!u && !u.campAlly && E.rewardVisible(state!, u, actingOwner);
     }),
   };
   if (!E.controlsOwner(actingOwner) || actingOwner !== state!.active) return;
@@ -2505,10 +2516,10 @@ async function enemyTurn() {
   if (!state || busy || state.scene || state.unitReview?.finished) return;
   const s = state,
     u = E.current(s);
-  if (!u || u.owner !== 0) return;
+  if (!u || !E.isAutomaticUnit(u)) return;
   busy = true;
   await new Promise((r) => setTimeout(r, 400 / speed));
-  if (s.unitReview && state !== s) return;
+  if (state !== s) return;
   busy = false;
   const plan = E.ai(s, u);
   if (u.x !== plan.x || u.y !== plan.y) await animateMove(u, plan.x, plan.y);
@@ -2600,7 +2611,7 @@ function pause() {
   const modal = document.createElement("div");
   if (document.querySelector(".pause-menu")) return;
   modal.className = "modal-back pause-menu";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy)}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
   app.append(modal);
 }
 app.addEventListener("click", async (e) => {
@@ -3283,7 +3294,7 @@ app.addEventListener("click", async (e) => {
     }
   } else if (action === "wait") {
     const u = E.current(state!);
-    if (!busy && u?.owner === state!.active) finishTurn();
+    if (!busy && u?.owner === state!.active && !u.campAlly) finishTurn();
   } else if (action === "cancel") cancel();
   else if (action === "heal") {
     const u = state && E.current(state);

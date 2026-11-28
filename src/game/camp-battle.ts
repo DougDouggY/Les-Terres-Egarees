@@ -17,6 +17,7 @@ const terrain = militaryCamp();
 export type CampItem = { id: string; uses?: number };
 export type CampBattle = {
   stage: "battle" | "cleared" | "complete";
+  intro?: "arrival" | "pan" | "officer" | "return" | "done";
   roundStarted: number;
   burned: string[];
   spawned: string[];
@@ -42,7 +43,11 @@ function hero(s: Campaign) {
 }
 function say(s: Campaign, lines: DialogueLine[]) {
   s.campBattle!.dialogue.push(...lines);
-  if (!s.scene && lines.length) forestScene(s, "c2-camp");
+  if (!s.scene && lines.length)
+    forestScene(
+      s,
+      s.campBattle!.intro === "officer" ? "c2-camp-officer" : "c2-camp",
+    );
 }
 function free(s: Campaign, x: number, y: number) {
   return map
@@ -121,7 +126,7 @@ function spawn(s: Campaign, event: CampBattle["deferred"][number]) {
   if (event.id === "c2-officer-a") {
     say(s, [
       line(u, "Bouge-toi, on se fait attaquer !"),
-      line(undefined, "Oui, oui… Je croyais que tu n’avais pas besoin de moi."),
+      line(undefined, "Commence sans moi ! J’enfile mon armure et j’arrive."),
     ]);
     const target = free(s, x + 3, y + 1);
     if (target) c.officerExit = { id: u.id, x: target.x, y: target.y };
@@ -138,7 +143,12 @@ function spawn(s: Campaign, event: CampBattle["deferred"][number]) {
 /** Called before the first activation of a round, including round 1. Idempotent on reload. */
 export function beginCampRound(s: Campaign) {
   const c = s.campBattle;
-  if (!c || c.stage !== "battle") return;
+  if (
+    !c ||
+    c.stage !== "battle" ||
+    (c.intro && !["officer", "done"].includes(c.intro))
+  )
+    return;
   const round = s.common.round;
   if (c.roundStarted >= round) return;
   c.roundStarted = round;
@@ -164,9 +174,30 @@ export function beginCampRound(s: Campaign) {
   s.common.queue = initiativeOrder(s.units);
   s.common.index = 0;
 }
-export function finishCampDialogue(s: Campaign) {
+export function finishCampDialogue(s: Campaign, id = "c2-camp") {
   const c = s.campBattle!;
   c.dialogue = [];
+  if (id === "c2-camp-arrival") {
+    c.intro = "pan";
+    c.dialogue = [line(undefined, "")];
+    forestScene(s, "c2-camp-pan");
+    return;
+  }
+  if (id === "c2-camp-pan") {
+    c.intro = "officer";
+    beginCampRound(s);
+    return;
+  }
+  if (id === "c2-camp-officer") {
+    c.intro = "return";
+    c.dialogue = [line(undefined, "")];
+    forestScene(s, "c2-camp-return");
+    return;
+  }
+  if (id === "c2-camp-return") {
+    c.intro = "done";
+    for (const p of s.players) p.camera = { x: 0, y: 17 };
+  }
   if (c.stage === "complete") s.phase = "summary";
   if (c.officerExit) {
     const u = s.units.find((u) => u.id === c.officerExit!.id);
@@ -191,7 +222,11 @@ export function beginCampBattle(s: Campaign) {
   s.mapId = "camp-battle";
   s.units = s.units.filter((u) => u.owner !== 0 && u.hp > 0 && !u.summonedBy);
   for (const u of s.chapter2.visitors)
-    if (!s.units.some((t) => t.id === u.id)) s.units.push(u);
+    if (!s.units.some((t) => t.id === u.id)) {
+      u.campAlly = true;
+      u.leader = false;
+      s.units.push(u);
+    }
   const deployed: Unit[] = [];
   for (const u of s.units) {
     const c = map
@@ -200,9 +235,9 @@ export function beginCampBattle(s: Campaign) {
       )
       .sort(
         (a, b) =>
-          Math.abs(a.x - (u.owner === 1 ? 6 : 13)) +
+          Math.abs(a.x - (u.owner === 1 ? 6 : 9)) +
           Math.abs(a.y - 22) -
-          Math.abs(b.x - (u.owner === 1 ? 6 : 13)) -
+          Math.abs(b.x - (u.owner === 1 ? 6 : 9)) -
           Math.abs(b.y - 22),
       )[0];
     u.x = c.x;
@@ -233,6 +268,7 @@ export function beginCampBattle(s: Campaign) {
   }
   s.campBattle = {
     stage: "battle",
+    intro: "arrival",
     roundStarted: 0,
     burned: [],
     spawned: [],
@@ -257,7 +293,24 @@ export function beginCampBattle(s: Campaign) {
     p.camera = { x: 0, y: 10 };
   }
   ensurePortraits(s);
-  beginCampRound(s);
+  const flayer = s.units.find((u) => u.campAlly && u.hp > 0);
+  const witch = s.units.find((u) => u.id === "story-witch" && u.hp > 0);
+  const knight = s.units.find(
+    (u) =>
+      u.owner !== 0 &&
+      u.leader &&
+      s.factions[u.owner - 1] === "knight" &&
+      u.hp > 0,
+  );
+  s.campBattle.dialogue = [
+    line(flayer, "Voilà le camp. Nos hommes sont retenus là-dedans."),
+    line(
+      witch ?? hero(s),
+      "Restons groupés. Ne les laissons pas nous encercler.",
+    ),
+    line(knight ?? hero(s), "Nous avançons ensemble. Préparez-vous."),
+  ];
+  forestScene(s, "c2-camp-arrival");
   return true;
 }
 export function campBuildingFor(u: Unit) {
@@ -482,6 +535,7 @@ export function rollCampSalvage(s: Campaign, a: Unit, b: Unit) {
   if (
     !s.campBattle ||
     a.owner === 0 ||
+    a.campAlly ||
     b.owner !== 0 ||
     !campInventory(b).length
   )
@@ -517,7 +571,10 @@ export function validateCampBattle(s: Campaign) {
     s.chapter2?.stage !== "awaiting-battle" ||
     !["battle", "cleared", "complete"].includes(c.stage) ||
     !Number.isInteger(c.roundStarted) ||
-    c.roundStarted < 1 ||
+    c.roundStarted < 0 ||
+    (c.roundStarted === 0 && !["arrival", "pan"].includes(c.intro ?? "")) ||
+    (c.intro !== undefined &&
+      !["arrival", "pan", "officer", "return", "done"].includes(c.intro)) ||
     c.roundStarted > s.common.round ||
     c.equipmentTrial !== true ||
     !["locked", "burned", "freed"].includes(c.prison) ||
@@ -572,6 +629,7 @@ export function validateCampBattle(s: Campaign) {
     throw Error("Progression de la bataille du camp invalide");
   for (const u of s.units) {
     if (
+      (u.campAlly !== undefined && typeof u.campAlly !== "boolean") ||
       (u.campTorch !== undefined && typeof u.campTorch !== "boolean") ||
       (u.campTorchEquipped !== undefined &&
         typeof u.campTorchEquipped !== "boolean") ||

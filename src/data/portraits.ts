@@ -27,9 +27,20 @@ export const portraits: Portrait[] = [
   })),
   ...numbered("R", 4).map((id) => ({ id, category: "reserved" as const })),
   ...numbered("N", 5).map((id) => ({ id, category: "generic" as const })),
+  ...numbered("B", 2).map((id) => ({ id, category: "reserved" as const })),
 ];
-/** Unimplemented characters reserve art only; no unit or story event is created. */
+/** Stable story identities; null unit IDs reserve art for characters not implemented yet. */
 export const predefinedPortraits = {
+  elderOfficer: {
+    portraitId: "B01",
+    unitId: "c2-officer-a",
+    name: "Officier aîné",
+  },
+  youngerOfficer: {
+    portraitId: "B02",
+    unitId: "c2-officer-b",
+    name: "Officier cadet",
+  },
   maelys: { portraitId: "R01", unitId: "story-witch", name: "Maëlys" },
   sister: { portraitId: "R02", unitId: null, name: "La sœur de Maëlys" },
   geraud: { portraitId: "R03", unitId: "geraud", name: "Géraud" },

@@ -1,3 +1,4 @@
+import { unitPortrait } from "../src/game/portraits";
 import { randomPercent } from "../src/game/rng";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -63,11 +64,13 @@ function visit(s: E.Campaign, id: string) {
 test("camp : round 1 avant toute activation, deux lecteurs, reprise sans répétition", () => {
   let s = setup();
   assert.equal(s.common.index, 0);
-  assert.deepEqual(s.campBattle!.spawned, ["c2-officer-a", "c2-small-1"]);
-  assert.equal(s.scene, "chapter1:c2-camp");
+  assert.deepEqual(s.campBattle!.spawned, []);
+  assert.equal(s.scene, "chapter1:c2-camp-arrival");
   s = E.decode(E.encode(s));
-  const ids = [...s.campBattle!.spawned];
   scene(s, true);
+  const ids = [...s.campBattle!.spawned];
+  assert.deepEqual(ids, ["c2-officer-a", "c2-small-1"]);
+  assert.equal(s.campBattle!.intro, "done");
   assert.equal(s.scene, null);
   E.beginCampRound(s);
   assert.deepEqual(s.campBattle!.spawned, ids);
@@ -299,4 +302,84 @@ test("camp : mort réelle offre le butin une seule fois, pas lors d’une applic
   assert.equal(s.campBattle!.salvage.length, 1);
   E.applyStrike(s, strike);
   assert.equal(s.campBattle!.salvage.length, 1);
+});
+
+test("camp : arrivée et échange allié avant la caméra, sortie puis repli après le clic final", () => {
+  const s = setup(),
+    c = s.campBattle!;
+  const finishOne = () => {
+    const id = s.chapter1!.pending!.id;
+    for (let i = 0; i < 30 && s.chapter1?.pending?.id === id; i++)
+      E.advanceChapterLine(s);
+  };
+  assert.equal(c.intro, "arrival");
+  assert.equal(c.roundStarted, 0);
+  assert.ok(!s.units.some((u) => u.id === "c2-officer-a"));
+  finishOne();
+  assert.equal(c.intro, "pan");
+  assert.ok(!s.units.some((u) => u.id === "c2-officer-a"));
+  const loaded = E.decode(E.encode(s));
+  assert.equal(loaded.chapter1?.pending?.id, "c2-camp-pan");
+  finishOne();
+  assert.equal(c.intro, "officer");
+  const elder = s.units.find((u) => u.id === "c2-officer-a")!;
+  assert.deepEqual([elder.x, elder.y], [14, 4]);
+  assert.equal(unitPortrait(s, elder), "assets/portraits/B01.png");
+  E.advanceChapterLine(s);
+  assert.equal(s.chapter1!.pending!.page, 1);
+  assert.deepEqual([elder.x, elder.y], [14, 4]);
+  assert.ok(
+    E.chapterLines(s, "c2-camp-officer")[1].text.includes("enfile mon armure"),
+  );
+  finishOne();
+  assert.equal(c.intro, "return");
+  assert.deepEqual([elder.x, elder.y], [14, 4]);
+  const expected = { ...c.officerExit! };
+  finishOne();
+  assert.equal(c.intro, "done");
+  assert.deepEqual([elder.x, elder.y], [expected.x, expected.y]);
+  assert.equal(s.common.index, 0);
+});
+test("camp : sans brume, alliés autonomes distincts, commandes et succession interdites", () => {
+  const s = setup();
+  scene(s);
+  E.visibility(s);
+  assert.equal(s.players[0].visible.length, 480);
+  assert.equal(s.players[1].visible.length, 480);
+  const allies = s.units.filter((u) => u.campAlly);
+  assert.equal(allies.length, 3);
+  for (const u of allies) {
+    assert.ok(E.isAutomaticUnit(u));
+    assert.notEqual(E.colorForUnit(s.teamColors, u), s.teamColors!.player1);
+    assert.notEqual(E.colorForUnit(s.teamColors, u), s.teamColors!.player2);
+    s.active = u.owner as 1 | 2;
+    s.common.index = s.common.queue.indexOf(u.id);
+    assert.throws(() => E.requireOwnTurn(s, u));
+    const plan = E.ai(s, u);
+    if (plan.target)
+      assert.equal(s.units.find((t) => t.id === plan.target)!.owner, 0);
+  }
+  const u = allies[0];
+  s.teamColors = { player1: "green", player2: "purple", enemies: "pink" };
+  assert.equal(E.colorForUnit(s.teamColors, u), "orange");
+  for (const human of s.units.filter((t) => t.owner === u.owner && !t.campAlly))
+    human.hp = 0;
+  assert.ok(!E.leadershipVacancies(s).includes(u.owner as 1 | 2));
+  E.checkEnd(s);
+  assert.equal(s.phase, "defeat");
+});
+test("camp : ancien essai chargé sans rejouer l’arrivée et sans changer les cases", () => {
+  const s = setup();
+  scene(s);
+  delete s.campBattle!.intro;
+  for (const u of s.units) delete u.campAlly;
+  const positions = s.units.map((u) => [u.id, u.x, u.y, u.hp]);
+  const loaded = E.decode(E.encode(s));
+  assert.equal(loaded.campBattle!.intro, "done");
+  assert.equal(loaded.scene, null);
+  assert.deepEqual(
+    loaded.units.map((u) => [u.id, u.x, u.y, u.hp]),
+    positions,
+  );
+  assert.equal(loaded.units.filter((u) => u.campAlly).length, 3);
 });

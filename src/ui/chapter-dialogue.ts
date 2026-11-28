@@ -24,7 +24,7 @@ import {
   temporaryRuinsCells,
 } from "../game/prologue";
 import { type DialogueLine } from "../data/prologue";
-import { village, map, distance, key } from "../game/active-map";
+import { village, map, distance, key, H } from "../game/active-map";
 import { path } from "../game/pathfinding";
 import { makeClassUnit } from "../game/units";
 import {
@@ -297,10 +297,11 @@ export class ChapterDirector {
       "cave-scene",
       ["c1-cave", "c2-cave", "c2-visitors", "c2-depart"].includes(p.id),
     );
-    this.root.querySelector<HTMLElement>(".chapter-dialogue")!.hidden = [
-      "c1-deploy",
-      "c1-approach",
-    ].includes(p.id);
+    this.root.querySelector<HTMLElement>(".chapter-dialogue")!.hidden =
+      ["c1-deploy", "c1-approach", "c2-camp-pan", "c2-camp-return"].includes(
+        p.id,
+      ) ||
+      (p.page === 0 && ["c2-camp-arrival", "c2-camp-officer"].includes(p.id));
     this.root
       .querySelector("[data-story-next]")!
       .addEventListener("click", (e) => {
@@ -366,6 +367,13 @@ export class ChapterDirector {
   private next() {
     if (["c1-choice", "c1-ambush"].includes(this.s.chapter1!.pending!.id))
       return;
+    const campId = this.s.chapter1!.pending!.id;
+    if (["c2-camp-pan", "c2-camp-return"].includes(campId)) return;
+    if (
+      campId.startsWith("c2-camp-") &&
+      this.root.querySelector<HTMLButtonElement>("[data-story-next]")?.disabled
+    )
+      return;
     const l = this.lines[this.s.chapter1!.pending!.page];
     if (this.reader && this.s.chapter1!.pending!.readBy?.includes(this.reader))
       return;
@@ -397,6 +405,7 @@ export class ChapterDirector {
   }
   private lock(l: DialogueLine) {
     const p = this.s.chapter1?.pending;
+    if (p?.id.startsWith("c2-camp-")) return 0;
     if (p?.id === "c2-depart") return 2300;
     if (p?.id === "c1-deploy")
       return patrolDuration(this.s, "deployment") + 2800;
@@ -425,6 +434,17 @@ export class ChapterDirector {
   tick(time: number) {
     const pending = this.s.chapter1?.pending;
     if (!pending) return;
+    if (
+      [
+        "c2-camp-arrival",
+        "c2-camp-pan",
+        "c2-camp-officer",
+        "c2-camp-return",
+      ].includes(pending.id)
+    ) {
+      this.tickCampIntro(time);
+      return;
+    }
     if (pending.id === "c1-ambush") {
       this.tickAmbush(time);
       return;
@@ -751,6 +771,123 @@ export class ChapterDirector {
     }
     if (!this.ready) frame.actors = [];
     this.draw(time, frame);
+  }
+  private tickCampIntro(time: number) {
+    const pending = this.s.chapter1!.pending!,
+      id = pending.id;
+    if (this.ready) this.cueStarted ??= time;
+    const elapsed = this.ready
+      ? Math.max(0, time - (this.cueStarted ?? time))
+      : 0;
+    const group = this.s.units.filter((u) => u.owner !== 0 && u.hp > 0);
+    const chief =
+      group.find((u) => u.leader && this.s.factions[u.owner - 1] === "north") ??
+      group[0];
+    const south = {
+      x: group.length
+        ? (Math.min(...group.map((u) => u.x)) +
+            Math.max(...group.map((u) => u.x))) /
+            2 +
+          0.5
+        : 8,
+      y: (chief?.y ?? 22) + 0.5,
+    };
+    const north = { x: 14.5, y: 4.5 };
+    const pan = id === "c2-camp-pan",
+      back = id === "c2-camp-return";
+    const officer = id === "c2-camp-officer",
+      arrival = id === "c2-camp-arrival";
+    const duration = pan ? 1100 : back ? 2300 : 0;
+    const k = pan
+      ? ease(elapsed / 1100)
+      : back
+        ? ease((elapsed - 1150) / 1100)
+        : 0;
+    const center = pan
+      ? {
+          x: south.x + (north.x - south.x) * k,
+          y: south.y + (north.y - south.y) * k,
+        }
+      : back
+        ? {
+            x: north.x + (south.x - north.x) * k,
+            y: north.y + (south.y - north.y) * k,
+          }
+        : officer
+          ? north
+          : south;
+    const frame: ChapterMapFrame = {
+      owner: pending.owner,
+      center,
+      reveal: [],
+      hideUnits: true,
+      actors: [],
+      glow: false,
+      zoom: window.innerWidth < 700 ? 2.5 : undefined,
+    };
+    const exit = this.s.campBattle?.officerExit;
+    for (const u of this.s.units.filter((u) => u.hp > 0)) {
+      let x = u.x,
+        y = u.y,
+        moving = false;
+      if (arrival && pending.page === 0 && u.owner !== 0) {
+        const i = group.indexOf(u),
+          t = Math.min(1, Math.max(0, (elapsed - i * 65) / 1000));
+        y = H + 1 + (u.y - (H + 1)) * ease(t);
+        moving = t < 1;
+      }
+      if (officer && pending.page === 0 && u.id === "c2-officer-a") {
+        const t = Math.min(1, elapsed / 650);
+        y = u.y - 1 + t;
+        moving = t < 1;
+      }
+      if (back && exit && u.id === exit.id) {
+        const t = Math.min(1, elapsed / 1050);
+        x = u.x + (exit.x - u.x) * t;
+        y = u.y + (exit.y - u.y) * t;
+        moving = t < 1;
+      }
+      frame.actors.push({
+        unit: u,
+        x,
+        y,
+        animation: moving ? "move" : "idle",
+        frame: moving ? Math.floor(elapsed / 150) % 2 : 0,
+        flip: back && u.id === exit?.id ? exit.x < u.x : undefined,
+      });
+    }
+    const delay =
+      arrival && pending.page === 0
+        ? Math.max(1500, group.length * 65 + 1000)
+        : officer && pending.page === 0
+          ? 850
+          : 0;
+    const box = this.root.querySelector<HTMLElement>(".chapter-dialogue")!;
+    box.hidden = !this.ready || pan || back || elapsed < delay;
+    this.root.dataset.ready = String(this.ready);
+    this.root.dataset.campStage = id;
+    const line = this.lines[pending.page],
+      value = this.textPages[this.textPage] ?? line.text;
+    const n = this.shown
+      ? value.length
+      : Math.max(0, Math.floor((elapsed - delay) / 24));
+    this.root.querySelector(".chapter-text")!.textContent = value.slice(0, n);
+    if (n >= value.length) this.shown = true;
+    const next =
+      this.root.querySelector<HTMLButtonElement>("[data-story-next]")!;
+    const waiting = !!this.reader && !!pending.readBy?.includes(this.reader);
+    next.disabled = waiting || !this.ready || elapsed < delay;
+    if (waiting) next.textContent = "En attente de l’autre joueur…";
+    this.draw(time, frame);
+    if (
+      (pan || back) &&
+      this.ready &&
+      elapsed >= duration &&
+      !this.autoplaySent
+    ) {
+      this.autoplaySent = true;
+      this.advance();
+    }
   }
   private renderAmbush() {
     const a = this.ambush!;

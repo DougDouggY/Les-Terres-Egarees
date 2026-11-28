@@ -14,7 +14,7 @@ import {
   synchronizeMeleeDodge,
 } from "./combat-reactions";
 import type { TeamColors } from "../game/team-colors";
-import { colorForOwner } from "../game/team-colors";
+import { colorForUnit, colorForOwner } from "../game/team-colors";
 import {
   drawResourceFrame,
   spriteCatalog,
@@ -199,7 +199,7 @@ export class CombatSceneV2 {
           if (!actor.preparedSources.has(c.source)) {
             const image = prepareSpriteSource(
               c,
-              colorForOwner(this.colors, actor.unit.owner),
+              colorForUnit(this.colors, actor.unit),
             );
             if (image) actor.preparedSources.set(c.source, image);
           }
@@ -215,7 +215,7 @@ export class CombatSceneV2 {
               32,
               32,
               true,
-              colorForOwner(this.colors, actor.unit.owner),
+              colorForUnit(this.colors, actor.unit),
               "world",
               {
                 preparedImage: actor.preparedSources.get(c.source),
@@ -715,7 +715,7 @@ export class CombatSceneV2 {
         160,
         160,
         true,
-        colorForOwner(this.colors, v.actor.unit.owner),
+        colorForUnit(this.colors, v.actor.unit),
         "world",
         {
           anchorX: a?.feetX,

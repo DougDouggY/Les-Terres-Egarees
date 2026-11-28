@@ -35,8 +35,8 @@ function campaign() {
     ["astrid", "bryn"],
   ]);
 }
-test("portraits : 33 ressources extraites, ordre stable et catégories réelles", () => {
-  assert.equal(portraits.length, 33);
+test("portraits : 33 ressources extraites et deux officiers réservés, ordre stable", () => {
+  assert.equal(portraits.length, 35);
   assert.deepEqual(
     [
       compatiblePortraits("knight", "male").length,
@@ -53,7 +53,7 @@ test("portraits : 33 ressources extraites, ordre stable et catégories réelles"
   );
   assert.deepEqual(
     extraction.map((p: any) => p.id),
-    portraits.map((p) => p.id),
+    portraits.filter((p) => !p.id.startsWith("B")).map((p) => p.id),
   );
   assert.ok(extraction.every((p: any) => p.rect[2] > 0 && p.rect[3] > 0));
 });

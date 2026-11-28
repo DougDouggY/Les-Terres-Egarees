@@ -36,6 +36,8 @@ export type Cell = {
   interactive?: string;
 };
 export type Unit = {
+  /** Non-player allied Écorcheurs. Owner remains the diplomatic ally for compatibility. */
+  campAlly?: boolean;
   campTorch?: boolean;
   campTorchEquipped?: boolean;
   campWeaponUses?: Record<string, number>;

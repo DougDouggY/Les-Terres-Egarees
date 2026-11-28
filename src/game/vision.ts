@@ -39,7 +39,12 @@ export function los(
   return true;
 }
 export function visibility(s: Campaign) {
-  if (s.unitReview || s.mapId === "forest" || s.mapId === "forest-compact") {
+  if (
+    s.unitReview ||
+    s.mapId === "camp-battle" ||
+    s.mapId === "forest" ||
+    s.mapId === "forest-compact"
+  ) {
     const all = map.map((c) => key(c.x, c.y));
     for (const p of s.players) {
       p.visible = [...all];

@@ -258,6 +258,14 @@ export function decode(raw: string): Campaign {
       throw Error("Scène de chapitre invalide");
   } else if (s.scene && s.scene !== "meeting" && s.scene !== "ending")
     s.scene = null;
+  if (s.campBattle) {
+    s.campBattle.intro ??= "done";
+    for (const u of s.units)
+      if (u.id.startsWith("c2-flayer-")) {
+        u.campAlly = true;
+        u.leader = false;
+      }
+  }
   validateCampBattle(s);
   upgradePrologue(s);
   ensurePortraits(s);

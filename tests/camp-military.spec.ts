@@ -319,3 +319,75 @@ test("murets : grande façade et dix exceptions de dessus conservées", async ({
       exceptions.includes(face.number) ? 0 : 255,
     );
 });
+
+test("portraits du Royaume : visière opaque et nouveaux officiers sur fond transparent", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const M = await import(String("/src/ui/portrait-mask.ts"));
+    const read = async (id: string) => {
+      const im = new Image();
+      im.src = `/assets/portraits/${id}.png`;
+      await im.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = im.width;
+      canvas.height = im.height;
+      const c = canvas.getContext("2d")!;
+      c.drawImage(im, 0, 0);
+      return {
+        width: im.width,
+        height: im.height,
+        pixels: c.getImageData(0, 0, im.width, im.height).data,
+      };
+    };
+    const soldiers = [];
+    for (const id of ["N01", "N03"]) {
+      const a = await read(id),
+        mask = M.portraitBackdropMask(a.pixels, a.width, a.height, 0.47, 0, id);
+      let protectedDark = 0;
+      for (let y = Math.floor(a.height * 0.28); y < a.height * 0.43; y++)
+        for (let x = Math.floor(a.width * 0.31); x < a.width * 0.59; x++) {
+          const k = (y * a.width + x) * 4,
+            r = a.pixels[k],
+            g = a.pixels[k + 1],
+            b = a.pixels[k + 2];
+          if (
+            r < 18 &&
+            g < 26 &&
+            b < 48 &&
+            g >= r + 3 &&
+            b >= g + 4 &&
+            mask[k + 3] === 255
+          )
+            protectedDark++;
+        }
+      soldiers.push({ protectedDark, outside: mask[3] });
+    }
+    const officers = [];
+    for (const id of ["B01", "B02"]) {
+      const a = await read(id);
+      officers.push({
+        id,
+        width: a.width,
+        height: a.height,
+        outside: a.pixels[3],
+        body: a.pixels[
+          (Math.floor(a.height * 0.9) * a.width + Math.floor(a.width * 0.5)) *
+            4 +
+            3
+        ],
+      });
+    }
+    return { soldiers, officers };
+  });
+  for (const s of result.soldiers) {
+    expect(s.protectedDark).toBeGreaterThan(0);
+    expect(s.outside).toBe(0);
+  }
+  for (const o of result.officers) {
+    expect(o.width).toBe(416);
+    expect(o.outside).toBe(0);
+    expect(o.body).toBeGreaterThanOrEqual(250);
+  }
+});

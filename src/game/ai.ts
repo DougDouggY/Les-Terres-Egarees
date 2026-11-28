@@ -60,7 +60,8 @@ export function ai(
     );
   const mobile = enemyMayMove(s, u);
   const targets = alive(s).filter(
-    (t) => t.owner !== 0 && (s.merged || t.front === u.front),
+    (t) =>
+      (t.owner === 0) !== (u.owner === 0) && (s.merged || t.front === u.front),
   );
   if (!mobile) {
     const target = targets
@@ -105,7 +106,7 @@ export function ai(
   const rally = !s.forestChapter && !locked && !!s.chapter1?.alerted;
   const candidates = locked ? [locked] : rally ? [] : targets;
   const route =
-    !s.forestChapter && !s.sandbox
+    (!s.forestChapter || s.campBattle) && !s.sandbox
       ? (lockedRoute ??
         (rally
           ? approachCosts(

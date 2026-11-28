@@ -58,3 +58,32 @@ La végétation transparente et les sols sous-jacents sont conservés. Les muret
 Les tests couvrent les événements du moteur, sauvegardes, dialogues à deux lecteurs et parcours navigateur ordinateur/mobile. Ils ne remplacent pas une partie entière jouée par deux personnes. Le projet possède un adaptateur de coopération mais pas de transport réseau authentifié actif : aucune synchronisation entre deux appareils réels n’est prétendue vérifiée.
 
 Vérifications exécutées pour cette livraison : 261 tests Node réussis (dont 13 dédiés au camp), 19 tests Playwright réussis (10 camp/récit, 3 aperçu/compatibilité et 6 accueil sur version compilée), compilation TypeScript/Vite et contrôle du prototype. Les captures ont été inspectées ; elles ont permis de corriger le masque de brume resté aux dimensions du prologue.
+
+## Révision de l’arrivée au camp
+
+Le départ de la grotte reste inchangé : les Écorcheurs ont demandé l’aide de Maëlys pour libérer leurs hommes et les héros ont accepté. La carte du chapitre II n’a plus de brume, y compris lors du chargement d’un essai existant.
+
+La nouvelle partie suit des étapes sauvegardées :
+
+1. Le groupe entre visuellement par le bord sud et se place ; trois courtes répliques préparent l’assaut.
+2. Le dernier clic des joueurs termine cet échange, puis la caméra monte vers le logement des officiers, sans fenêtre de dialogue.
+3. L’aîné sort de la porte, s’arrête devant et dit « Bouge-toi, on se fait attaquer ! ».
+4. Le cadet répond hors écran : « Commence sans moi ! J’enfile mon armure et j’arrive. » Son portrait reste caché.
+5. Après le clic qui termine cette réponse, l’aîné s’écarte et la caméra revient vers le groupe au sud, avant la première activation.
+
+Les nouveaux portraits B01 et B02 sont réservés respectivement à `c2-officer-a` et `c2-officer-b`. Ils sont transparents, sans prélèvement dans les douze choix de héros, et le second n’est révélé qu’à sa sortie. Le masque des soldats N01/N03 préserve maintenant l’intérieur sombre de leur visière fermée.
+
+Les trois Écorcheurs existants (`c2-flayer-0`, `c2-flayer-1`, `c2-flayer-2`) jouent automatiquement contre le Royaume. Leur couleur est verte, avec une couleur de remplacement distincte si un joueur utilise déjà le vert. Ils demeurent alliés pour les déplacements, la vision, le ciblage et les soins, mais ne sont ni commandables ni éligibles au remplacement d’un chef joueur. Leurs récompenses ne bloquent pas la partie par des menus destinés aux joueurs. Les sauvegardes antérieures conservent positions et progression, sans rejouer l’arrivée.
+
+Les murets à façade haute reprennent désormais le matériau du dessus des autres murets. Les dix exceptions et les collisions sont conservées.
+
+### À définir après cet essai
+
+- Noms et portraits propres au chef des Écorcheurs et à deux compagnons : les identifiants existants sont conservés en attendant.
+- La trahison existe bien dans le plan narratif, au chapitre 6 ; l’identité du traître et ses motivations y sont encore indiquées « à définir ». Aucun indice ni choix de traître n’est ajouté au chapitre 2.
+- Le nombre et le niveau des ennemis n’ont pas été augmentés pendant cette révision de mise en scène. L’ajustement devra tenir compte du niveau réel des équipes à leur arrivée.
+
+
+Vérifications de cette révision : 264 tests Node réussis, 21 parcours/contrôles navigateur réussis, avec reprise des trois tests du camp après le réglage du cadrage mobile. La compilation TypeScript/Vite et l’accueil de la version compilée ont également été contrôlés. Les fichiers particulièrement concernés sont `src/game/camp-battle.ts`, `src/ui/chapter-dialogue.ts`, `src/game/ai.ts`, `src/game/team-colors.ts`, les contrôles de commande/succession, les interfaces de rendu et les portraits `public/assets/portraits/B01.png` et `B02.png`.
+
+La torche conserve son bonus de vision pour les cartes brumeuses ; il n’apporte pas d’avantage de vision au chapitre II désormais entièrement visible. La menace d’incendie de la prison reste active.

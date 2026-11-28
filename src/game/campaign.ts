@@ -289,7 +289,10 @@ export function checkEnd(s: Campaign) {
   if (
     !s.sandbox &&
     ([1, 2] as const).some(
-      (owner) => !alive(s).some((u) => u.owner === owner && !u.summonedBy),
+      (owner) =>
+        !alive(s).some(
+          (u) => u.owner === owner && !u.summonedBy && !u.campAlly,
+        ),
     )
   ) {
     for (const u of s.units) if (u.summonedBy) u.hp = 0;

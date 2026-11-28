@@ -5,7 +5,7 @@ import type { Campaign } from "../game/types";
 import { globalInitiative, initiativeOrder } from "../game/initiative";
 import { seen } from "../game/vision";
 import { drawResourceFrame, unitSpriteProfile } from "../sprites/resources";
-import { colorForOwner } from "../game/team-colors";
+import { colorForUnit, colorForOwner } from "../game/team-colors";
 
 /** Unknown entries contain no identity, faction, position or focus action in the DOM. */
 export function initiativeMarkup(s: Campaign) {
@@ -151,7 +151,7 @@ export function bindInitiative(
         58,
         58,
         true,
-        colorForOwner(s.teamColors, u.owner),
+        colorForUnit(s.teamColors, u),
         "world",
         reference ? { scale: body / reference } : undefined,
       );

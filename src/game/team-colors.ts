@@ -71,3 +71,18 @@ export function setPlayableTeamColors(
     );
   setTeamColors(game, value);
 }
+
+/** Allies remain diplomatically friendly while their uniforms form a distinct third team. */
+export function colorForUnit(
+  colors: TeamColors | undefined,
+  unit: { owner: number; campAlly?: boolean },
+): TeamColor {
+  if (!unit.campAlly) return colorForOwner(colors, unit.owner);
+  const c = colors ?? defaultTeamColors;
+  return (["green", "purple", "orange", "white", "black"] as TeamColor[]).find(
+    (color) =>
+      color !== c.player1 && color !== c.player2 && color !== c.enemies,
+  )!;
+}
+export const isAutomaticUnit = (u: { owner: number; campAlly?: boolean }) =>
+  u.owner === 0 || !!u.campAlly;
