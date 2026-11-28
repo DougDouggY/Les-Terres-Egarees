@@ -582,3 +582,33 @@ test("camp militaire : version indépendante, six bâtiments fermés et visites 
     assert.notDeepEqual(damaged, png);
   }
 });
+
+test("camp II : sol indépendant sous la végétation, buissons forestiers et arbres bloquants", async () => {
+  const { militaryCamp } = await import("../src/data/kingdom-camp-military");
+  const s = militaryCamp();
+  assert.equal(s.groundCells.length, s.cells.length);
+  let roadProps = 0;
+  for (const p of s.props) {
+    const k = p.y * s.width + p.x,
+      cell = s.cells[k],
+      ground = s.groundCells[k];
+    assert.notEqual(cell, ground);
+    assert.ok(["grass", "road"].includes(ground.terrain));
+    if (ground.terrain === "road") roadProps++;
+    if (p.type === "bush") {
+      assert.equal(cell.terrain, "forest");
+      assert.equal(cell.walk, true);
+      assert.equal(cell.cost, 2);
+      assert.equal(cell.defense, 2);
+      assert.equal(cell.opaque, false);
+    } else {
+      assert.equal(cell.terrain, "tree");
+      assert.equal(cell.walk, false);
+      assert.equal(cell.opaque, true);
+    }
+  }
+  assert.ok(
+    roadProps > 0,
+    "la carte couvre réellement le cas de végétation sur chemin",
+  );
+});

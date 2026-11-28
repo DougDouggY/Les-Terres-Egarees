@@ -239,3 +239,69 @@ test("six visites : chaque maison devient incendiée une seule fois", async ({
   await expect(canvas).toHaveAttribute("data-open-houses", "0");
   await page.screenshot({ path: "/tmp/camp-all-burned.png" });
 });
+
+test("végétation transparente : le chemin reste visible sous arbres et buissons", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const D = await import(String("/src/data/kingdom-camp-military.ts"));
+    const R = await import(String("/src/ui/kingdom-camp-military-renderer.ts"));
+    const paths = [
+      "regional-tiles.png",
+      "kingdom-camp/buildings-layered.png",
+      "kingdom-camp/military-life.png",
+      "chapter-5-6/fortress-materials.png",
+      "kingdom-camp/compact-buildings.png",
+      "kingdom-camp/compact-buildings-burned.png",
+    ];
+    const images = await Promise.all(
+      paths.map(async (path) => {
+        const image = new Image();
+        image.src = "/assets/" + path;
+        await image.decode();
+        return image;
+      }),
+    );
+    const render = (scene: any) =>
+      new R.MilitaryCampRenderer(scene, ...images).layer();
+    const scene = D.militaryCamp();
+    const actual = render(scene).getContext("2d")!;
+    const clean = render({ ...scene, props: [] }).getContext("2d")!;
+    const wrong = render({
+      ...scene,
+      props: [],
+      groundCells: scene.cells,
+    }).getContext("2d")!;
+    const targets = scene.props.filter(
+      (p: any) => scene.groundCells[p.y * scene.width + p.x].terrain === "road",
+    );
+    let visibleRoad = 0;
+    const cornersMatch = targets.map((p: any) => {
+      const x = p.x * 64 + 2,
+        y = p.y * 64 + 2;
+      const a = Array.from(actual.getImageData(x, y, 1, 1).data);
+      const b = Array.from(clean.getImageData(x, y, 1, 1).data);
+      const grass = Array.from(wrong.getImageData(x, y, 1, 1).data);
+      if (b.some((value, i) => value !== grass[i])) visibleRoad++;
+      return a.every((value, i) => value === b[i]);
+    });
+    const atlas = document.createElement("canvas");
+    atlas.width = images[2].width;
+    atlas.height = images[2].height;
+    const ctx = atlas.getContext("2d")!;
+    ctx.drawImage(images[2], 0, 0);
+    return {
+      count: targets.length,
+      cornersMatch,
+      visibleRoad,
+      transparentCorners: [0, 1, 2].map(
+        (i) => ctx.getImageData(i * 256, 0, 1, 1).data[3],
+      ),
+    };
+  });
+  expect(result.count).toBeGreaterThan(0);
+  expect(result.cornersMatch.every(Boolean)).toBe(true);
+  expect(result.visibleRoad).toBeGreaterThan(0);
+  expect(result.transparentCorners).toEqual([0, 0, 0]);
+});

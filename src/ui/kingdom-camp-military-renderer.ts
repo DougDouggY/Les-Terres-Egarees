@@ -53,10 +53,10 @@ export class MilitaryCampRenderer {
     pc.fillStyle = pc.createPattern(texture(2), "repeat")!;
     pc.fillRect(0, 0, paths.width, paths.height);
     pc.globalCompositeOperation = "destination-in";
-    pc.drawImage(campRoadMask(s.cells, s.width, s.height), 0, 0);
+    pc.drawImage(campRoadMask(s.groundCells, s.width, s.height), 0, 0);
     c.drawImage(paths, 0, 0);
     // Shared grass/earth materials make a bank rather than an abrupt water square.
-    const waterCells = s.cells.map((cell) => ({
+    const waterCells = s.groundCells.map((cell) => ({
       ...cell,
       terrain: (cell.terrain === "water" ? "road" : "grass") as
         "road" | "grass",

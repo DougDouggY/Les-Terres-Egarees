@@ -31,6 +31,8 @@ export type MilitaryCamp = {
   width: number;
   height: number;
   cells: Cell[];
+  /** Visible terrain beneath transparent props, independent of tactical effects. */
+  groundCells: Cell[];
   start: { x: number; y: number };
   buildings: MilitaryBuilding[];
   props: MilitaryProp[];
@@ -254,6 +256,7 @@ export function militaryCamp(): MilitaryCamp {
   for (const b of buildings) road(b.entry.x, b.entry.y + 1, 1, 1);
   for (let y = 18; y < 24; y++)
     for (let x = 19 - (y > 21 ? 1 : 0); x < 20; x++) set(x, y, "water", false);
+  const groundCells = cells.map((cell) => ({ ...cell }));
   for (const p of props)
     for (let dy = 0; dy < p.h; dy++)
       for (let dx = 0; dx < p.w; dx++)
@@ -262,7 +265,7 @@ export function militaryCamp(): MilitaryCamp {
           p.y + dy,
           p.type === "tree" ? "tree" : p.type === "bush" ? "forest" : "wagon",
           !!p.walk,
-          p.type === "bush" ? 1 : 0,
+          p.type === "bush" ? 2 : 0,
         );
   for (const p of walls) set(p.x, p.y, "wall", false, 1);
   for (const b of buildings)
@@ -271,7 +274,7 @@ export function militaryCamp(): MilitaryCamp {
         set(x, y, "wall", false);
         cells[y * width + x].interactive = `visit:${b.id}`;
       }
-  return { width, height, start, cells, buildings, props, walls };
+  return { width, height, start, cells, groundCells, buildings, props, walls };
 }
 export function militaryBuildingAt(scene: MilitaryCamp, x: number, y: number) {
   return scene.buildings.find(
