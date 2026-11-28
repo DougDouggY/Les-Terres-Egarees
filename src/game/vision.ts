@@ -1,3 +1,4 @@
+import { campVision } from "./camp-battle";
 import { discoverUnit } from "./classes";
 import type { Campaign, Unit } from "./types";
 import { cell, map, key, distance, arrivalFootprints } from "./active-map";
@@ -51,7 +52,8 @@ export function visibility(s: Campaign) {
     const visible = new Set<number>();
     for (const u of alive(s).filter((u) => u.owner === owner))
       for (const c of map)
-        if (distance(u, c) <= u.vision && los(u, c)) visible.add(key(c.x, c.y));
+        if (distance(u, c) <= campVision(u) && los(u, c))
+          visible.add(key(c.x, c.y));
     // A visible wreck/cart is perceived as one object, not as a severed front row.
     // Reveal only its occupied cells inside an actual unit's vision radius;
     // cells behind the opaque footprint remain subject to normal line of sight.
@@ -61,7 +63,7 @@ export function visibility(s: Campaign) {
         for (const c of occupied)
           if (
             alive(s).some(
-              (u) => u.owner === owner && distance(u, c) <= u.vision,
+              (u) => u.owner === owner && distance(u, c) <= campVision(u),
             )
           )
             visible.add(key(c.x, c.y));

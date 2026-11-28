@@ -1,3 +1,5 @@
+import { campBattleLayer } from "./ui/camp-battle-renderer";
+import { inventoryIcon } from "./ui/item-icons";
 import { installReleaseUpdates } from "./ui/release-updates";
 import { openSaveManager } from "./ui/save-manager";
 import { installPortraitMasks } from "./ui/portrait-mask";
@@ -235,7 +237,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div><p class="title-version">Aperçu actuel : campement · quatre bâtiments</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -664,7 +666,13 @@ function contextActions(u: Unit) {
   let html = "";
   if (targets.some((t) => E.canAttack(u, t)))
     html += button("Attaquer", "attack-mode");
-  if (E.chapterEnabled(s) && s.merged && u.leader && E.nearRuinsEntrance(u)) {
+  if (
+    !s.campBattle &&
+    E.chapterEnabled(s) &&
+    s.merged &&
+    u.leader &&
+    E.nearRuinsEntrance(u)
+  ) {
     const prepared = E.preparedExpeditions(s).includes(u.owner as 1 | 2);
     html += button(
       prepared ? "Entrée préparée" : "Se préparer à rentrer",
@@ -677,6 +685,13 @@ function contextActions(u: Unit) {
         '<small class="entry-warning">Écartez les ennemis des abords avant d’entrer.</small>';
   }
   if (E.canTalkGeraud(s, u)) html += button("Parler à Géraud", "talk-geraud");
+  if (E.canPillage(s, u))
+    html += button(
+      E.campBuildingFor(u)?.id === "prison" ? "Examiner la porte" : "Piller",
+      "camp-pillage",
+    );
+  if (s.campBattle)
+    html += button(`Sac · ${E.campInventory(u).length}/5`, "camp-bag");
   html += button("Personnage", "character");
   if (u.classId === "tracker")
     for (const id of u.carriedWeapons ?? []) {
@@ -830,6 +845,7 @@ function battleUI() {
     defeat();
     return;
   }
+
   screen = "battle";
   const u = E.current(s),
     sel = s.units.find((u) => u.id === selected),
@@ -855,7 +871,7 @@ function battleUI() {
   clampCamera(s.active);
   initiativeCleanup?.();
   app.innerHTML = `<main class="battle-screen compact-battle" ${s.unitReview ? `data-unit-review="${s.unitReview.faction}"` : ""}>
-  <div class="mission-objective">${s.unitReview ? `Essai temporaire · ${s.unitReview.faction === "north" ? "Vikings" : "Chevaliers"} · Niveau 1${s.unitReview.finished ? " · Combat terminé" : ""} <span class="unit-review-controls">${button("Recommencer", "review-restart", "", busy)}${button(s.unitReview.faction === "north" ? "Jouer les Chevaliers" : "Jouer les Vikings", "review-swap", "", busy)}</span>` : s.forestChapter ? "Éliminer tous les ennemis" : s.merged ? (E.chapterEnabled(s) ? (E.preparedExpeditions(s).length ? "Tenez l’entrée sécurisée" : "Sécurisez l’entrée · Chefs : préparez-vous à rentrer") : "Repoussez les morts-vivants") : E.chapterEnabled(s) ? (E.chapterBeacon(s, s.active) ? "Rejoignez le sanctuaire en ruines" : "Trouvez un abri") : "Rejoignez le village des Veilleurs"}</div>
+  <div class="mission-objective">${s.unitReview ? `Essai temporaire · ${s.unitReview.faction === "north" ? "Vikings" : "Chevaliers"} · Niveau 1${s.unitReview.finished ? " · Combat terminé" : ""} <span class="unit-review-controls">${button("Recommencer", "review-restart", "", busy)}${button(s.unitReview.faction === "north" ? "Jouer les Chevaliers" : "Jouer les Vikings", "review-swap", "", busy)}</span>` : s.campBattle ? (s.campBattle.stage === "cleared" ? "Camp sécurisé · Rejoignez la porte de la prison" : "Sécurisez le camp · Empêchez l’incendie de la prison") : s.forestChapter ? "Éliminer tous les ennemis" : s.merged ? (E.chapterEnabled(s) ? (E.preparedExpeditions(s).length ? "Tenez l’entrée sécurisée" : "Sécurisez l’entrée · Chefs : préparez-vous à rentrer") : "Repoussez les morts-vivants") : E.chapterEnabled(s) ? (E.chapterBeacon(s, s.active) ? "Rejoignez le sanctuaire en ruines" : "Trouvez un abri") : "Rejoignez le village des Veilleurs"}</div>
   ${initiativeMarkup(s)}<div class="battle-layout"><section class="map-section">
   <div class="canvas-wrap ${observer ? "observing" : ""}"><canvas id="map" width="1920" height="1280" aria-label="Carte tactique. Glissez pour explorer, cliquez pour sélectionner ou déplacer." tabindex="0"></canvas>${observer ? '<canvas id="map2" width="1920" height="1280" aria-label="Vue de l’autre expédition en observation"></canvas>' : ""}
   <div id="map-tooltip" class="map-tooltip" hidden></div>
@@ -871,6 +887,10 @@ function battleUI() {
   document
     .querySelector('[data-action="toggle-fog"]')
     ?.setAttribute("aria-pressed", String(!fogEnabled));
+  if (!busy && (s.campBattle?.visit || s.campBattle?.salvage.length)) {
+    showCampLoot();
+    return;
+  }
   if (!busy && showLeaderChoice()) return;
   if (u?.owner === 0 && !busy && !s.unitReview?.finished) void enemyTurn();
   else warmUpcomingCombat();
@@ -1165,7 +1185,8 @@ let moveAnim: {
     start: number;
     done: () => void;
   } | null = null;
-const mist = new Mist(E.W, E.H);
+let mist = new Mist(E.W, E.H);
+let mistSize = `${E.W}:${E.H}`;
 let tacticalAction: {
   sprite: Unit;
   profile?: SpriteProfile;
@@ -1299,6 +1320,15 @@ function attackField(
 function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
   if (!state) return;
   E.activateMap(state.mapId ?? "prologue");
+  if (mistSize !== `${E.W}:${E.H}`) {
+    mistSize = `${E.W}:${E.H}`;
+    mist = new Mist(E.W, E.H);
+  }
+  canvas.dataset.mapId = state.mapId ?? "prologue";
+  if (state.campBattle) {
+    canvas.dataset.campRound = String(state.common.round);
+    canvas.dataset.campBurned = state.campBattle.burned.join(",");
+  }
   const bounds = canvas.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const cols = Math.min(
@@ -1383,7 +1413,10 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
   ctx.save();
   ctx.scale(30 / viewCols, 30 / viewCols);
   ctx.translate(-cam.x * 32, -cam.y * 32);
-  const surface = terrain.layer(terrainStyle, s.factions);
+  const surface = s.campBattle
+    ? campBattleLayer(s)
+    : terrain.layer(terrainStyle, s.factions);
+  canvas.dataset.terrainReady = String(!!surface);
   if (surface) {
     const x = cam.x * 32,
       y = cam.y * 32,
@@ -1605,7 +1638,11 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
     }
   for (const u of E.alive(s).sort((a, b) => a.y - b.y)) {
     if (story?.hideUnits) continue;
-    if (fogEnabled && !E.seen(s, p, u)) continue;
+    if (
+      fogEnabled &&
+      !(story && s.campBattle ? visible.has(E.key(u.x, u.y)) : E.seen(s, p, u))
+    )
+      continue;
     const displayUnit = moveAnim?.id === u.id ? { ...u, fortified: false } : u;
     let x = u.x * 32,
       y = u.y * 32,
@@ -2069,8 +2106,95 @@ function cancel() {
   document.querySelector(".modal-back")?.remove();
   if (state?.phase === "battle") battleUI();
 }
+function showCampLoot() {
+  const s = state!,
+    c = s.campBattle!;
+  c.salvage = c.salvage.filter((p) =>
+    s.units.some((u) => u.id === p.actor && u.hp > 0),
+  );
+  const salvage = !c.visit,
+    pending = c.visit ?? c.salvage[0];
+  if (!pending) {
+    battleUI();
+    return;
+  }
+  screen = "battle";
+  const u = s.units.find((u) => u.id === pending.actor)!;
+  document.querySelector("[data-camp-loot]")?.remove();
+  const modal = document.createElement("div");
+  modal.className = "modal-back";
+  modal.dataset.campLoot = "true";
+  const free = E.campSlots(u);
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><h2>${salvage ? "Objets récupérables" : "Pillage"}</h2><p>${esc(u.name)} · ${free} place(s) libre(s) sur 5.</p><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${(item.id === "torch" && u.campTorch) || u.carriedWeapons?.includes(item.id) ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p>${salvage ? "Les objets laissés ne seront pas récupérés." : "Le bâtiment sera incendié. Les objets laissés seront perdus."}</p><p role="status"></p><button data-camp-confirm class="primary">${salvage ? "Terminer" : "Confirmer le pillage"}</button></section>`;
+  app.append(modal);
+  const confirm = modal.querySelector<HTMLButtonElement>(
+    "[data-camp-confirm]",
+  )!;
+  const update = () => {
+    const n = modal.querySelectorAll("input:checked").length;
+    confirm.disabled = n > free || !E.controlsOwner(u.owner);
+    modal.querySelector('[role="status"]')!.textContent =
+      n > free
+        ? "Pas assez de place dans le sac."
+        : `${n}/${free} place(s) utilisée(s)`;
+  };
+  modal.addEventListener("change", update);
+  update();
+  confirm.onclick = () => {
+    try {
+      E.confirmCampLoot(
+        s,
+        Array.from(
+          modal.querySelectorAll<HTMLInputElement>("input:checked"),
+        ).map((i) => Number(i.value)),
+        salvage,
+      );
+      modal.remove();
+      finishTurn();
+    } catch (error) {
+      modal.querySelector('[role="status"]')!.textContent = String(error);
+    }
+  };
+}
+function showCampBag() {
+  const s = state!,
+    u = E.current(s);
+  if (!u || u.owner === 0) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-back";
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Sac"><h2>${esc(u.name)} · ${E.campInventory(u).length}/5</h2>${E.campInventory(
+    u,
+  )
+    .map(
+      (item) =>
+        `<p>${inventoryIcon(item.id)} ${esc(item.id === "torch" ? "Torche · vision +2 une fois équipée" : item.id === "bandages" ? "Bandages" : (E.weaponCatalog[item.id]?.name ?? item.id))}</p>`,
+    )
+    .join(
+      "",
+    )}${u.campTorch ? "<button data-torch>" + (u.campTorchEquipped ? "Ranger la torche" : "Équiper la torche") + "</button>" : ""}<button data-bag-close>Fermer</button></section>`;
+  app.append(modal);
+  modal.querySelector<HTMLButtonElement>("[data-bag-close]")!.onclick = () =>
+    modal.remove();
+  const torch = modal.querySelector<HTMLButtonElement>("[data-torch]");
+  if (torch)
+    torch.onclick = () => {
+      E.equipCampTorch(s, u);
+      E.visibility(s);
+      modal.remove();
+      showCampBag();
+    };
+}
 function finishTurn() {
   if (!state || busy) return;
+  if (state.campBattle) {
+    state.campBattle.salvage = state.campBattle.salvage.filter((p) =>
+      state!.units.some((u) => u.id === p.actor && u.hp > 0),
+    );
+    if (state.campBattle.salvage.length) {
+      showCampLoot();
+      return;
+    }
+  }
   aim = null;
   targetingAttack = false;
   previousHealWeapon = undefined;
@@ -2428,7 +2552,7 @@ function summary() {
   screen = "summary";
   const s = state!;
   s.phase = "summary";
-  app.innerHTML = `<main class="summary-screen"><header class="brand">${mark}<span>LES TERRES ÉGARÉES<small>PROTOTYPE · BILAN TACTIQUE</small></span></header><section><h1>${s.chapter2 ? "Chapitre II — Un ennemi commun" : s.forestChapter?.stage === "complete" ? "Chapitre 1 — Pour ne pas oublier" : s.chapter1?.complete ? "Prologue — Les Terres Égarées" : "Fin du test tactique"}</h1><p>${s.chapter2 ? "Le groupe a quitté la grotte avec ses alliés Écorcheurs. Ensemble, ils prennent la route du camp du Royaume. À suivre. Votre progression est conservée." : s.forestChapter?.stage === "complete" ? "Les recherches de la sorcière sont à l’abri. Les survivants ont récupéré leurs PV et se préparent à rencontrer les Écorcheurs. À suivre au chapitre 2." : s.chapter1?.complete ? "Les expéditions suivent la sorcière vers un autre lieu. Leur alliance reste fragile ; leur objectif est commun : comprendre les tempêtes rouges et trouver le chemin du retour. La route vers sa cachette forestière est ouverte." : "Les unités et leur progression sont conservées. Enregistrez ce bilan ou retournez au menu."}</p><div class="summary-units">${s.units
+  app.innerHTML = `<main class="summary-screen"><header class="brand">${mark}<span>LES TERRES ÉGARÉES<small>PROTOTYPE · BILAN TACTIQUE</small></span></header><section><h1>${s.chapter2 ? "Chapitre II — Un ennemi commun" : s.forestChapter?.stage === "complete" ? "Chapitre 1 — Pour ne pas oublier" : s.chapter1?.complete ? "Prologue — Les Terres Égarées" : "Fin du test tactique"}</h1><p>${s.campBattle ? (s.campBattle.prison === "freed" ? "Le camp est sécurisé et les prisonniers sont libres. Leur recrutement sera défini lors de la prochaine étape du scénario." : "Le camp est sécurisé, mais la prison a brûlé. Les prisonniers sont perdus.") : s.chapter2 ? "Le groupe a quitté la grotte avec ses alliés Écorcheurs. Ensemble, ils prennent la route du camp du Royaume. À suivre. Votre progression est conservée." : s.forestChapter?.stage === "complete" ? "Les recherches de la sorcière sont à l’abri. Les survivants ont récupéré leurs PV et se préparent à rencontrer les Écorcheurs. À suivre au chapitre 2." : s.chapter1?.complete ? "Les expéditions suivent la sorcière vers un autre lieu. Leur alliance reste fragile ; leur objectif est commun : comprendre les tempêtes rouges et trouver le chemin du retour. La route vers sa cachette forestière est ouverte." : "Les unités et leur progression sont conservées. Enregistrez ce bilan ou retournez au menu."}</p><div class="summary-units">${s.units
     .filter((u) => u.owner !== 0 && !u.summonedBy)
     .map(
       (u) =>
@@ -2436,7 +2560,7 @@ function summary() {
     )
     .join(
       "",
-    )}</div>${s.forestChapter?.stage === "complete" && !s.chapter2 ? button("Poursuivre · Chapitre II", "continue-chapter-two", "primary") : ""}${s.chapter1?.complete && !s.forestChapter ? button("Poursuivre · Chapitre 1", "continue-chapter-one", "primary") : ""}${s.developmentTest ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${s.chapter2?.stage === "awaiting-battle" ? button("Voir la carte du camp", "kingdom-camp") : ""}${button("Sauvegarder", "save", "primary")}${button("Menu principal", "title")}</section></main>`;
+    )}</div>${s.forestChapter?.stage === "complete" && !s.chapter2 ? button("Poursuivre · Chapitre II", "continue-chapter-two", "primary") : ""}${s.chapter1?.complete && !s.forestChapter ? button("Poursuivre · Chapitre 1", "continue-chapter-one", "primary") : ""}${s.developmentTest ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${s.chapter2?.stage === "awaiting-battle" && !s.campBattle ? button("Commencer la bataille du chapitre 2", "camp-battle-start", "primary") + button("Voir la carte du camp", "kingdom-camp") : ""}${button("Sauvegarder", "save", "primary")}${button("Menu principal", "title")}</section></main>`;
 }
 function playerKnowledge() {
   const s = state!,
@@ -2587,6 +2711,58 @@ app.addEventListener("click", async (e) => {
     cardOpen = false;
     if (state.scene) cinematic();
     else battleUI();
+    return;
+  }
+  if (action === "camp-battle-test" || action === "camp-battle-start") {
+    if (busy) return;
+    if (action === "camp-battle-test") {
+      const { createChapterTwoReview } =
+        await import("./game/chapter-two-review");
+      state = createChapterTwoReview("travelers");
+      for (
+        let i = 0;
+        i < 400 && state.chapter2?.stage !== "awaiting-battle";
+        i++
+      ) {
+        if (state.chapter1?.pending) E.advanceChapterLine(state);
+        else if (!state.chapter2) E.beginChapterTwo(state);
+      }
+    }
+    if (!state || !E.beginCampBattle(state)) return;
+    hover = null;
+    focusToken = "";
+    origin = null;
+    moved = false;
+    selected = null;
+    aim = null;
+    cardOpen = false;
+    E.visibility(state);
+    battleUI();
+    return;
+  }
+  if (action === "camp-pillage") {
+    if (!state || busy || !E.controlsOwner(state.active)) return;
+    const u = E.current(state);
+    if (!u) return;
+    E.requestPillage(state, u);
+    origin = null;
+    moved = false;
+    battleUI();
+    return;
+  }
+  if (action === "camp-torch") {
+    if (state && !busy) {
+      const u = E.current(state);
+      if (u) {
+        E.equipCampTorch(state, u);
+        E.visibility(state);
+        battleUI();
+      }
+    }
+    return;
+  }
+  if (action === "camp-bag") {
+    if (state && !busy) showCampBag();
     return;
   }
   if (action === "continue-chapter-two") {

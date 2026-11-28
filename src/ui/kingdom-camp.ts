@@ -30,7 +30,7 @@ export function openKingdomCamp(host: HTMLElement, back: () => void) {
     cleanup?.();
     cleanup = mountCamp(host, back, version, switchVersion);
   };
-  switchVersion("original");
+  switchVersion("military");
   return () => cleanup?.();
 }
 function mountCamp(
@@ -62,7 +62,7 @@ function mountCamp(
   let route = gridPath(CAMP_W, CAMP_H, start, selected, (k) =>
     map[k].walk ? map[k].cost : null,
   );
-  host.innerHTML = `<main class="camp-preview"><header><div><small>CHAPITRE II · TERRAIN</small><h1>${proposed ? "Le petit campement · Variante militaire" : "Le petit campement"}</h1></div><button data-camp-back>Retour</button></header><nav aria-label="Affichage de la carte"><label>Version du camp <select data-camp-version aria-label="Version du camp"><option value="original" ${!proposed ? "selected" : ""}>Originale · intérieurs</option><option value="military" ${proposed ? "selected" : ""}>Militaire · visites extérieures</option></select></label><button data-camp-fit>Vue entière</button><button data-camp-village>Voir les bâtiments</button><button data-camp-zoom="-" aria-label="Dézoomer">−</button><output data-camp-scale></output><button data-camp-zoom="+" aria-label="Zoomer">+</button><label><input type="checkbox" data-camp-grid checked> Grille</label><button data-camp-door hidden>Ouvrir la porte</button></nav><section class="camp-scroll"><canvas data-camp-canvas tabindex="0" aria-label="Carte du chapitre 2. Glissez pour déplacer la vue ; molette ou pincement pour zoomer."></canvas></section><footer><p data-camp-status role="status"></p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher une case : numéro et passage</p></footer></main>`;
+  host.innerHTML = `<main class="camp-preview"><header><div><small>CHAPITRE II · TERRAIN</small><h1>Le petit campement</h1></div><button data-camp-back>Retour</button></header><nav aria-label="Affichage de la carte"><button data-camp-fit>Vue entière</button><button data-camp-village>Voir les bâtiments</button><button data-camp-zoom="-" aria-label="Dézoomer">−</button><output data-camp-scale></output><button data-camp-zoom="+" aria-label="Zoomer">+</button><label><input type="checkbox" data-camp-grid checked> Grille</label><button data-camp-door hidden>Ouvrir la porte</button></nav><section class="camp-scroll"><canvas data-camp-canvas tabindex="0" aria-label="Carte du chapitre 2. Glissez pour déplacer la vue ; molette ou pincement pour zoomer."></canvas></section><footer><p data-camp-status role="status"></p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher une case : numéro et passage</p></footer></main>`;
   const canvas = host.querySelector<HTMLCanvasElement>("[data-camp-canvas]")!,
     ctx = canvas.getContext("2d")!;
   const viewport = host.querySelector<HTMLElement>(".camp-scroll")!,
@@ -300,9 +300,6 @@ function mountCamp(
       : null;
     paint();
   };
-  host.querySelector<HTMLSelectElement>("[data-camp-version]")!.onchange = (
-    e,
-  ) => switchVersion((e.target as HTMLSelectElement).value as CampVersion);
   host.querySelector("[data-camp-back]")!.addEventListener("click", back);
   host.querySelector("[data-camp-fit]")!.addEventListener("click", () => {
     zoom = fitZoom();

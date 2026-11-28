@@ -25,7 +25,7 @@ export const inventoryIconIds = [
   "claws",
 ] as const;
 export function inventoryIconPosition(id: string) {
-  if (id === "claws") return { x: 0, y: 0, standalone: true };
+  if (id === "claws" || id === "torch") return { x: 0, y: 0, standalone: true };
   const index = inventoryIconIds.findIndex((key) => key === id);
   return index < 0
     ? undefined
@@ -34,7 +34,9 @@ export function inventoryIconPosition(id: string) {
 export function inventoryIcon(id: string) {
   const pos = inventoryIconPosition(id);
   const image = pos?.standalone
-    ? new URL("../assets/ui/inventory-claws.png", import.meta.url).href
+    ? id === "torch"
+      ? new URL("../assets/ui/inventory-torch.png", import.meta.url).href
+      : new URL("../assets/ui/inventory-claws.png", import.meta.url).href
     : atlas;
   return pos
     ? `<span class="item-icon${pos.standalone ? " item-icon-standalone" : ""}" aria-hidden="true" data-item-icon="${id}" style="background-image:url('${image}');background-position:${pos.x}% ${pos.y}%"></span>`

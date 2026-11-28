@@ -2,6 +2,9 @@ import type { MilitaryCamp } from "../data/kingdom-camp-military";
 /** Each occupied wall cell is filled, as in Serafew. Surface, corners and face
  * are composed inside that square; no inset or rounded gaps around the cell.
  */
+export const campWallTopCells = new Set([
+  53, 58, 33, 38, 219, 199, 299, 283, 303, 323,
+]);
 export function campLowWalls(
   scene: MilitaryCamp,
   stone: HTMLImageElement,
@@ -50,11 +53,12 @@ export function campLowWalls(
     c.fillRect(x, y, 64, 64);
     if ((north || south) && (west || east))
       c.drawImage(stone, 340, 65, 96, 80, x, y, 64, 64);
-    if (!south) {
+    const top = campWallTopCells.has(p.y * scene.width + p.x + 1) ? 46 : 16;
+    if (top === 16 || !south) {
       c.fillStyle = face;
-      c.fillRect(x, y + 46, 64, 18);
+      c.fillRect(x, y + top, 64, 64 - top);
       c.fillStyle = "#343b3190";
-      c.fillRect(x, y + 46, 64, 2);
+      c.fillRect(x, y + top, 64, 2);
       c.fillStyle = "#20281f80";
       c.fillRect(x, y + 62, 64, 2);
     }

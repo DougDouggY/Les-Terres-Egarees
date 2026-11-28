@@ -64,7 +64,7 @@ export const activeWeapon = (u: Unit) => {
   return weaponCatalog[id];
 };
 export const weaponName = (u: Unit) =>
-  activeWeapon(u)?.name ?? "Arme indisponible";
+  u.campUnarmed ? "Sans arme" : (activeWeapon(u)?.name ?? "Arme indisponible");
 export const visualState = (u: Unit) =>
   hasSkill(u, "banner")
     ? u.bannerPlanted

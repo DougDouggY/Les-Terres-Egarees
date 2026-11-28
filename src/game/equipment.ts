@@ -23,6 +23,7 @@ export function equipWeapon(s: Campaign, u: Unit, id: string) {
   if (!u.carriedWeapons?.includes(id) || !compatibleWeapon(u, id))
     throw Error("Arme incompatible ou non transportée");
   u.activeWeaponId = id;
+  if (s.campBattle) u.campUnarmed = false;
   syncWeapon(u);
   if (hasShield(u) && !u.parryPoints) u.parryPoints = 1;
   discoverUnit(s, u, true);

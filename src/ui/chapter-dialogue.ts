@@ -24,7 +24,7 @@ import {
   temporaryRuinsCells,
 } from "../game/prologue";
 import { type DialogueLine } from "../data/prologue";
-import { village, map, distance } from "../game/active-map";
+import { village, map, distance, key } from "../game/active-map";
 import { path } from "../game/pathfinding";
 import { makeClassUnit } from "../game/units";
 import {
@@ -208,6 +208,19 @@ export class ChapterDirector {
     });
   }
   private group() {
+    if (this.s.chapter1?.pending?.id === "c2-camp") {
+      const lines =
+        this.s.campBattle?.dialogue.slice(
+          0,
+          this.s.chapter1.pending.page + 1,
+        ) ?? [];
+      const id = lines
+        .map((l) => l.unitId)
+        .filter(Boolean)
+        .at(-1);
+      const actor = this.s.units.find((u) => u.id === id && u.hp > 0);
+      if (actor) return { x: actor.x + 0.5, y: actor.y + 0.5 };
+    }
     const p = this.s.chapter1!.pending!,
       units = this.s.units.filter(
         (u) => u.owner === p.owner && u.hp > 0 && !u.summonedBy,
@@ -387,6 +400,12 @@ export class ChapterDirector {
     if (p?.id === "c2-depart") return 2300;
     if (p?.id === "c1-deploy")
       return patrolDuration(this.s, "deployment") + 2800;
+    if (
+      p?.id === "c2-camp" &&
+      this.s.campBattle?.officerExit &&
+      p.page === this.s.campBattle.dialogue.length - 1
+    )
+      return 1100;
     if (p?.id === "c1-approach") return patrolDuration(this.s, "approach");
     if (
       this.staging &&
@@ -704,6 +723,31 @@ export class ChapterDirector {
           a.x - 1 <= right &&
           a.y - 1 <= bottom,
       );
+    }
+    if (pending.id === "c2-camp") {
+      frame.glow = false;
+      frame.reveal = map
+        .filter(
+          (c) =>
+            Math.abs(c.x - frame.center.x) + Math.abs(c.y - frame.center.y) < 7,
+        )
+        .map((c) => key(c.x, c.y));
+      const exit = this.s.campBattle?.officerExit;
+      if (exit && pending.page === this.s.campBattle!.dialogue.length - 1) {
+        frame.hideUnits = true;
+        const t = Math.min(1, elapsed / 1000);
+        frame.actors = this.s.units
+          .filter((u) => u.hp > 0)
+          .map((u) => ({
+            unit: u,
+            x: u.id === exit.id ? u.x + (exit.x - u.x) * t : u.x,
+            y: u.id === exit.id ? u.y + (exit.y - u.y) * t : u.y,
+            animation: u.id === exit.id && t < 1 ? "move" : "idle",
+            frame:
+              u.id === exit.id && t < 1 ? Math.floor(elapsed / 160) % 2 : 0,
+            flip: u.id === exit.id ? exit.x < u.x : undefined,
+          }));
+      }
     }
     if (!this.ready) frame.actors = [];
     this.draw(time, frame);

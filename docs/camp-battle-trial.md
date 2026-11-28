@@ -1,0 +1,60 @@
+# Chapitre II — Essai du petit campement
+
+La version militaire à six bâtiments devient l’unique carte proposée par « Carte du chapitre 2 ». L’ancienne comparaison à quatre bâtiments n’est plus exposée. Les modules historiques restent conservés comme références de compatibilité et de tests ; leurs ressources partagées ne sont pas supprimées.
+
+## Accès et progression
+
+- Accueil : **Bataille du chapitre 2 · essai**, équipe jetable issue des transitions officielles (branche Vagabonds). Aucune sauvegarde existante n’est écrasée.
+- Après les dialogues de la grotte, le bilan propose **Commencer la bataille du chapitre 2** avec les véritables survivants et leurs portraits, statistiques et inventaires.
+- La victoire conduit à un bilan de test. Les prisonniers ne deviennent pas de nouvelles recrues inventées : leur contenu et leurs recrutements restent à définir.
+
+## Bâtiments et rounds
+
+Les événements sont exécutés avant toute activation, dès l’ouverture du round, indépendamment de l’initiative. Le numéro du dernier round traité et les sorties déjà effectuées sont sauvegardés. Une porte occupée diffère une sortie au début d’un prochain round, sans téléportation ; incendier le bâtiment annule aussi cette sortie différée.
+
+| Bâtiment | Effet |
+| --- | --- |
+| Grande caserne | Un renfort aux rounds 2, 4, 6 et 8, tant qu’elle est intacte. |
+| Petite caserne | Un renfort aux rounds 1 à 4 ; celui du round 2 porte la torche. |
+| Officiers | L’aîné sort au round 1, dialogue avec son frère hors écran et s’écarte. Le cadet sort au round 7, sauf si le bâtiment a brûlé. |
+| Entrepôt | Six objets proposés : épée, hache, lance, arc, bandages et torche. Choix limité aux places disponibles ; le reste est perdu quand le bâtiment brûle. |
+| Intendance | 300 pièces d’or partagées, puis incendie. Montant provisoire pour l’essai. |
+| Prison | Dialogue expliquant la porte bloquée avant sécurisation ; ouverture avec les clés après nettoyage, sauf incendie. |
+
+Les profils des soldats et des deux officiers sont provisoires, sans nouveaux noms scénaristiques permanents. La bataille n’est pas déclarée gagnée tant qu’il reste des sorties futures ou différées non annulées.
+
+## Torche et inventaires
+
+L’action **Piller** nécessite d’être exactement sur la case sous la porte. Le nom du bâtiment n’est pas affiché par un menu de pillage avant l’interaction. La prison propose **Examiner la porte**. Une visite confirmée consomme l’activation.
+
+La capacité est de cinq objets par unité : chaque arme, bandage et torche compte pour une place. Les anciennes possessions ne sont jamais supprimées pour faire rentrer un inventaire trop rempli. Les doublons d’un même identifiant d’arme et les torches multiples ne sont pas acceptés ; les bandages peuvent être multiples.
+
+Le sac et la fiche d’unité montrent la torche avec sa propre icône transparente. Équiper la torche ajoute deux cases de vision, sans remplacer l’arme. Le porteur ennemi privilégie le chemin praticable vers la prison, en environ trois activations si le passage est libre. Il peut être intercepté ; s’il atteint la porte, la prison brûle et les prisonniers sont définitivement perdus dans cette partie.
+
+## Essai de casse et récupération — chapitre II seulement
+
+- Probabilité de casse après chaque frappe : `min(100, 0,15 × 1,14^n) %`, où `n` est le nombre de frappes antérieures avec cette arme. Elle vaut environ 0,15 % au départ, 2,1 % après 20 frappes et 7,6 % après 30. Casse garantie au plus tard à la 51e frappe.
+- Les coups ratés usent aussi l’arme ; la parade et la mort sans attaque n’ajoutent pas d’usage. L’usure est associée à l’arme et conservée lors d’une récupération et d’un rechargement.
+- Une arme cassée interrompt ses frappes suivantes déjà prévues dans l’échange. Une autre arme compatible est équipée si disponible ; sinon l’unité est sans arme et ne peut pas attaquer.
+- Une seule opportunité de butin à la mort d’un ennemi : `min(20, 5 + floor(agilité × 0,4)) %`. Elle donne le choix parmi son inventaire réel, dans les limites du sac. Les objets abandonnés ne peuvent pas être récupérés une seconde fois.
+- Cet équilibre est un premier réglage à évaluer en jouant, pas un équilibre définitif validé sur une campagne entière.
+
+## Graphismes
+
+La végétation transparente et les sols sous-jacents sont conservés. Les murets ordinaires ont un dessus de 16 pixels et une façade de 48 pixels sur leur case de 64 pixels. Les cases 53, 58, 33, 38, 219, 199, 299, 283, 303 et 323 conservent leur ancien dessus dominant. La brume est recréée aux dimensions de la carte active.
+
+## Fichiers principaux
+
+- `src/game/camp-battle.ts` : état sauvegardé, rounds, sorties, pillage, prison, torche, récupération et validation.
+- `src/game/campaign.ts`, `active-map.ts`, `prologue.ts`, `save.ts`, `types.ts`, `vision.ts` et `src/data/chapter2.ts` : raccordement au moteur existant.
+- `src/game/combat.ts`, `classes.ts`, `equipment.ts` : casse limitée à l’essai et changement d’arme.
+- `src/main.ts` : accès, commandes, sac, choix du butin, rendu et adaptation de la brume.
+- `src/ui/camp-battle-renderer.ts`, `chapter-dialogue.ts`, `kingdom-camp.ts` et `src/rendering/camp-low-walls.ts` : carte, mise en scène et murets.
+- `src/ui/character-sheet.ts`, `item-icons.ts`, `src/assets/ui/inventory-torch.png` : torche dans les interfaces.
+- `tests/camp-battle.test.ts`, `camp-battle.spec.ts`, `camp-military.spec.ts`, `launcher-release.spec.ts` et configurations/scripts associés : vérifications.
+
+## Limites de vérification
+
+Les tests couvrent les événements du moteur, sauvegardes, dialogues à deux lecteurs et parcours navigateur ordinateur/mobile. Ils ne remplacent pas une partie entière jouée par deux personnes. Le projet possède un adaptateur de coopération mais pas de transport réseau authentifié actif : aucune synchronisation entre deux appareils réels n’est prétendue vérifiée.
+
+Vérifications exécutées pour cette livraison : 261 tests Node réussis (dont 13 dédiés au camp), 19 tests Playwright réussis (10 camp/récit, 3 aperçu/compatibilité et 6 accueil sur version compilée), compilation TypeScript/Vite et contrôle du prototype. Les captures ont été inspectées ; elles ont permis de corriger le masque de brume resté aux dimensions du prologue.

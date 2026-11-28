@@ -11,7 +11,7 @@ for (const mobile of [false, true])
       localStorage.setItem("lte-save", "sauvegarde à conserver"),
     );
     await expect(page.locator(".title-version")).toContainText(
-      "quatre bâtiments",
+      "campement militaire",
     );
     for (let i = 0; i < 2; i++) {
       await page
@@ -23,7 +23,7 @@ for (const mobile of [false, true])
       );
       await expect(page.locator("[data-camp-canvas]")).toHaveAttribute(
         "data-building-count",
-        "4",
+        "6",
       );
       await expect(page.locator("h1")).toHaveText("Le petit campement");
       await page.getByRole("button", { name: "Retour", exact: true }).click();

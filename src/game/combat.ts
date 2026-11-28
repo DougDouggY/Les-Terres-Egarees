@@ -1,3 +1,5 @@
+import { campBreakChance, rollCampSalvage } from "./camp-battle";
+import { syncWeapon, compatibleWeapon } from "./classes";
 import { notifyEnemyDamage } from "./enemy-activation";
 import type { Campaign, Unit } from "./types";
 import { cell, distance } from "./active-map";
@@ -20,7 +22,7 @@ export function effectiveAgility(u: Unit) {
 }
 export function offensiveReady(u: Unit) {
   const w = activeWeapon(u);
-  return w.category !== "healing";
+  return !u.campUnarmed && w.category !== "healing";
 }
 export function canAttack(a: Unit, b: Unit) {
   return (
@@ -160,6 +162,13 @@ export function forecast(
   };
 }
 export type Strike = {
+  campWear?: {
+    weapon: string;
+    before: number;
+    after: number;
+    broken: boolean;
+    applied?: boolean;
+  };
   attacker: string;
   defender: string;
   hit: boolean;
@@ -197,6 +206,8 @@ function resultBuilder(s: Campaign) {
     groupSerial = 0,
     counterSpent = false,
     counterPlan: Plan | undefined;
+  const broken = new Set<string>();
+  const wear = new Map<string, number>();
   const charged = new Set<string>();
   const parryReplies = new Set<string>();
   function alive(u: Unit) {
@@ -222,7 +233,7 @@ function resultBuilder(s: Campaign) {
         distance(p, requested) === 1,
     );
     const b = protector ?? requested;
-    if (!alive(a) || !alive(b)) return;
+    if (!alive(a) || !alive(b) || broken.has(a.id)) return;
     const p = forecast(a, b, s, { counter, charge: !charged.has(a.id) });
     charged.add(a.id);
     const hit = randomPercent(s) < p.hit,
@@ -232,7 +243,18 @@ function resultBuilder(s: Campaign) {
         ? p.damage * (critical ? rules.criticalMultiplier : 1)
         : 0;
     hp.set(b.id, Math.max(0, hp.get(b.id)! - damage));
+    let campWear: Strike["campWear"];
+    if (s.campBattle?.equipmentTrial) {
+      const weapon = activeWeapon(a).id,
+        k = a.id + ":" + weapon;
+      const before = wear.get(k) ?? a.campWeaponUses?.[weapon] ?? 0;
+      const breaks = randomPercent(s) < campBreakChance(before);
+      wear.set(k, before + 1);
+      campWear = { weapon, before, after: before + 1, broken: breaks };
+      if (breaks) broken.add(a.id);
+    }
     result.strikes.push({
+      campWear,
       attacker: a.id,
       defender: b.id,
       hit,
@@ -415,7 +437,26 @@ export function applyStrike(s: Campaign, strike: Strike) {
   // Defence in depth: even a stale or malformed allied strike cannot inflict damage.
   if (u && a && (a.owner === 0) !== (u.owner === 0)) {
     const before = u.hp;
+    if (s.campBattle && strike.campWear) {
+      const wear = strike.campWear;
+      if (wear.applied) return;
+      wear.applied = true;
+      a.campWeaponUses ??= {};
+      a.campWeaponUses[wear.weapon] = wear.after;
+      if (wear.broken) {
+        a.carriedWeapons = (a.carriedWeapons ?? []).filter(
+          (id) => id !== wear.weapon,
+        );
+        delete a.campWeaponUses[wear.weapon];
+        const next = a.carriedWeapons.find((id) => compatibleWeapon(a, id));
+        a.campUnarmed = !next;
+        a.activeWeaponId = next;
+        if (next) syncWeapon(a);
+        log(s, `${a.name} : l’arme se brise !`);
+      }
+    }
     u.hp = strike.hpAfter;
+    if (before > 0 && u.hp <= 0) rollCampSalvage(s, a, u);
     notifyEnemyDamage(s, u, before);
   }
 }

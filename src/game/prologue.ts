@@ -1,3 +1,4 @@
+import { finishCampDialogue } from "./camp-battle";
 import { chapterTwoLines, type ChapterTwoSceneId } from "../data/chapter2";
 import { finishChapterTwoScene } from "./chapter2";
 import { forestLines, type ForestSceneId } from "../data/forest-chapter";
@@ -36,6 +37,7 @@ export type PrologueProgress = {
   complete?: boolean;
 };
 export const chapterScenes: ChapterSceneId[] = [
+  "c2-camp",
   "c2-title",
   "c2-cave",
   "c2-visitors",
@@ -91,6 +93,7 @@ export function storyUnit(s: Campaign, speaker: Speaker): Unit | undefined {
     : (group.find((u) => u.leader) ?? group[0]);
 }
 function allChapterLines(s: Campaign, id: ChapterSceneId): DialogueLine[] {
+  if (id === "c2-camp") return s.campBattle?.dialogue ?? [];
   if (id.startsWith("c2-")) return chapterTwoLines(id as ChapterTwoSceneId);
   if (id === "c1-warning" && s.forestChapter?.stagingVersion === 3)
     return forestLines(id).slice(0, 2);
@@ -220,7 +223,7 @@ export function advanceChapterLine(
   s.scenePage = p.page;
   if (p.page < lines.length) return;
   const id = p.id;
-  s.chapter1!.completed.push(id);
+  if (!s.chapter1!.completed.includes(id)) s.chapter1!.completed.push(id);
   delete s.chapter1!.pending;
   s.scene = null;
   s.scenePage = 0;
@@ -231,7 +234,9 @@ export function advanceChapterLine(
     beginForestChapter(s);
   }
   if (id.startsWith("c1-")) finishForestScene(s, id as ForestSceneId);
-  if (id.startsWith("c2-")) finishChapterTwoScene(s, id as ChapterTwoSceneId);
+  if (id === "c2-camp") finishCampDialogue(s);
+  else if (id.startsWith("c2-"))
+    finishChapterTwoScene(s, id as ChapterTwoSceneId);
   return id;
 }
 export function temporaryRuinsCells() {

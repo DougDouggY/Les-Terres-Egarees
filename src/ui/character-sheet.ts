@@ -118,6 +118,7 @@ export function characterItems(u: Unit) {
       id,
       name: E.weaponCatalog[id]?.name ?? "Objet inconnu",
     })),
+    ...(u.campTorch ? [{ id: "torch", name: "Torche" }] : []),
     ...(u.potions > 0 ? [{ id: "bandages", name: "Bandages" }] : []),
   ];
 }
@@ -186,6 +187,8 @@ export function characterPage(
   if (chosen) {
     if (chosen.id === "bandages")
       details = `<h3>Bandages</h3><p>Rend ${E.rules.bandageHeal} PV.</p>${canManage ? `<button class="character-use" data-action="heal" ${(campaign ? E.bandageTargets(campaign, u).length > 0 : u.hp < u.maxHp) ? "" : "disabled"}>Utiliser</button>` : ""}`;
+    else if (chosen.id === "torch")
+      details = `<h3>Torche</h3><p>Équipée : augmente la vision de 2 cases dans la brume.</p>${canManage ? `<button class="character-use" data-action="camp-torch">${u.campTorchEquipped ? "Ranger" : "Équiper"}</button>` : ""}`;
     else {
       const w = E.weaponCatalog[chosen.id];
       const values =

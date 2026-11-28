@@ -1,0 +1,302 @@
+import { randomPercent } from "../src/game/rng";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as E from "../src/engine";
+import { createChapterTwoReview } from "../src/game/chapter-two-review";
+import { militaryCamp } from "../src/data/kingdom-camp-military";
+const scene = (s: E.Campaign, coop = false) => {
+  for (let n = 0; s.chapter1?.pending; n++) {
+    assert.ok(n < 100);
+    if (coop) {
+      const p = s.chapter1!.pending!;
+      E.advanceChapterLine(s, 1, { id: p.id, page: p.page });
+      assert.ok(s.scene);
+      E.advanceChapterLine(s, 2, { id: p.id, page: p.page });
+    } else E.advanceChapterLine(s);
+  }
+};
+function setup() {
+  const s = createChapterTwoReview("travelers");
+  for (let n = 0; s.chapter2?.stage !== "awaiting-battle"; n++) {
+    assert.ok(n < 40);
+    if (s.chapter1?.pending) scene(s);
+    else E.beginChapterTwo(s);
+  }
+  assert.equal(E.beginCampBattle(s), true);
+  return s;
+}
+function round(s: E.Campaign, n: number) {
+  scene(s);
+  for (const u of s.units)
+    if (u.owner === 0 && u.hp > 0) {
+      const c = E.map.find(
+        (c) =>
+          c.walk &&
+          c.y >= 7 &&
+          c.y <= 10 &&
+          !s.units.some((t) => t.hp > 0 && t.x === c.x && t.y === c.y),
+      )!;
+      u.x = c.x;
+      u.y = c.y;
+    }
+  s.common.round = n;
+  s.common.index = 0;
+  E.beginCampRound(s);
+}
+function visit(s: E.Campaign, id: string) {
+  scene(s);
+  const u = s.units.find((u) => u.owner === 1 && u.leader)!,
+    b = militaryCamp().buildings.find((b) => b.id === id)!;
+  for (const t of s.units)
+    if (t.hp > 0 && t.x === b.entry.x && t.y === b.entry.y + 1) {
+      t.x = 9;
+      t.y = 15;
+    }
+  u.x = b.entry.x;
+  u.y = b.entry.y + 1;
+  s.active = 1;
+  s.common.index = s.common.queue.indexOf(u.id);
+  E.requestPillage(s, u);
+  scene(s);
+  return u;
+}
+test("camp : round 1 avant toute activation, deux lecteurs, reprise sans répétition", () => {
+  let s = setup();
+  assert.equal(s.common.index, 0);
+  assert.deepEqual(s.campBattle!.spawned, ["c2-officer-a", "c2-small-1"]);
+  assert.equal(s.scene, "chapter1:c2-camp");
+  s = E.decode(E.encode(s));
+  const ids = [...s.campBattle!.spawned];
+  scene(s, true);
+  assert.equal(s.scene, null);
+  E.beginCampRound(s);
+  assert.deepEqual(s.campBattle!.spawned, ids);
+  assert.equal(s.common.index, 0);
+  assert.equal(E.beginCampBattle(s), false);
+});
+test("camp : calendrier aux débuts des rounds 2,4,6,8 et cadet au round 7", () => {
+  const s = setup();
+  for (let n = 2; n <= 9; n++) round(s, n);
+  assert.deepEqual(
+    s.campBattle!.spawned.filter((id) => id.startsWith("c2-main")),
+    ["c2-main-2", "c2-main-4", "c2-main-6", "c2-main-8"],
+  );
+  assert.deepEqual(
+    s.campBattle!.spawned.filter((id) => id.startsWith("c2-small")),
+    ["c2-small-1", "c2-small-3", "c2-small-4"],
+  );
+  assert.ok(s.campBattle!.spawned.includes("c2-torch"));
+  assert.ok(s.campBattle!.spawned.includes("c2-officer-b"));
+});
+test("camp : advance déclenche le prochain round avant le premier acteur", () => {
+  const s = setup();
+  scene(s);
+  const old = s.common.round;
+  const guard = s.units.find((u) => u.id === "c2-small-1")!;
+  guard.x = 10;
+  guard.y = 11;
+  s.common.index = s.common.queue.length - 1;
+  E.advance(s);
+  assert.equal(s.common.round, old + 1);
+  assert.equal(s.common.index, 0);
+  assert.ok(s.campBattle!.spawned.includes("c2-torch"));
+  assert.equal(s.scene, "chapter1:c2-camp");
+});
+test("camp : incendie avant round 7 annule le cadet, caserne détruite annule les renforts", () => {
+  const s = setup();
+  visit(s, "officers");
+  E.confirmCampLoot(s, []);
+  visit(s, "main-barracks");
+  E.confirmCampLoot(s, []);
+  for (let n = 2; n <= 8; n++) round(s, n);
+  assert.equal(s.campBattle!.secondBrother, "dead");
+  assert.ok(!s.campBattle!.spawned.includes("c2-officer-b"));
+  assert.ok(!s.campBattle!.spawned.some((id) => id.startsWith("c2-main")));
+});
+test("camp : porte bloquée diffère une sortie, sans téléportation ni doublon", () => {
+  const s = setup();
+  scene(s);
+  const u = s.units.find((u) => u.owner === 1)!;
+  u.x = 12;
+  u.y = 20;
+  s.common.round = 2;
+  E.beginCampRound(s);
+  assert.ok(s.campBattle!.deferred.some((e) => e.id === "c2-torch"));
+  assert.ok(!s.units.some((u) => u.id === "c2-torch"));
+  u.x = 9;
+  u.y = 22;
+  round(s, 3);
+  assert.equal(s.units.filter((u) => u.id === "c2-torch").length, 1);
+});
+test("camp : six objets, cinq places, confirmation atomique et argent une seule fois", () => {
+  const s = setup(),
+    u = visit(s, "stores");
+  u.carriedWeapons = ["axe_shield"];
+  u.potions = 1;
+  const before = E.encode(s);
+  assert.throws(() => E.confirmCampLoot(s, [0, 1, 2, 3]));
+  assert.equal(E.encode(s), before);
+  E.confirmCampLoot(s, [0, 4, 5]);
+  assert.equal(E.campInventory(u).length, 5);
+  assert.equal(u.campTorch, true);
+  assert.equal(s.campBattle!.burned.includes("stores"), true);
+  assert.throws(() => E.confirmCampLoot(s, [0]));
+  visit(s, "provisions");
+  E.confirmCampLoot(s, []);
+  assert.equal(s.inventory.find((i) => i.name === "Or")!.count, 300);
+  assert.throws(() => E.requestPillage(s, u));
+});
+test("camp : prison fermée avant nettoyage puis libération, sans inventer les recrues", () => {
+  const s = setup();
+  const u = visit(s, "prison");
+  assert.equal(s.campBattle!.prison, "locked");
+  assert.equal(s.campBattle!.visit, undefined);
+  const count = s.units.length;
+  s.campBattle!.stage = "cleared";
+  E.requestPillage(s, u);
+  scene(s);
+  assert.equal(s.campBattle!.prison, "freed");
+  assert.equal(s.phase, "summary");
+  assert.equal(s.units.length, count);
+});
+test("camp : torche trois déplacements vers la prison, brûle et supprime la possibilité de libération", () => {
+  const s = setup();
+  round(s, 2);
+  scene(s);
+  const u = s.units.find((u) => u.id === "c2-torch")!;
+  let turns = 0;
+  for (; s.campBattle!.prison === "locked" && turns < 8; turns++) {
+    const p = E.ai(s, u);
+    E.move(s, u, p.x, p.y);
+    E.campEncounter(s);
+  }
+  assert.ok(turns >= 2 && turns <= 4, `${turns} activations`);
+  assert.equal(s.campBattle!.prison, "burned");
+  assert.ok(s.campBattle!.burned.includes("prison"));
+  scene(s);
+  const reloaded = E.decode(E.encode(s));
+  assert.equal(reloaded.campBattle!.prison, "burned");
+});
+test("camp : équiper une torche augmente la vision, persiste et garde l’arme", () => {
+  const s = setup();
+  scene(s);
+  const u = s.units.find((u) => u.owner === 1)!;
+  s.common.index = s.common.queue.indexOf(u.id);
+  s.active = 1;
+  u.campTorch = true;
+  const weapon = u.activeWeaponId;
+  E.equipCampTorch(s, u);
+  assert.equal(E.campVision(u), u.vision + 2);
+  assert.equal(u.activeWeaponId, weapon);
+  assert.equal(
+    E.decode(E.encode(s)).units.find((t) => t.id === u.id)!.campTorchEquipped,
+    true,
+  );
+  E.equipCampTorch(s, u);
+  assert.equal(E.campVision(u), u.vision);
+});
+test("camp : casse exponentielle, utilisation réelle, sauvegarde et absence de fuite hors chapitre II", () => {
+  assert.ok(E.campBreakChance(0) < 1);
+  assert.ok(E.campBreakChance(30) > E.campBreakChance(20));
+  assert.equal(E.campBreakChance(50), 100);
+  const s = setup();
+  scene(s);
+  const a = s.units.find((u) => u.owner === 1 && u.classId === "raider")!,
+    b = s.units.find((u) => u.owner === 0)!;
+  for (const t of s.units)
+    if (t.id !== a.id && t.id !== b.id && t.x === 10 && t.y === 9) {
+      t.x = 11;
+      t.y = 9;
+    }
+  a.x = 9;
+  a.y = 9;
+  b.x = 10;
+  b.y = 9;
+  a.carriedWeapons = [a.activeWeaponId!];
+  a.campWeaponUses = { [a.activeWeaponId!]: 50 };
+  b.hp = b.maxHp = 100;
+  const r = E.resolve(s, a, b);
+  assert.equal(r.strikes.filter((t) => t.attacker === a.id).length, 1);
+  for (const hit of r.strikes) E.applyStrike(s, hit);
+  assert.equal(a.campUnarmed, true);
+  assert.equal(E.offensiveReady(a), false);
+  const count = s.history.length;
+  E.applyStrike(s, r.strikes[0]);
+  assert.equal(s.history.length, count);
+  assert.equal(
+    E.decode(E.encode(s)).units.find((u) => u.id === a.id)!.campUnarmed,
+    true,
+  );
+  const old = E.createCampaign(["north", "knight"]);
+  const x = old.units.find((u) => u.owner === 1)!,
+    y = old.units.find((u) => u.owner === 0)!;
+  x.x = 10;
+  x.y = 10;
+  y.x = 11;
+  y.y = 10;
+  assert.ok(E.resolve(old, x, y).strikes.every((t) => !t.campWear));
+});
+test("camp : butin tiré une fois sur inventaire réel, usure conservée et sac limité", () => {
+  const s = setup();
+  scene(s);
+  const a = s.units.find((u) => u.owner === 1)!,
+    b = s.units.find((u) => u.owner === 0)!;
+  b.carriedWeapons = ["sword"];
+  b.potions = 0;
+  b.campWeaponUses = { sword: 19 };
+  b.campTorch = true;
+  a.agility = 100;
+  s.seed = 0;
+  E.rollCampSalvage(s, a, b);
+  assert.equal(s.campBattle!.salvage.length, 0);
+  for (let seed = 1; seed < 10000; seed++) {
+    s.seed = seed;
+    E.rollCampSalvage(s, a, b);
+    if (s.campBattle!.salvage.length) break;
+  }
+  assert.equal(s.campBattle!.salvage.length, 1);
+  const loot = s.campBattle!.salvage[0];
+  assert.deepEqual(loot.items, [{ id: "sword", uses: 19 }, { id: "torch" }]);
+  a.carriedWeapons = [];
+  a.potions = 0;
+  E.confirmCampLoot(s, [0, 1], true);
+  assert.equal(a.campWeaponUses!.sword, 19);
+  assert.equal(a.campTorch, true);
+  assert.deepEqual(b.carriedWeapons, []);
+  assert.equal(s.campBattle!.salvage.length, 0);
+});
+test("camp : sauvegarde malformée refusée", () => {
+  const s = setup();
+  scene(s);
+  s.campBattle!.burned = ["inconnu"];
+  assert.throws(() => E.decode(E.encode(s)));
+});
+
+test("camp : mort réelle offre le butin une seule fois, pas lors d’une application répétée", () => {
+  const s = setup();
+  scene(s);
+  const a = s.units.find((u) => u.owner === 1)!,
+    b = s.units.find((u) => u.owner === 0)!;
+  b.potions = 1;
+  b.carriedWeapons = ["sword"];
+  let seed = 1;
+  for (; seed < 10000; seed++) {
+    const copy = { seed };
+    if (randomPercent(copy) < 5) break;
+  }
+  s.seed = seed;
+  const strike: E.Strike = {
+    attacker: a.id,
+    defender: b.id,
+    hpAfter: 0,
+    damage: b.hp,
+    hit: true,
+    critical: false,
+    blocked: false,
+  };
+  E.applyStrike(s, strike);
+  assert.equal(b.hp, 0);
+  assert.equal(s.campBattle!.salvage.length, 1);
+  E.applyStrike(s, strike);
+  assert.equal(s.campBattle!.salvage.length, 1);
+});

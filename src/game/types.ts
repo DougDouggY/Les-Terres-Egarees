@@ -36,6 +36,10 @@ export type Cell = {
   interactive?: string;
 };
 export type Unit = {
+  campTorch?: boolean;
+  campTorchEquipped?: boolean;
+  campWeaponUses?: Record<string, number>;
+  campUnarmed?: boolean;
   /** Identity metadata; optional for compatibility with existing saves. */
   hasPersonalName?: boolean;
   factionLabel?: string;
@@ -114,6 +118,7 @@ export type Perspective = {
   intro: number;
 };
 export type Campaign = {
+  campBattle?: import("./camp-battle").CampBattle;
   portraits?: import("./portraits").PortraitState;
   enemyGroups?: Record<string, import("./enemy-activation").EnemyGroup>;
   mapId?: import("./active-map").MapId;

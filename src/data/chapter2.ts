@@ -1,12 +1,14 @@
 import type { DialogueLine } from "./prologue";
 export type ChapterTwoSceneId =
-  "c2-title" | "c2-cave" | "c2-visitors" | "c2-depart";
+  "c2-camp" | "c2-title" | "c2-cave" | "c2-visitors" | "c2-depart";
 const l = (speaker: DialogueLine["speaker"], text: string): DialogueLine => ({
   speaker,
   text,
 });
 export function chapterTwoLines(id: ChapterTwoSceneId): DialogueLine[] {
   switch (id) {
+    case "c2-camp":
+      return [];
     case "c2-title":
       return [l("narrator", "Chapitre II — Un ennemi commun")];
     case "c2-cave":

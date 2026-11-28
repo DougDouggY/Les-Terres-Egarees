@@ -1,3 +1,4 @@
+import { beginCampRound, campEncounter } from "./camp-battle";
 import {
   ensurePortraits,
   reserveHeroPortraits,
@@ -198,6 +199,7 @@ function event(s: Campaign, id: string) {
 export function encounter(s: Campaign) {
   visibility(s);
   if (s.unitReview) return false;
+  if (s.campBattle) return campEncounter(s);
   if (s.forestChapter) return forestEncounter(s);
   if (chapterEnabled(s)) return chapterEncounter(s);
   if (
@@ -232,6 +234,15 @@ export function advance(s: Campaign) {
   finishActivationSkills(s);
   if (s.unitReview) {
     stepInitiative(s);
+    const next = current(s);
+    if (next) next.movedDistance = 0;
+    checkEnd(s);
+    visibility(s);
+    return;
+  }
+  if (s.campBattle) {
+    stepInitiative(s);
+    beginCampRound(s);
     const next = current(s);
     if (next) next.movedDistance = 0;
     checkEnd(s);
@@ -284,6 +295,10 @@ export function checkEnd(s: Campaign) {
     for (const u of s.units) if (u.summonedBy) u.hp = 0;
     s.phase = "defeat";
     s.scene = null;
+    return;
+  }
+  if (s.campBattle) {
+    campEncounter(s);
     return;
   }
   if (s.forestChapter) {

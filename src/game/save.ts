@@ -1,3 +1,4 @@
+import { validateCampBattle } from "./camp-battle";
 import { ensurePortraits } from "./portraits";
 import { chapterScenes, chapterLines, upgradePrologue } from "./prologue";
 import { globalInitiative } from "./initiative";
@@ -52,14 +53,14 @@ export function decode(raw: string): Campaign {
     throw Error("Sauvegarde incompatible");
   if (
     s.mapId !== undefined &&
-    !["prologue", "forest", "forest-compact"].includes(s.mapId)
+    !["prologue", "forest", "forest-compact", "camp-battle"].includes(s.mapId)
   )
     throw Error("Carte inconnue");
   activateMap(s.mapId ?? "prologue");
   if (s.forestChapter) {
     const f = s.forestChapter;
     if (
-      !["forest", "forest-compact"].includes(s.mapId) ||
+      !["forest", "forest-compact", "camp-battle"].includes(s.mapId) ||
       ![
         "introduction",
         "choice",
@@ -257,6 +258,7 @@ export function decode(raw: string): Campaign {
       throw Error("Scène de chapitre invalide");
   } else if (s.scene && s.scene !== "meeting" && s.scene !== "ending")
     s.scene = null;
+  validateCampBattle(s);
   upgradePrologue(s);
   ensurePortraits(s);
   validate(s);

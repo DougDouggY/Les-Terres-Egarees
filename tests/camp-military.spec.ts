@@ -16,11 +16,6 @@ for (const mobile of [false, true])
     await page
       .getByRole("button", { name: "Carte du chapitre 2", exact: true })
       .click();
-    const canvas = page.locator("[data-camp-canvas]"),
-      versions = page.getByLabel("Version du camp", { exact: true });
-    await expect(canvas).toHaveAttribute("data-ready", "true");
-    await expect(canvas).toHaveAttribute("data-building-count", "4");
-    await versions.selectOption("military");
     const military = page.locator("[data-camp-canvas]");
     await expect(military).toHaveAttribute("data-ready", "true");
     await expect(military).toHaveAttribute("data-map-width", "20");
@@ -110,18 +105,6 @@ for (const mobile of [false, true])
     await page.screenshot({
       path: `/tmp/camp-military-detail-${mobile ? "mobile" : "desktop"}.png`,
     });
-    await versions.selectOption("original");
-    await expect(page.locator("[data-camp-canvas]")).toHaveAttribute(
-      "data-ready",
-      "true",
-    );
-    await expect(page.locator("[data-camp-canvas]")).toHaveAttribute(
-      "data-building-count",
-      "4",
-    );
-    await expect(
-      page.getByRole("heading", { name: "Le petit campement", exact: true }),
-    ).toBeVisible();
     await page.getByRole("button", { name: "Retour", exact: true }).click();
     expect(await page.evaluate(() => localStorage.getItem("lte-save"))).toBe(
       "camp-conservé",
@@ -197,9 +180,7 @@ test("six visites : chaque maison devient incendiée une seule fois", async ({
   await page
     .getByRole("button", { name: "Carte du chapitre 2", exact: true })
     .click();
-  await page
-    .getByLabel("Version du camp", { exact: true })
-    .selectOption("military");
+
   const canvas = page.locator("[data-camp-canvas]");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   await page.getByLabel("Grille", { exact: true }).uncheck();
@@ -304,4 +285,37 @@ test("végétation transparente : le chemin reste visible sous arbres et buisson
   expect(result.cornersMatch.every(Boolean)).toBe(true);
   expect(result.visibleRoad).toBeGreaterThan(0);
   expect(result.transparentCorners).toEqual([0, 0, 0]);
+});
+
+test("murets : grande façade et dix exceptions de dessus conservées", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const D = await import(String("/src/data/kingdom-camp-military.ts"));
+    const R = await import(String("/src/rendering/camp-low-walls.ts"));
+    const atlas = document.createElement("canvas");
+    atlas.width = 1024;
+    atlas.height = 1024;
+    const c = atlas.getContext("2d")!;
+    c.fillStyle = "#00ff00";
+    c.fillRect(0, 0, 1024, 1024);
+    c.fillStyle = "#ff0000";
+    c.fillRect(0, 88, 256, 168);
+    const s = D.militaryCamp(),
+      layer = R.campLowWalls(s, atlas, atlas).getContext("2d")!;
+    return {
+      exceptions: Array.from(R.campWallTopCells),
+      faces: s.walls.map((p: any) => ({
+        number: p.y * s.width + p.x + 1,
+        red: layer.getImageData(p.x * 64 + 32, p.y * 64 + 30, 1, 1).data[0],
+      })),
+    };
+  });
+  const exceptions = [53, 58, 33, 38, 219, 199, 299, 283, 303, 323];
+  expect(result.exceptions).toEqual(exceptions);
+  for (const face of result.faces)
+    expect(face.red, `case ${face.number}`).toBe(
+      exceptions.includes(face.number) ? 0 : 255,
+    );
 });

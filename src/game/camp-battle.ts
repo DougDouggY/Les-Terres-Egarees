@@ -1,0 +1,587 @@
+/** Chapter-II trial. All new resource rules are deliberately scoped to this battle. */
+import type { Campaign, Unit } from "./types";
+import type { DialogueLine } from "../data/prologue";
+import { militaryCamp } from "../data/kingdom-camp-military";
+import { activateMap, map, W, H, key } from "./active-map";
+import { makeClassUnit } from "./units";
+import { initiativeOrder } from "./initiative";
+import { requireOwnTurn } from "./equipment";
+import { forestScene } from "./forest-chapter";
+import { ensurePortraits } from "./portraits";
+import { registerEnemyMission } from "./ai";
+import { gridPath } from "./grid-path";
+import { randomPercent } from "./rng";
+import { compatibleWeapon, syncWeapon } from "./classes";
+import { weaponCatalog } from "../data/weapons";
+const terrain = militaryCamp();
+export type CampItem = { id: string; uses?: number };
+export type CampBattle = {
+  stage: "battle" | "cleared" | "complete";
+  roundStarted: number;
+  burned: string[];
+  spawned: string[];
+  deferred: { id: string; building: string; cls: string; round: number }[];
+  prison: "locked" | "burned" | "freed";
+  secondBrother: "inside" | "outside" | "dead";
+  dialogue: DialogueLine[];
+  officerExit?: { id: string; x: number; y: number };
+  visit?: { actor: string; building: string; items: CampItem[] };
+  salvage: { actor: string; enemy: string; items: CampItem[] }[];
+  equipmentTrial: true;
+};
+const line = (unit: Unit | undefined, text: string): DialogueLine => ({
+  speaker: unit ? "captain" : "unknown",
+  unitId: unit?.id,
+  text,
+});
+function hero(s: Campaign) {
+  return (
+    s.units.find((u) => u.owner !== 0 && u.hp > 0 && u.leader) ??
+    s.units.find((u) => u.owner !== 0 && u.hp > 0)
+  );
+}
+function say(s: Campaign, lines: DialogueLine[]) {
+  s.campBattle!.dialogue.push(...lines);
+  if (!s.scene && lines.length) forestScene(s, "c2-camp");
+}
+function free(s: Campaign, x: number, y: number) {
+  return map
+    .filter(
+      (c) =>
+        c.walk && !s.units.some((u) => u.hp > 0 && u.x === c.x && u.y === c.y),
+    )
+    .sort(
+      (a, b) =>
+        Math.abs(a.x - x) +
+        Math.abs(a.y - y) -
+        Math.abs(b.x - x) -
+        Math.abs(b.y - y),
+    )[0];
+}
+export function campInventory(u: Unit): CampItem[] {
+  return [
+    ...(u.carriedWeapons ?? []).map((id) => ({
+      id,
+      uses: u.campWeaponUses?.[id] ?? 0,
+    })),
+    ...Array.from({ length: u.potions }, () => ({ id: "bandages" })),
+    ...(u.campTorch ? [{ id: "torch" }] : []),
+  ];
+}
+export const campSlots = (u: Unit) => Math.max(0, 5 - campInventory(u).length);
+function spawn(s: Campaign, event: CampBattle["deferred"][number]) {
+  const c = s.campBattle!;
+  if (c.spawned.includes(event.id) || c.burned.includes(event.building))
+    return true;
+  const b = terrain.buildings.find((b) => b.id === event.building)!;
+  // A blocked doorway delays the sortie; enemies never materialize behind the players.
+  const x = b.entry.x,
+    y = b.entry.y + 1;
+  if (s.units.some((u) => u.hp > 0 && u.x === x && u.y === y)) return false;
+  const u = makeClassUnit(
+    event.id,
+    0,
+    1,
+    event.cls,
+    event.id === "c2-officer-a"
+      ? "Officier aîné"
+      : event.id === "c2-officer-b"
+        ? "Officier cadet"
+        : "Soldat du Royaume",
+    x,
+    y,
+  );
+  u.hasPersonalName = false;
+  u.potions = 0;
+  u.enemyAI = { mode: "active" };
+  if (event.id.includes("officer")) {
+    u.maxHp += 8;
+    u.hp = u.maxHp;
+    u.strength += 2;
+    u.defense += 1;
+  }
+  if (event.id === "c2-torch") {
+    u.campTorch = true;
+    u.campTorchEquipped = true;
+    u.move = 3;
+    u.enemyAI = { mode: "mission", mission: "camp-arsonist" };
+    say(s, [
+      line(
+        hero(s),
+        "Attention ! Ce soldat porte une torche. Il se dirige vers le bâtiment des prisonniers !",
+      ),
+      line(
+        u,
+        "Vous venez pour les prisonniers ? On va vous les servir à point !",
+      ),
+    ]);
+  }
+  s.units.push(u);
+  c.spawned.push(event.id);
+  if (event.id === "c2-officer-a") {
+    say(s, [
+      line(u, "Bouge-toi, on se fait attaquer !"),
+      line(undefined, "Oui, oui… Je croyais que tu n’avais pas besoin de moi."),
+    ]);
+    const target = free(s, x + 3, y + 1);
+    if (target) c.officerExit = { id: u.id, x: target.x, y: target.y };
+  }
+  if (event.id === "c2-officer-b") {
+    c.secondBrother = "outside";
+    say(s, [
+      line(u, "J’arrive ! Vous allez regretter d’avoir attaqué notre camp."),
+    ]);
+  }
+  ensurePortraits(s);
+  return true;
+}
+/** Called before the first activation of a round, including round 1. Idempotent on reload. */
+export function beginCampRound(s: Campaign) {
+  const c = s.campBattle;
+  if (!c || c.stage !== "battle") return;
+  const round = s.common.round;
+  if (c.roundStarted >= round) return;
+  c.roundStarted = round;
+  const add = (id: string, building: string, cls: string) =>
+    c.deferred.push({ id, building, cls, round });
+  if (round === 1) add("c2-officer-a", "officers", "man_at_arms");
+  if (round === 7 && c.secondBrother === "inside")
+    add("c2-officer-b", "officers", "swordsman");
+  if ([2, 4, 6, 8].includes(round))
+    add(
+      "c2-main-" + round,
+      "main-barracks",
+      round % 4 ? "spearman" : "crossbowman",
+    );
+  if (round <= 4)
+    add(
+      round === 2 ? "c2-torch" : "c2-small-" + round,
+      "second-barracks",
+      "swordsman",
+    );
+  c.deferred = c.deferred.filter((e) => !spawn(s, e));
+  // No activation has been spent: include new arrivals in the complete round order.
+  s.common.queue = initiativeOrder(s.units);
+  s.common.index = 0;
+}
+export function finishCampDialogue(s: Campaign) {
+  const c = s.campBattle!;
+  c.dialogue = [];
+  if (c.stage === "complete") s.phase = "summary";
+  if (c.officerExit) {
+    const u = s.units.find((u) => u.id === c.officerExit!.id);
+    if (
+      u &&
+      u.hp > 0 &&
+      !s.units.some(
+        (t) =>
+          t.hp > 0 &&
+          t.id !== u.id &&
+          t.x === c.officerExit!.x &&
+          t.y === c.officerExit!.y,
+      )
+    )
+      Object.assign(u, { x: c.officerExit.x, y: c.officerExit.y });
+    delete c.officerExit;
+  }
+}
+export function beginCampBattle(s: Campaign) {
+  if (s.campBattle || s.chapter2?.stage !== "awaiting-battle") return false;
+  activateMap("camp-battle");
+  s.mapId = "camp-battle";
+  s.units = s.units.filter((u) => u.owner !== 0 && u.hp > 0 && !u.summonedBy);
+  for (const u of s.chapter2.visitors)
+    if (!s.units.some((t) => t.id === u.id)) s.units.push(u);
+  const deployed: Unit[] = [];
+  for (const u of s.units) {
+    const c = map
+      .filter(
+        (c) => c.walk && !deployed.some((t) => t.x === c.x && t.y === c.y),
+      )
+      .sort(
+        (a, b) =>
+          Math.abs(a.x - (u.owner === 1 ? 6 : 13)) +
+          Math.abs(a.y - 22) -
+          Math.abs(b.x - (u.owner === 1 ? 6 : 13)) -
+          Math.abs(b.y - 22),
+      )[0];
+    u.x = c.x;
+    u.y = c.y;
+    deployed.push(u);
+    u.campWeaponUses ??= {};
+    delete u.aiTargetId;
+  }
+  for (const [i, cls, x, y] of [
+    [0, "spearman", 8, 5],
+    [1, "crossbowman", 10, 9],
+    [2, "man_at_arms", 7, 12],
+    [3, "swordsman", 15, 14],
+    [4, "spearman", 10, 16],
+  ] as const) {
+    const u = makeClassUnit(
+      "c2-guard-" + i,
+      0,
+      1,
+      cls,
+      "Soldat du Royaume",
+      x,
+      y,
+    );
+    u.potions = i % 3 === 0 ? 1 : 0;
+    u.enemyAI = { mode: "active" };
+    s.units.push(u);
+  }
+  s.campBattle = {
+    stage: "battle",
+    roundStarted: 0,
+    burned: [],
+    spawned: [],
+    deferred: [],
+    prison: "locked",
+    secondBrother: "inside",
+    dialogue: [],
+    salvage: [],
+    equipmentTrial: true,
+  };
+  s.phase = "battle";
+  s.scene = null;
+  s.merged = true;
+  s.enemyGroups = {};
+  s.common = { round: 1, index: 0, queue: initiativeOrder(s.units) };
+  s.initiativeVersion = 2;
+  delete s.committedMove;
+  delete s.encounterContinuation;
+  for (const p of s.players) {
+    p.explored = [];
+    p.visible = [];
+    p.camera = { x: 0, y: 10 };
+  }
+  ensurePortraits(s);
+  beginCampRound(s);
+  return true;
+}
+export function campBuildingFor(u: Unit) {
+  return terrain.buildings.find(
+    (b) => u.x === b.entry.x && u.y === b.entry.y + 1,
+  );
+}
+export function canPillage(s: Campaign, u: Unit) {
+  const b = campBuildingFor(u);
+  return (
+    !!s.campBattle &&
+    !!b &&
+    !s.campBattle.burned.includes(b.id) &&
+    (b.id !== "prison" || s.campBattle.prison !== "freed")
+  );
+}
+export function requestPillage(s: Campaign, u: Unit) {
+  requireOwnTurn(s, u);
+  const c = s.campBattle!,
+    b = campBuildingFor(u);
+  if (!c || !b || c.burned.includes(b.id) || c.visit)
+    throw Error("Aucun bâtiment à visiter ici");
+  if (b.id === "prison") {
+    if (c.stage === "cleared" && c.prison === "locked") {
+      c.prison = "freed";
+      c.stage = "complete";
+      say(s, [
+        line(
+          u,
+          "Nous avons les clés. La porte est ouverte, les prisonniers sont libres !",
+        ),
+      ]);
+    } else if (c.prison === "burned")
+      say(s, [
+        line(
+          u,
+          "Trop tard… Le bâtiment a brûlé. Nous n’avons pas pu sauver les prisonniers.",
+        ),
+      ]);
+    else
+      say(s, [
+        line(
+          u,
+          "La porte est bloquée. Il nous faut les clés… Je peux essayer de la défoncer.",
+        ),
+        line(
+          hero(s),
+          "Pas le temps, les soldats arrivent ! Il faut d’abord sécuriser le camp et trouver les clés.",
+        ),
+      ]);
+    return;
+  }
+  const items: CampItem[] =
+    b.id === "stores"
+      ? ["sword", "axe", "lance", "bow", "bandages", "torch"].map((id) => ({
+          id,
+        }))
+      : [];
+  c.visit = { actor: u.id, building: b.id, items };
+  say(s, [
+    line(
+      u,
+      b.id === "stores"
+        ? "Il y a du matériel à récupérer ici. Je prends ce que je peux porter ; le reste sera perdu dans l’incendie."
+        : b.id === "provisions"
+          ? "La caisse de l’intendance est ici. Récupérons cet argent avant de mettre le bâtiment hors d’usage."
+          : "Mettons ce bâtiment hors d’usage avant que d’autres soldats n’en sortent.",
+    ),
+  ]);
+}
+function addItems(u: Unit, items: CampItem[]) {
+  for (const item of items) {
+    if (item.id === "bandages") u.potions++;
+    else if (item.id === "torch") u.campTorch = true;
+    else {
+      u.carriedWeapons ??= [];
+      u.carriedWeapons.push(item.id);
+      u.campWeaponUses ??= {};
+      u.campWeaponUses[item.id] = item.uses ?? 0;
+      if (u.campUnarmed && compatibleWeapon(u, item.id)) {
+        u.activeWeaponId = item.id;
+        u.campUnarmed = false;
+        syncWeapon(u);
+      }
+    }
+  }
+}
+export function confirmCampLoot(
+  s: Campaign,
+  indices: number[],
+  salvage = false,
+) {
+  const c = s.campBattle!,
+    pending = salvage ? c.salvage[0] : c.visit;
+  if (!pending || s.scene) throw Error("Aucun butin disponible");
+  const u = s.units.find((u) => u.id === pending.actor && u.hp > 0);
+  if (!u || u.owner === 0) throw Error("Unité indisponible");
+  if (!salvage) requireOwnTurn(s, u);
+  const unique = new Set(indices);
+  if (
+    unique.size !== indices.length ||
+    indices.some(
+      (i) => !Number.isInteger(i) || i < 0 || i >= pending.items.length,
+    ) ||
+    indices.length > campSlots(u)
+  )
+    throw Error("Capacité de cinq objets dépassée");
+  const chosen = indices.map((i) => pending.items[i]);
+  const weapons = new Set(u.carriedWeapons);
+  for (const item of chosen) {
+    if (item.id === "torch" && u.campTorch)
+      throw Error("Torche déjà transportée");
+    if (weaponCatalog[item.id]) {
+      if (weapons.has(item.id)) throw Error("Cette arme est déjà transportée");
+      weapons.add(item.id);
+    }
+  }
+  addItems(u, chosen);
+  if (salvage) {
+    const enemy = s.units.find((u) => u.id === c.salvage[0].enemy);
+    if (enemy) {
+      enemy.carriedWeapons = [];
+      enemy.potions = 0;
+      enemy.campTorch = false;
+    }
+    c.salvage.shift();
+    return;
+  }
+  const building = c.visit!.building;
+  c.burned.push(building);
+  if (building === "officers" && c.secondBrother === "inside")
+    c.secondBrother = "dead";
+  c.deferred = c.deferred.filter((e) => e.building !== building);
+  if (building === "provisions") {
+    const gold = s.inventory.find((i) => i.name === "Or");
+    if (gold) gold.count += 300;
+    else s.inventory.push({ name: "Or", count: 300 });
+  }
+  delete c.visit;
+}
+export function equipCampTorch(s: Campaign, u: Unit) {
+  requireOwnTurn(s, u);
+  if (!s.campBattle || !u.campTorch) throw Error("Aucune torche");
+  u.campTorchEquipped = !u.campTorchEquipped;
+}
+export const campVision = (u: Unit) =>
+  u.vision + (u.campTorch && u.campTorchEquipped ? 2 : 0);
+export function campEncounter(s: Campaign) {
+  const c = s.campBattle;
+  if (!c || s.scene) return !!s.scene;
+  const arson = s.units.find(
+    (u) => u.id === "c2-torch" && u.hp > 0 && u.campTorch,
+  );
+  const prison = terrain.buildings.find((b) => b.id === "prison")!;
+  if (
+    arson &&
+    c.prison === "locked" &&
+    arson.x === prison.entry.x &&
+    arson.y === prison.entry.y + 1
+  ) {
+    c.prison = "burned";
+    c.burned.push("prison");
+    arson.campTorch = false;
+    arson.campTorchEquipped = false;
+    arson.enemyAI = { mode: "active" };
+    say(s, [
+      line(arson, "Voilà ce qui attend ceux qui défient le Royaume !"),
+      line(hero(s), "La prison brûle… Nous sommes arrivés trop tard."),
+    ]);
+    return true;
+  }
+  if (
+    c.stage === "battle" &&
+    !s.units.some((u) => u.owner === 0 && u.hp > 0) &&
+    !c.deferred.length &&
+    ![2, 4, 6, 8].some(
+      (r) => r > s.common.round && !c.burned.includes("main-barracks"),
+    ) &&
+    !(s.common.round < 4 && !c.burned.includes("second-barracks")) &&
+    !(c.secondBrother === "inside" && !c.burned.includes("officers"))
+  ) {
+    c.stage = "cleared";
+    say(s, [
+      line(
+        hero(s),
+        c.prison === "locked"
+          ? "Le camp est sécurisé. Nous avons trouvé les clés : rejoignons la prison."
+          : "Le camp est sécurisé, mais les prisonniers ont péri dans l’incendie.",
+      ),
+    ]);
+    if (c.prison === "burned") c.stage = "complete";
+    return true;
+  }
+  if (c.stage === "complete") s.phase = "summary";
+  return false;
+}
+registerEnemyMission("camp-arsonist", (s, u) => {
+  if (!s.campBattle || s.campBattle.prison !== "locked")
+    return { x: u.x, y: u.y };
+  const prison = terrain.buildings.find((b) => b.id === "prison")!,
+    goal = key(prison.entry.x, prison.entry.y + 1);
+  const route = gridPath(W, H, key(u.x, u.y), goal, (k) =>
+    map[k].walk &&
+    !s.units.some((t) => t.hp > 0 && t.id !== u.id && key(t.x, t.y) === k)
+      ? map[k].cost
+      : null,
+  );
+  if (!route) return { x: u.x, y: u.y };
+  let spent = 0,
+    at = route.steps[0];
+  for (const k of route.steps.slice(1)) {
+    spent += map[k].cost;
+    if (spent > u.move) break;
+    at = k;
+  }
+  return { x: map[at].x, y: map[at].y };
+});
+/** Less than 1% when new; exponential wear, guaranteed by use 51. */
+export const campBreakChance = (uses: number) =>
+  uses >= 50 ? 100 : Math.min(100, 0.15 * Math.pow(1.14, uses));
+export function rollCampSalvage(s: Campaign, a: Unit, b: Unit) {
+  if (
+    !s.campBattle ||
+    a.owner === 0 ||
+    b.owner !== 0 ||
+    !campInventory(b).length
+  )
+    return;
+  if (randomPercent(s) < Math.min(20, 5 + Math.floor(a.agility * 0.4)))
+    s.campBattle.salvage.push({
+      actor: a.id,
+      enemy: b.id,
+      items: campInventory(b),
+    });
+}
+
+export function validateCampBattle(s: Campaign) {
+  const c = s.campBattle;
+  if (!c) {
+    if (s.mapId === "camp-battle") throw Error("Bataille du camp absente");
+    return;
+  }
+  const ids = new Set(terrain.buildings.map((b) => b.id));
+  const validItems = (items: CampItem[]) =>
+    Array.isArray(items) &&
+    items.length <= 10 &&
+    items.every(
+      (i) =>
+        i &&
+        typeof i.id === "string" &&
+        (!!weaponCatalog[i.id] || ["bandages", "torch"].includes(i.id)) &&
+        (i.uses === undefined ||
+          (Number.isInteger(i.uses) && i.uses >= 0 && i.uses <= 51)),
+    );
+  if (
+    s.mapId !== "camp-battle" ||
+    s.chapter2?.stage !== "awaiting-battle" ||
+    !["battle", "cleared", "complete"].includes(c.stage) ||
+    !Number.isInteger(c.roundStarted) ||
+    c.roundStarted < 1 ||
+    c.roundStarted > s.common.round ||
+    c.equipmentTrial !== true ||
+    !["locked", "burned", "freed"].includes(c.prison) ||
+    !["inside", "outside", "dead"].includes(c.secondBrother) ||
+    !Array.isArray(c.burned) ||
+    c.burned.some((id) => !ids.has(id)) ||
+    new Set(c.burned).size !== c.burned.length ||
+    !Array.isArray(c.spawned) ||
+    c.spawned.some((id) => typeof id !== "string" || !id.startsWith("c2-")) ||
+    new Set(c.spawned).size !== c.spawned.length ||
+    !Array.isArray(c.deferred) ||
+    c.deferred.some(
+      (e) =>
+        !e ||
+        !ids.has(e.building) ||
+        !["swordsman", "spearman", "crossbowman", "man_at_arms"].includes(
+          e.cls,
+        ) ||
+        !Number.isInteger(e.round) ||
+        e.round < 1 ||
+        e.round > c.roundStarted ||
+        typeof e.id !== "string",
+    ) ||
+    !Array.isArray(c.dialogue) ||
+    c.dialogue.some(
+      (l) =>
+        !l ||
+        typeof l.text !== "string" ||
+        l.text.length > 2000 ||
+        !["unknown", "captain"].includes(l.speaker),
+    ) ||
+    !Array.isArray(c.salvage) ||
+    c.salvage.some(
+      (p) =>
+        !p ||
+        !validItems(p.items) ||
+        !s.units.some((u) => u.id === p.actor && u.owner !== 0) ||
+        !s.units.some((u) => u.id === p.enemy && u.owner === 0 && u.hp <= 0),
+    ) ||
+    (c.visit &&
+      (!ids.has(c.visit.building) ||
+        !validItems(c.visit.items) ||
+        !s.units.some(
+          (u) => u.id === c.visit!.actor && u.hp > 0 && u.owner !== 0,
+        ))) ||
+    (c.officerExit &&
+      (!s.units.some((u) => u.id === c.officerExit!.id) ||
+        !Number.isInteger(c.officerExit.x) ||
+        !Number.isInteger(c.officerExit.y) ||
+        !map[key(c.officerExit.x, c.officerExit.y)]?.walk))
+  )
+    throw Error("Progression de la bataille du camp invalide");
+  for (const u of s.units) {
+    if (
+      (u.campTorch !== undefined && typeof u.campTorch !== "boolean") ||
+      (u.campTorchEquipped !== undefined &&
+        typeof u.campTorchEquipped !== "boolean") ||
+      (u.campUnarmed !== undefined && typeof u.campUnarmed !== "boolean") ||
+      (u.campWeaponUses &&
+        Object.entries(u.campWeaponUses).some(
+          ([id, n]) =>
+            !weaponCatalog[id] || !Number.isInteger(n) || n < 0 || n > 51,
+        ))
+    )
+      throw Error("Équipement du camp invalide");
+  }
+}
