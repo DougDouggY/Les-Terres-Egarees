@@ -9,6 +9,7 @@ export default defineConfig({
     "camp-preview.spec.ts",
     "camp-military.spec.ts",
     "camp-battle.spec.ts",
+    "camp-polish.spec.ts",
     "future-terrain.spec.ts",
     "chapter-5-6-terrain.spec.ts",
   ],

@@ -383,3 +383,92 @@ test("camp : ancien essai chargé sans rejouer l’arrivée et sans changer les 
   );
   assert.equal(loaded.units.filter((u) => u.campAlly).length, 3);
 });
+
+test("Rodéric protégé, deux prisonniers nommés distincts des recrues et des escortes", () => {
+  const s = setup();
+  scene(s);
+  const chief = s.units.find((u) => u.id === "c2-flayer-0")!;
+  assert.equal(chief.name, "Rodéric");
+  assert.ok(chief.campAlly);
+  assert.ok(!s.units.some((u) => ["Haldor", "Soren"].includes(u.name)));
+  const enemy = s.units.find((u) => u.owner === 0)!;
+  for (const t of s.units)
+    if (
+      t.id !== chief.id &&
+      t.id !== enemy.id &&
+      t.y === 9 &&
+      [9, 10].includes(t.x)
+    ) {
+      const c = E.map.find(
+        (c) =>
+          c.walk &&
+          c.y === 11 &&
+          !s.units.some((u) => u.hp > 0 && u.x === c.x && u.y === c.y),
+      )!;
+      t.x = c.x;
+      t.y = c.y;
+    }
+  enemy.x = 9;
+  enemy.y = 9;
+  chief.x = 10;
+  chief.y = 9;
+  enemy.strength = 1000;
+  enemy.accuracy = 1000;
+  chief.hp = 1;
+  const battle = E.resolve(s, enemy, chief);
+  assert.ok(
+    battle.strikes
+      .filter((t) => t.defender === chief.id)
+      .every((t) => t.hpAfter >= 1),
+  );
+  for (const hit of battle.strikes) E.applyStrike(s, hit);
+  assert.equal(chief.hp, 1);
+  const loaded = E.decode(E.encode(s));
+  assert.equal(loaded.units.find((u) => u.id === chief.id)!.name, "Rodéric");
+  s.campBattle!.stage = "cleared";
+  const actor = visit(s, "prison");
+  // visit() finishes the dialogue, so verify the saved outcome and roster, not new recruits.
+  assert.equal(s.campBattle!.prison, "freed");
+  assert.ok(!s.units.some((u) => ["Haldor", "Soren"].includes(u.name)));
+  assert.ok(actor.hp > 0);
+});
+test("porteur de torche : contourne un barrage et attaque celui qui occupe la porte", () => {
+  const s = setup();
+  round(s, 2);
+  scene(s);
+  const arson = s.units.find((u) => u.id === "c2-torch")!,
+    human = s.units.find((u) => u.owner === 1 && u.leader)!;
+  for (const u of s.units)
+    if (
+      u.id !== arson.id &&
+      u.id !== human.id &&
+      ((u.x === 5 && u.y === 18) || (u.x === 5 && u.y === 19))
+    ) {
+      u.x = E.map.find(
+        (c) =>
+          c.walk &&
+          !s.units.some((t) => t.hp > 0 && t.x === c.x && t.y === c.y),
+      )!.x;
+    }
+  arson.x = 5;
+  arson.y = 19;
+  human.x = 5;
+  human.y = 18;
+  const plan = E.ai(s, arson);
+  assert.deepEqual([plan.x, plan.y], [5, 19]);
+  assert.equal(plan.target, human.id);
+  assert.equal(s.campBattle!.prison, "locked");
+  human.x = 9;
+  human.y = 20;
+  arson.x = 12;
+  arson.y = 20;
+  let n = 0;
+  for (; n < 8 && s.campBattle!.prison === "locked"; n++) {
+    const p = E.ai(s, arson);
+    assert.ok(E.path(s, arson, p.x, p.y));
+    E.move(s, arson, p.x, p.y);
+    E.campEncounter(s);
+  }
+  assert.equal(s.campBattle!.prison, "burned");
+  assert.ok(n <= 6);
+});

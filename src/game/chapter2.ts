@@ -1,3 +1,4 @@
+import { ecorcheurs } from "../data/ecorcheurs";
 import type { Campaign, Unit } from "./types";
 import type { ChapterTwoSceneId } from "../data/chapter2";
 import { forestScene } from "./forest-chapter";
@@ -32,7 +33,7 @@ export function finishChapterTwoScene(s: Campaign, id: ChapterTwoSceneId) {
         owner,
         owner,
         cls,
-        "Écorcheur",
+        i === 0 ? ecorcheurs.chief.name : "Écorcheur",
         0,
         0,
         "male",

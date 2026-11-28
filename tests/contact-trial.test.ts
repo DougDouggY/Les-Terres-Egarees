@@ -618,3 +618,47 @@ test("repos : respiration continue des Sans-Repos, sans modification de cadence"
   assert.ok(idleBreath(1100).height < 0.98);
   assert.ok(Math.abs(idleBreath(0).height - idleBreath(2200).height) < 1e-10);
 });
+
+test("lancier contre pillard : portée réciproque sans modifier les autres contacts", async () => {
+  const fs = await import("node:fs");
+  const G = await import("../src/sprites/geometry");
+  const profiles = fs
+    .readdirSync("src/assets/tactical")
+    .filter((p) => p.endsWith(".combat.json"))
+    .sort()
+    .flatMap(
+      (p) =>
+        JSON.parse(fs.readFileSync("src/assets/tactical/" + p, "utf8"))
+          .profiles ?? [],
+    );
+  const spear = profiles
+    .slice()
+    .reverse()
+    .find((p: any) => p.classId === "spearman" && p.gender === "any");
+  for (const gender of ["male", "female"])
+    for (const equipment of ["axe-shield", "sword-shield"]) {
+      const raider = profiles
+        .slice()
+        .reverse()
+        .find(
+          (p: any) =>
+            p.classId === "raider" &&
+            p.gender === gender &&
+            p.equipment === equipment,
+        );
+      assert.ok(spear && raider);
+      const gap = G.engagementContactGap(spear, raider, 136);
+      assert.ok(gap <= G.anatomicalContactGap(raider, spear, 136));
+      assert.ok(gap < G.anatomicalContactGap(spear, raider, 136));
+      assert.equal(gap, G.engagementContactGap(raider, spear, 136));
+      assert.equal(G.engagementContactGap(spear, raider, 272), gap * 2);
+    }
+  const knight = profiles
+    .slice()
+    .reverse()
+    .find((p: any) => p.classId === "man_at_arms");
+  assert.equal(
+    G.engagementContactGap(spear, knight, 136),
+    G.anatomicalContactGap(spear, knight, 136),
+  );
+});

@@ -1,3 +1,5 @@
+import { ecorcheurs } from "../data/ecorcheurs";
+import { canAttack } from "./combat";
 /** Chapter-II trial. All new resource rules are deliberately scoped to this battle. */
 import type { Campaign, Unit } from "./types";
 import type { DialogueLine } from "../data/prologue";
@@ -224,6 +226,7 @@ export function beginCampBattle(s: Campaign) {
   for (const u of s.chapter2.visitors)
     if (!s.units.some((t) => t.id === u.id)) {
       u.campAlly = true;
+      if (u.id === ecorcheurs.chief.id) u.name = ecorcheurs.chief.name;
       u.leader = false;
       s.units.push(u);
     }
@@ -303,7 +306,7 @@ export function beginCampBattle(s: Campaign) {
       u.hp > 0,
   );
   s.campBattle.dialogue = [
-    line(flayer, "Voilà le camp. Nos hommes sont retenus là-dedans."),
+    line(flayer, "Voilà le camp. Haldor et Soren sont parmi les prisonniers."),
     line(
       witch ?? hero(s),
       "Restons groupés. Ne les laissons pas nous encercler.",
@@ -341,6 +344,15 @@ export function requestPillage(s: Campaign, u: Unit) {
         line(
           u,
           "Nous avons les clés. La porte est ouverte, les prisonniers sont libres !",
+        ),
+        line(
+          s.units.find((t) => t.id === ecorcheurs.chief.id && t.hp > 0),
+          "Haldor ! Soren ! Vous êtes en vie !",
+        ),
+        line(undefined, "Rodéric ! On vous doit une fière chandelle."),
+        line(
+          s.units.find((t) => t.id === ecorcheurs.chief.id && t.hp > 0),
+          "Rassemblez nos hommes. Nous quittons ce camp.",
         ),
       ]);
     } else if (c.prison === "burned")
@@ -507,27 +519,44 @@ export function campEncounter(s: Campaign) {
   if (c.stage === "complete") s.phase = "summary";
   return false;
 }
-registerEnemyMission("camp-arsonist", (s, u) => {
+export function campArsonistPlan(s: Campaign, u: Unit) {
   if (!s.campBattle || s.campBattle.prison !== "locked")
     return { x: u.x, y: u.y };
   const prison = terrain.buildings.find((b) => b.id === "prison")!,
     goal = key(prison.entry.x, prison.entry.y + 1);
-  const route = gridPath(W, H, key(u.x, u.y), goal, (k) =>
-    map[k].walk &&
-    !s.units.some((t) => t.hp > 0 && t.id !== u.id && key(t.x, t.y) === k)
-      ? map[k].cost
-      : null,
-  );
+  const occupant = (k: number) =>
+    s.units.find((t) => t.hp > 0 && t.id !== u.id && key(t.x, t.y) === k);
+  const route =
+    gridPath(W, H, key(u.x, u.y), goal, (k) =>
+      map[k].walk && (!occupant(k) || k === goal) ? map[k].cost : null,
+    ) ??
+    gridPath(W, H, key(u.x, u.y), goal, (k) =>
+      !map[k].walk ? null : map[k].cost + (occupant(k) ? 100 : 0),
+    );
   if (!route) return { x: u.x, y: u.y };
   let spent = 0,
     at = route.steps[0];
   for (const k of route.steps.slice(1)) {
+    if (occupant(k)) break;
     spent += map[k].cost;
     if (spent > u.move) break;
     at = k;
   }
-  return { x: map[at].x, y: map[at].y };
-});
+  const ghost = { ...u, x: map[at].x, y: map[at].y };
+  const blocker = route.steps
+    .slice(route.steps.indexOf(at) + 1)
+    .map(occupant)
+    .find((t) => !!t);
+  return {
+    x: ghost.x,
+    y: ghost.y,
+    target: blocker && canAttack(ghost, blocker) ? blocker.id : undefined,
+  };
+}
+registerEnemyMission("camp-arsonist", campArsonistPlan);
+/** Rodéric stays alive for the story; companions and other allies retain normal mortality. */
+export const campMinimumHp = (s: Campaign, u: Unit) =>
+  s.campBattle && u.campAlly && u.id === ecorcheurs.chief.id ? 1 : 0;
 /** Less than 1% when new; exponential wear, guaranteed by use 51. */
 export const campBreakChance = (uses: number) =>
   uses >= 50 ? 100 : Math.min(100, 0.15 * Math.pow(1.14, uses));

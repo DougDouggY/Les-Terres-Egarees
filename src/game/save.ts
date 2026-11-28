@@ -1,3 +1,4 @@
+import { ecorcheurs } from "../data/ecorcheurs";
 import { validateCampBattle } from "./camp-battle";
 import { ensurePortraits } from "./portraits";
 import { chapterScenes, chapterLines, upgradePrologue } from "./prologue";
@@ -263,6 +264,7 @@ export function decode(raw: string): Campaign {
     for (const u of s.units)
       if (u.id.startsWith("c2-flayer-")) {
         u.campAlly = true;
+        if (u.id === ecorcheurs.chief.id) u.name = ecorcheurs.chief.name;
         u.leader = false;
       }
   }

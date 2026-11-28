@@ -31,7 +31,7 @@ import { damageFrame, resolveClip, type Clip } from "../sprites/catalog";
 import {
   profileMetrics,
   resourceRect,
-  anatomicalContactGap,
+  engagementContactGap,
 } from "../sprites/geometry";
 import anchors from "../assets/tactical/combat-anchors.json";
 import { illustratedWeaponPoint } from "../sprites/weapon-point";
@@ -320,7 +320,7 @@ export class CombatSceneV2 {
       source.startsWith("tactical/combat-v4-refinements-") ||
       source === "tactical/combat-v4-pillarde-axe-v3.png"
     )
-      return anatomicalContactGap(
+      return engagementContactGap(
         a.skin?.profile,
         d.skin?.profile,
         a.height,

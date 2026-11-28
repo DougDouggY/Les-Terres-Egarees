@@ -249,3 +249,36 @@ export function anatomicalContactGap(
     ? Math.max(distance, (attackerBody + defenderBody) * 0.36)
     : distance;
 }
+
+/** A spear's long reach must not strand the raider outside their own axe/sword range. */
+export function engagementContactGap(
+  attacker: SpriteProfile | undefined,
+  defender: SpriteProfile | undefined,
+  attackerBody: number,
+  defenderBody = attackerBody,
+  attackName = "attack",
+  blocked = false,
+) {
+  const forward = anatomicalContactGap(
+    attacker,
+    defender,
+    attackerBody,
+    defenderBody,
+    attackName,
+    blocked,
+  );
+  const pair = new Set([attacker?.classId, defender?.classId]);
+  if (pair.has("spearman") && pair.has("raider"))
+    return Math.min(
+      forward,
+      anatomicalContactGap(
+        defender,
+        attacker,
+        defenderBody,
+        attackerBody,
+        "attack",
+        false,
+      ),
+    );
+  return forward;
+}

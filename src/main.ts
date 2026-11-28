@@ -1,4 +1,7 @@
-import { campBattleLayer } from "./ui/camp-battle-renderer";
+import {
+  campBattleLayer,
+  prepareCampBattleLayer,
+} from "./ui/camp-battle-renderer";
 import { inventoryIcon } from "./ui/item-icons";
 import { installReleaseUpdates } from "./ui/release-updates";
 import { openSaveManager } from "./ui/save-manager";
@@ -480,10 +483,42 @@ function showPrologueTitle(s: Campaign) {
     cinematic();
   }, 3800);
 }
+const preparedCampDisplays = new WeakSet<Campaign>();
+const preparingCampDisplays = new WeakSet<Campaign>();
+async function prepareCampDisplay(s: Campaign) {
+  if (preparingCampDisplays.has(s)) return;
+  preparingCampDisplays.add(s);
+  busy = true;
+  screen = "chapter-wait";
+  app.innerHTML =
+    '<main class="chapter-screen" style="display:grid;place-items:center;background:#101c18" role="status"><p>Préparation du camp…</p></main>';
+  try {
+    await Promise.all([
+      prepareCampBattleLayer(s),
+      warmSprites(s.units, s.teamColors, ["idle", "move"]),
+    ]);
+    if (state !== s) return;
+    E.visibility(s);
+    preparedCampDisplays.add(s);
+    busy = false;
+    battleUI();
+  } catch (error) {
+    if (state === s) {
+      busy = false;
+      app.innerHTML = `<main class="summary-screen"><section><p role="alert">${esc(error instanceof Error ? error.message : "Chargement impossible")}</p>${button("Réessayer", "camp-load-retry")}${button("Menu principal", "title")}</section></main>`;
+    }
+  } finally {
+    preparingCampDisplays.delete(s);
+  }
+}
 function chapterCinematic() {
   chapterDirector?.dispose();
   chapterDirector = undefined;
   const s = state!;
+  if (s.campBattle && !preparedCampDisplays.has(s)) {
+    void prepareCampDisplay(s);
+    return;
+  }
   if (!s.chapter1?.pending) {
     s.scene = null;
     busy = false;
@@ -837,6 +872,10 @@ function warmUpcomingCombat() {
 function battleUI() {
   if (!state) return;
   const s = state;
+  if (s.campBattle && s.phase === "battle" && !preparedCampDisplays.has(s)) {
+    void prepareCampDisplay(s);
+    return;
+  }
   if (s.phase === "summary") {
     summary();
     return;
@@ -1214,6 +1253,7 @@ async function playTacticalAction(
   restored?: number,
   hpBefore?: number,
 ) {
+  document.querySelector("#unit-actions")?.remove();
   const profile = combatSkin(unitSpriteProfile(sprite))?.profile;
   if (animation === "heal" && E.hasSkill(sprite, "bandage"))
     animation = "bandage";
@@ -2722,6 +2762,10 @@ app.addEventListener("click", async (e) => {
     cardOpen = false;
     if (state.scene) cinematic();
     else battleUI();
+    return;
+  }
+  if (action === "camp-load-retry") {
+    if (state?.campBattle) void prepareCampDisplay(state);
     return;
   }
   if (action === "camp-battle-test" || action === "camp-battle-start") {

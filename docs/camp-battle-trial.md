@@ -87,3 +87,17 @@ Les murets à façade haute reprennent désormais le matériau du dessus des aut
 Vérifications de cette révision : 264 tests Node réussis, 21 parcours/contrôles navigateur réussis, avec reprise des trois tests du camp après le réglage du cadrage mobile. La compilation TypeScript/Vite et l’accueil de la version compilée ont également été contrôlés. Les fichiers particulièrement concernés sont `src/game/camp-battle.ts`, `src/ui/chapter-dialogue.ts`, `src/game/ai.ts`, `src/game/team-colors.ts`, les contrôles de commande/succession, les interfaces de rendu et les portraits `public/assets/portraits/B01.png` et `B02.png`.
 
 La torche conserve son bonus de vision pour les cartes brumeuses ; il n’apporte pas d’avantage de vision au chapitre II désormais entièrement visible. La menace d’incendie de la prison reste active.
+
+## Corrections après essai de bataille
+
+- **Rodéric** est le chef Écorcheur allié (`c2-flayer-0`). Sa protection scénaristique lui laisse au moins 1 PV dans le combat résolu et dans son application, sans annoncer une mort puis le ressusciter. Les autres alliés conservent leur mortalité normale.
+- **Haldor** (`c2-prisoner-haldor`) et **Soren** (`c2-prisoner-soren`) sont deux prisonniers du scénario. Ils ne remplacent pas les escortes anonymes sur la carte et ne sont pas ajoutés au catalogue des recrues. Rodéric les mentionne à l’arrivée, puis un court échange accompagne leur libération. Aucune identité de traître n’est attribuée.
+- Le porteur de torche cherche d’abord un véritable contournement libre vers la prison. Si aucun passage n’est libre ou si un personnage occupe la porte, il progresse vers l’obstacle et peut l’attaquer, sans traverser une unité ni abandonner son objectif. Un détour initial vers le sud peut rester légitime si la route est obstruée.
+- Le contact lancier–pillard tient compte de la portée de chacun des deux combattants, pour les variantes masculines/féminines et hache/épée. Les autres duels, notamment lancier–homme d’armes, conservent leur distance validée.
+- Le menu d’action est retiré dès le lancement d’une animation tactique, notamment les soins ; il ne reste pas au-dessus de l’animation ni des résultats d’XP.
+- Le décor et les sprites du camp sont préparés avant d’exposer la première scène. Un écran de préparation remplace le bref affichage d’un personnage sur un fond gris ; un échec de chargement est signalé et permet de réessayer.
+- Les dimensions de la barre d’initiative ont été comparées dans une partie normale et dans l’essai du camp : elles sont identiques. Aucun changement d’échelle de cette interface n’a donc été appliqué.
+
+Vérifications de cette livraison : **267 tests Node** et **13 tests navigateur** réussis (camp ordinateur/mobile, autonomie des alliés, chargement différé, distance du duel mixte, comparaison de l’initiative, soin/XP et accueil de la version compilée). Compilation TypeScript/Vite et contrôle du prototype réussis. Cela ne remplace pas le prochain essai d’une partie complète par le joueur.
+
+Fichiers concernés : `src/data/ecorcheurs.ts`, `src/game/chapter2.ts`, `src/game/camp-battle.ts`, `src/game/combat.ts`, `src/game/save.ts`, `src/sprites/geometry.ts`, `src/ui/combat-v2.ts`, `src/ui/camp-battle-renderer.ts`, `src/main.ts`, les tests `camp-battle`, `camp-polish`, `contact-trial`, `magic-v16` et leur configuration de test.

@@ -114,6 +114,7 @@ async function adventure(
   );
   await page.reload();
   await page.locator('[data-action="continue"]').click();
+  await page.locator('[data-slot-legacy="lte-save"]').click();
   await expect(page.locator("#map")).toBeVisible();
   return result;
 }
@@ -137,7 +138,9 @@ test("V16 soin direct et niveau automatique à côté de l’XP", async ({
   await expect(page.locator('[data-action="attack-mode"]')).toBeVisible();
   await page.locator('[data-action="skill-heal"]').click();
   await clickCell(page, ally.x, ally.y);
+  await expect(page.locator("#unit-actions")).toHaveCount(0);
   await page.clock.runFor(1700);
+  await expect(page.locator("#unit-actions")).toHaveCount(0);
   await expect(page.locator(".xp-reward-pending")).toBeVisible();
   await expect(
     page.locator('.xp-reward-pending [data-action="close-reward"]'),
@@ -198,6 +201,7 @@ test("V16 premier texte visible pendant le chargement lent des sprites", async (
   });
   await page.reload();
   await page.locator('[data-action="continue"]').click();
+  await page.locator('[data-slot-legacy="lte-save"]').click();
   await expect(page.locator(".chapter-text")).toContainText("Sur le chemin", {
     timeout: 1500,
   });

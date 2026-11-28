@@ -34,6 +34,7 @@ export function campBattleLayer(s: Campaign) {
         images[5],
       );
     })().catch((error) => {
+      loading = undefined;
       console.error("Chargement du camp impossible", error);
     });
   if (!renderer) return null;
@@ -43,4 +44,12 @@ export function campBattleLayer(s: Campaign) {
     cached = renderer.layer(new Set(s.campBattle!.burned));
   }
   return cached;
+}
+
+/** The first scene is not exposed until its actual terrain is drawable. */
+export async function prepareCampBattleLayer(s: Campaign) {
+  campBattleLayer(s);
+  await loading;
+  if (!renderer) throw Error("Impossible de charger le terrain du camp.");
+  return campBattleLayer(s)!;
 }
