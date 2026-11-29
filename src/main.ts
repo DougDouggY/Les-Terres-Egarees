@@ -1,3 +1,4 @@
+import { bindDraggableCharacter } from "./ui/draggable-panel";
 import {
   campBattleLayer,
   prepareCampBattleLayer,
@@ -67,6 +68,7 @@ let state: Campaign | null = null,
   factions: [Faction, Faction] = ["north", "knight"],
   selected: string | null = null,
   cardOpen = false,
+  characterTab: CharacterTab = "inventory",
   origin: {
     x: number;
     y: number;
@@ -240,7 +242,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -693,7 +695,12 @@ function canManageCharacter(u: Unit) {
   );
 }
 function unitCard(u: Unit) {
-  return characterSheet(u, canManageCharacter(u), state ?? undefined);
+  return characterSheet(
+    u,
+    canManageCharacter(u),
+    state ?? undefined,
+    characterTab,
+  );
 }
 function promotionMarkup(u: Unit) {
   if (u.campAlly) return "";
@@ -734,7 +741,10 @@ function contextActions(u: Unit) {
       "camp-pillage",
     );
   if (s.campBattle)
-    html += button(`Sac · ${E.campInventory(u).length}/5`, "camp-bag");
+    html += button(
+      `Sac · ${E.campInventory(u).length}/${E.INVENTORY_CAPACITY}`,
+      "camp-bag",
+    );
   html += button("Personnage", "character");
   if (u.classId === "tracker")
     for (const id of u.carriedWeapons ?? []) {
@@ -925,6 +935,7 @@ function battleUI() {
   ${cardOpen && sel && E.seen(s, s.active, sel) ? `<section class="unit-window character-window" aria-label="Personnage · ${esc(characterHeading(sel))}"><button class="close-unit" data-action="close-unit" aria-label="Fermer le personnage">×</button>${unitCard(sel)}${sel.owner !== 0 ? promotionMarkup(sel) : ""}</section>` : ""}
   ${sel && own && sel.id === u?.id && moved && !busy && !targetingAttack && !cardOpen ? contextActions(u) : ""}
   </div></section></div></main>`;
+  bindDraggableCharacter(app.querySelector<HTMLElement>(".character-window"));
   initiativeCleanup = bindInitiative(app, s, () => {});
   bindCanvas();
   positionContextMenu();
@@ -1001,7 +1012,7 @@ function updateHover(c: { x: number; y: number } | null) {
   if (unit && (!fogEnabled || E.seen(state, p, unit))) {
     info.innerHTML = `<strong>${esc(characterHeading(unit))}</strong><small>${E.className(unit)}</small><span>${unit.hp} / ${unit.maxHp} PV</span><div class="bar hp"><i style="width:${(100 * unit.hp) / unit.maxHp}%"></i></div>`;
   } else
-    info.innerHTML = `<strong>${E.wreckName(t) ?? terrainNames[t.terrain]}</strong><span>${t.walk ? `Déplacement ${t.cost} · Défense +${t.defense}` : "Infranchissable"}</span>`;
+    info.innerHTML = `<strong>${E.wreckName(t) ?? terrainNames[t.terrain]}</strong><span>${t.walk ? `MVT ${t.cost} · Défense +${t.defense}` : "Infranchissable"}</span>`;
 }
 function previousAction() {
   if (busy) return;
@@ -2113,6 +2124,7 @@ async function clickCell(x: number, y: number) {
       selected === u.id &&
       u.owner === s.active &&
       !u.campAlly &&
+      !cardOpen &&
       !moved
     ) {
       origin = {
@@ -2127,7 +2139,7 @@ async function clickCell(x: number, y: number) {
     }
     selected = target.id;
     aim = null;
-    cardOpen = !(target.id === u?.id && u.owner === s.active);
+    cardOpen = cardOpen || !(target.id === u?.id && u.owner === s.active);
     battleUI();
     return;
   }
@@ -2248,7 +2260,7 @@ function showCampBag() {
   if (!u || u.owner === 0) return;
   const modal = document.createElement("div");
   modal.className = "modal-back";
-  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Sac"><h2>${esc(u.name)} · ${E.campInventory(u).length}/5</h2>${E.campInventory(
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Sac"><h2>${esc(u.name)} · ${E.campInventory(u).length}/${E.INVENTORY_CAPACITY}</h2>${E.campInventory(
     u,
   )
     .map(
@@ -3159,7 +3171,13 @@ app.addEventListener("click", async (e) => {
         : tools.openSystems(app, title);
   } else if (action.startsWith("focus-")) {
     const u = state?.units.find((u) => u.id === action.slice(6));
-    if (u && E.seen(state!, state!.active, u)) focusUnit(u);
+    if (u && !busy && E.seen(state!, state!.active, u)) {
+      selected = u.id;
+      aim = null;
+      cardOpen = true;
+      focusUnit(u);
+      battleUI();
+    }
   } else if (action.startsWith("quick-weapon-")) {
     const u = state && E.current(state);
     if (u)
@@ -3219,6 +3237,7 @@ app.addEventListener("click", async (e) => {
     if (action === "character-tab")
       tab = tab === "inventory" ? "stats" : "inventory";
     else root.dataset.characterItem = action.slice("character-item-".length);
+    characterTab = tab;
     root.dataset.characterTab = tab;
     root.querySelector(".character-pages")!.innerHTML = characterPage(
       u,

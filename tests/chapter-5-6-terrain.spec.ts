@@ -1,4 +1,13 @@
 import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(
+    page.locator("body:not(:has(.modal-back)) .test-hub:not([open])"),
+    async (hub) => {
+      await hub.locator("summary").first().click();
+    },
+  );
+});
+
 for (const mobile of [false, true])
   test(`chapitres V–VI : ${mobile ? "téléphone" : "ordinateur"}, couches et portes`, async ({
     page,

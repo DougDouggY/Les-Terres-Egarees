@@ -1,3 +1,4 @@
+import { campSlots } from "./camp-battle";
 import type { Campaign, Unit, Cell } from "./types";
 import { arrivalFootprints, currentMapId } from "./active-map";
 import { requireOwnTurn } from "./equipment";
@@ -19,7 +20,6 @@ export function canSearchWreck(s: Campaign, u: Unit) {
     !s.sandbox &&
     !s.unitReview &&
     !s.forestChapter &&
-    !s.chapter1?.started &&
     s.phase === "battle" &&
     !s.scene &&
     u.hp > 0 &&
@@ -31,6 +31,8 @@ export function canSearchWreck(s: Campaign, u: Unit) {
 export function searchWreck(s: Campaign, u: Unit) {
   requireOwnTurn(s, u);
   if (!canSearchWreck(s, u)) throw Error("Rien à fouiller ici.");
+  if (campSlots(u) === 0)
+    throw Error("Inventaire plein : aucune place pour ce bandage.");
   const f = site(u)!;
   s.events.push(`wreck-searched-${f.sector}`);
   u.potions++;

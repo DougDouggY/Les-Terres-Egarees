@@ -65,3 +65,29 @@ test("experience is shown on two digits without a denominator", () => {
     assert.ok(!html.includes("/100"));
   }
 });
+
+test("statistiques : quatre jauges continues, précision/mouvement/vue/parade numériques et onglet conservé", () => {
+  const s = E.createCampaign(["north", "knight"]),
+    u = s.units[0];
+  const page = characterPage(u, "stats");
+  assert.equal((page.match(/role="meter"/g) || []).length, 4);
+  for (const stat of ["PRÉC", "MVT", "VUE", "PAR"])
+    assert.ok(!page.includes(`aria-label="${stat}"`));
+  assert.ok(
+    characterSheet(u, false, s, "stats").includes('data-character-tab="stats"'),
+  );
+  assert.ok(characterSheet(u, false, s, "stats").includes("Statistiques"));
+  assert.equal(E.INVENTORY_CAPACITY, 4);
+});
+
+test("inventaire : chaque bandage occupe un emplacement visible", () => {
+  const u = E.createCampaign(["north", "knight"]).units[0];
+  u.carriedWeapons = ["axe_shield"];
+  u.potions = 2;
+  const html = characterPage(u, "inventory");
+  assert.equal((html.match(/class="character-item /g) || []).length, 4);
+  assert.ok(html.includes("character-item-bandages-2"));
+  assert.ok(
+    characterPage(u, "inventory", "bandages-2", true).includes("Utiliser"),
+  );
+});

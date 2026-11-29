@@ -1,4 +1,13 @@
 import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(
+    page.locator("body:not(:has(.modal-back)) .test-hub:not([open])"),
+    async (hub) => {
+      await hub.locator("summary").first().click();
+    },
+  );
+});
+
 for (const mobile of [false, true])
   test(`terrains suivants : ${mobile ? "mobile" : "ordinateur"}`, async ({
     page,
@@ -64,6 +73,34 @@ for (const mobile of [false, true])
     await page.screenshot({
       path: `/tmp/future-supplies-day-${mobile ? "mobile" : "desktop"}.png`,
     });
+    const selectEntrance = async (x: number, y: number) => {
+      await page
+        .getByRole("button", { name: "Vue entière", exact: true })
+        .click();
+      const pos = await board.evaluate(
+        (el, { x, y }) => {
+          const b = el.getBoundingClientRect(),
+            z = Number(el.dataset.zoom);
+          return {
+            x: b.x + b.width / 2 + (x + 0.5 - 48 / 2) * 32 * z,
+            y: b.y + b.height / 2 + (y + 0.5 - 38 / 2) * 32 * z,
+          };
+        },
+        { x, y },
+      );
+      await page.mouse.click(pos.x, pos.y);
+    };
+    await selectEntrance(11, 18);
+    await page
+      .getByRole("button", { name: "Visiter (aperçu)", exact: true })
+      .click();
+    await expect(board).toHaveAttribute("data-visited", "1");
+    await expect(page.locator("[data-status]")).toContainText("porte refermée");
+    await selectEntrance(7, 7);
+    await page
+      .getByRole("button", { name: "Piller (aperçu)", exact: true })
+      .click();
+    await expect(board).toHaveAttribute("data-pillaged", "1");
     await page.getByLabel("Village incendié (aperçu)", { exact: true }).check();
     await page.screenshot({
       path: `/tmp/supply-burned-${mobile ? "mobile" : "desktop"}.png`,

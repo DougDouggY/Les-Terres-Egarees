@@ -166,7 +166,7 @@ test("camp : porte bloquée diffère une sortie, sans téléportation ni doublon
   round(s, 3);
   assert.equal(s.units.filter((u) => u.id === "c2-torch").length, 1);
 });
-test("camp : six objets, cinq places, confirmation atomique et argent une seule fois", () => {
+test("camp : six objets, quatre places, confirmation atomique et argent une seule fois", () => {
   const s = setup(),
     u = visit(s, "stores");
   u.carriedWeapons = ["axe_shield"];
@@ -174,8 +174,8 @@ test("camp : six objets, cinq places, confirmation atomique et argent une seule 
   const before = E.encode(s);
   assert.throws(() => E.confirmCampLoot(s, [0, 1, 2, 3]));
   assert.equal(E.encode(s), before);
-  E.confirmCampLoot(s, [0, 4, 5]);
-  assert.equal(E.campInventory(u).length, 5);
+  E.confirmCampLoot(s, [0, 5]);
+  assert.equal(E.campInventory(u).length, 4);
   assert.equal(u.campTorch, true);
   assert.equal(s.campBattle!.burned.includes("stores"), true);
   assert.throws(() => E.confirmCampLoot(s, [0]));

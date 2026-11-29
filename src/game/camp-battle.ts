@@ -77,7 +77,9 @@ export function campInventory(u: Unit): CampItem[] {
     ...(u.campTorch ? [{ id: "torch" }] : []),
   ];
 }
-export const campSlots = (u: Unit) => Math.max(0, 5 - campInventory(u).length);
+export const INVENTORY_CAPACITY = 4;
+export const campSlots = (u: Unit) =>
+  Math.max(0, INVENTORY_CAPACITY - campInventory(u).length);
 function spawn(s: Campaign, event: CampBattle["deferred"][number]) {
   const c = s.campBattle!;
   if (c.spawned.includes(event.id) || c.burned.includes(event.building))

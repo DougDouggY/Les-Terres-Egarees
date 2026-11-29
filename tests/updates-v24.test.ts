@@ -201,7 +201,9 @@ test("alerte des ruines : une cible inaccessible ne bloque pas les Sans-Repos ; 
 
 test("épaves : un bandage par site, activation engagée et fouille conservée au rechargement", () => {
   const s = E.createCampaign(["north", "knight"]);
+  E.beginPrologue(s);
   s.scene = null;
+  assert.equal(s.chapter1!.started, true);
   const u = E.current(s)!;
   for (const f of E.arrivalFootprints) {
     u.x = f.x;

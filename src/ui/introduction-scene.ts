@@ -78,7 +78,7 @@ export class IntroductionScene {
     Array.from({ length: 32 * 24 }, (_, k) => k).filter((k) => {
       const x = k % 32,
         y = Math.floor(k / 32);
-      return ((x - 18) / 9) ** 2 + ((y - 13) / 6) ** 2 < 1;
+      return ((x - 18) / 11) ** 2 + ((y - 11) / 9) ** 2 < 1;
     }),
   );
   private motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -141,15 +141,24 @@ export class IntroductionScene {
       ),
     );
     this.start = { x: h.faction === "north" ? 0.9 : 0.12, y: 0.61 };
-    this.stop = { x: h.faction === "north" ? 0.53 : 0.43, y: 0.53 };
-    this.left = { x: h.faction === "north" ? 0.35 : 0.65, y: 0.55 };
+    this.stop = {
+      x: h.faction === "north" ? 0.46 : 0.43,
+      y: h.faction === "north" ? 0.46 : 0.53,
+    };
+    this.left = {
+      x: h.faction === "north" ? 0.35 : 0.65,
+      y: 0.55,
+    };
     if (h.faction === "north" && root.clientWidth < root.clientHeight) {
       this.start = { x: 0.98, y: 0.61 };
       this.stop = { x: 0.78, y: 0.54 };
       this.left = { x: 0.62, y: 0.57 };
     }
     this.heroPosition = { ...this.start };
-    this.hostPosition = { x: h.faction === "north" ? 0.28 : 0.6, y: 0.48 };
+    this.hostPosition = {
+      x: h.faction === "north" ? 0.26 : 0.6,
+      y: h.faction === "north" ? 0.43 : 0.48,
+    };
     if (h.faction === "north" && root.clientWidth < root.clientHeight)
       this.hostPosition = { x: 0.54, y: 0.48 };
     const loaded =
@@ -473,7 +482,7 @@ export class IntroductionScene {
       const north = this.config.faction === "north";
       this.paint(this.host, this.hostPosition, false, north, now, rect);
       for (const [i, [dx, dy]] of [
-        [north ? -0.09 : 0.1, 0.08],
+        [north ? -0.04 : 0.1, 0.08],
         [north ? 0.07 : -0.04, -0.08],
       ].entries())
         this.paint(

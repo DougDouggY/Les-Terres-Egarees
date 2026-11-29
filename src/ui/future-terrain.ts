@@ -19,6 +19,8 @@ import "./kingdom-camp.css";
 /** Independent terrain review: never activates a campaign map or writes saves. */
 export function openFutureTerrain(host: HTMLElement, back: () => void) {
   const maps = [...futureTerrainMaps(), ...campaignTerrainDrafts()];
+  const visitedVillages = new Set<string>(),
+    pillagedVillages = new Set<string>();
   let current = maps[0],
     zoom = 1,
     cx = 576,
@@ -71,7 +73,11 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
           : chapterFourLayers(
               current,
               images,
-              burnedPreview ? new Set(["village-5"]) : new Set(),
+              new Set([
+                ...pillagedVillages,
+                ...(burnedPreview ? ["village-5"] : []),
+              ]),
+              visitedVillages,
             );
       rendered = layers.ground;
       objectLayer = layers.objects;
@@ -188,6 +194,8 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
     canvas.dataset.width = String(current.width);
     canvas.dataset.height = String(current.height);
     canvas.dataset.villages = String(current.chapterFour?.villages.length ?? 0);
+    canvas.dataset.visited = String(visitedVillages.size);
+    canvas.dataset.pillaged = String(pillagedVillages.size);
     canvas.dataset.map = current.id;
     canvas.dataset.ready = "true";
     draw();
@@ -341,11 +349,35 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
     const village = current.chapterFour?.villages.find(
       (v) => x >= v.x && x < v.x + 3 && y >= v.y && y < v.y + 3,
     );
+    host.querySelector("[data-village-action]")?.remove();
     if (village) {
       const role = chapterFourScenarioDraft.supplies.villages.find(
         (v) => v.id === village.id,
       )?.role;
       status.textContent += ` · Projet : ${role === "royal" ? "partisans du Royaume, renforts pendant 3 rounds" : role === "resources" ? "ressources à définir" : "incendié par les bandits au round 3"} · Accès : case centrale du bas`;
+      if (
+        x === village.entrance[0] &&
+        y === village.entrance[1] &&
+        !visitedVillages.has(village.id) &&
+        !pillagedVillages.has(village.id)
+      ) {
+        const button = document.createElement("button");
+        button.dataset.villageAction = village.id;
+        button.textContent =
+          role === "royal" ? "Piller (aperçu)" : "Visiter (aperçu)";
+        button.onclick = () => {
+          (role === "royal" ? pillagedVillages : visitedVillages).add(
+            village.id,
+          );
+          button.remove();
+          rebuild();
+          status.textContent =
+            role === "royal"
+              ? "Village pillé · aperçu du décor brûlé"
+              : "Village visité · porte refermée · récompenses à définir pour la campagne";
+        };
+        status.after(button);
+      }
     }
     const terrain = current.chapterFour?.cells[y * current.width + x];
     if (

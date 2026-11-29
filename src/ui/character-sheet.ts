@@ -119,7 +119,10 @@ export function characterItems(u: Unit) {
       name: E.weaponCatalog[id]?.name ?? "Objet inconnu",
     })),
     ...(u.campTorch ? [{ id: "torch", name: "Torche" }] : []),
-    ...(u.potions > 0 ? [{ id: "bandages", name: "Bandages" }] : []),
+    ...Array.from({ length: u.potions }, (_, i) => ({
+      id: i === 0 ? "bandages" : `bandages-${i + 1}`,
+      name: "Bandages",
+    })),
   ];
 }
 export function characterPage(
@@ -180,12 +183,12 @@ export function characterPage(
       ]);
     return (
       header +
-      `<div class="character-statistics">${stats.map(([label, value, max, help]) => `<div class="character-stat-row">${tip(help, esc(label))}<div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="width:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div></div>`).join("")}</div>`
+      `<div class="character-statistics">${stats.map(([label, value, max, help]) => `<div class="character-stat-row">${tip(help, esc(label))}${["PRÉC", "MVT", "VUE", "PAR"].includes(label) ? `<strong class="character-stat-number">${value}</strong>` : `<div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="width:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div>`}</div>`).join("")}</div>`
     );
   }
   let details = '<p class="character-empty">Aucun objet transporté.</p>';
   if (chosen) {
-    if (chosen.id === "bandages")
+    if (chosen.id === "bandages" || chosen.id.startsWith("bandages-"))
       details = `<h3>Bandages</h3><p>Rend ${E.rules.bandageHeal} PV.</p>${canManage ? `<button class="character-use" data-action="heal" ${(campaign ? E.bandageTargets(campaign, u).length > 0 : u.hp < u.maxHp) ? "" : "disabled"}>Utiliser</button>` : ""}`;
     else if (chosen.id === "torch")
       details = `<h3>Torche</h3><p>Équipée : augmente la vision de 2 cases dans la brume.</p>${canManage ? `<button class="character-use" data-action="camp-torch">${u.campTorchEquipped ? "Ranger" : "Équiper"}</button>` : ""}`;
@@ -209,14 +212,15 @@ export function characterPage(
   }
   return (
     header +
-    `<div class="character-item-list" role="group" aria-label="Objets transportés">${items.map((item) => `<button data-action="character-item-${esc(item.id)}" class="character-item ${chosen?.id === item.id ? "selected" : ""}" aria-pressed="${chosen?.id === item.id}"><span class="item-cursor" aria-hidden="true">${item.id === u.activeWeaponId ? "▸" : "·"}</span>${inventoryIcon(item.id)}<span>${esc(item.name)}</span>${item.id === "bandages" ? `<b>×${u.potions}</b>` : ""}</button>`).join("")}</div><section class="character-item-details" aria-label="Détails de l’objet" aria-live="polite">${details}</section>`
+    `<div class="character-item-list" role="group" aria-label="Objets transportés">${items.map((item) => `<button data-action="character-item-${esc(item.id)}" class="character-item ${chosen?.id === item.id ? "selected" : ""}" aria-pressed="${chosen?.id === item.id}"><span class="item-cursor" aria-hidden="true">${item.id === u.activeWeaponId ? "▸" : "·"}</span>${inventoryIcon(item.id.startsWith("bandages") ? "bandages" : item.id)}<span>${esc(item.name)}</span></button>`).join("")}${Array.from({ length: Math.max(0, E.INVENTORY_CAPACITY - items.length) }, () => `<div class="character-item empty-slot" aria-hidden="true"><span>—</span></div>`).join("")}</div><section class="character-item-details" aria-label="Détails de l’objet" aria-live="polite">${details}</section>`
   );
 }
 export function characterSheet(
   u: Unit,
   canManage = false,
   campaign?: E.Campaign,
+  tab: CharacterTab = "inventory",
 ) {
   const playable = u.owner !== 0 && u.statRole !== "ordinary";
-  return `<div class="character-sheet" data-character-unit="${esc(u.id)}" data-character-tab="inventory"><aside class="character-profile"><div class="character-portrait-slot">${portraitMarkup(unitPortrait(campaign, u), u.name, false, E.colorForUnit(campaign?.teamColors ?? E.defaultTeamColors, u))}</div><h2>${tip(biography(u, campaign), esc(characterHeading(u)))}</h2><p class="character-class">${tip(classDescription(u), esc(E.className(u) + (E.unitClass(u).id === "man_at_arms" && u.gender === "female" ? " · Femme" : "")))}</p><dl><div><dt>NIV</dt><dd>${u.level}</dd></div>${playable ? `<div><dt>EXP</dt><dd>${String(u.xp).padStart(2, "0")}</dd></div>` : ""}<div class="character-health"><dt>PV</dt><dd>${u.hp}<small>/${u.maxHp}</small></dd></div></dl></aside><section class="character-pages">${characterPage(u, "inventory", undefined, canManage, campaign)}</section></div>`;
+  return `<div class="character-sheet" data-character-unit="${esc(u.id)}" data-character-tab="${tab}"><aside class="character-profile"><div class="character-portrait-slot">${portraitMarkup(unitPortrait(campaign, u), u.name, false, E.colorForUnit(campaign?.teamColors ?? E.defaultTeamColors, u))}</div><h2>${tip(biography(u, campaign), esc(characterHeading(u)))}</h2><p class="character-class">${tip(classDescription(u), esc(E.className(u) + (E.unitClass(u).id === "man_at_arms" && u.gender === "female" ? " · Femme" : "")))}</p><dl><div><dt>NIV</dt><dd>${u.level}</dd></div>${playable ? `<div><dt>EXP</dt><dd>${String(u.xp).padStart(2, "0")}</dd></div>` : ""}<div class="character-health"><dt>PV</dt><dd>${u.hp}<small>/${u.maxHp}</small></dd></div></dl></aside><section class="character-pages">${characterPage(u, tab, undefined, canManage, campaign)}</section></div>`;
 }

@@ -16,7 +16,7 @@ function materials(atlas: HTMLImageElement) {
   h.drawImage(vertical, 0, 0);
   face.width = 128;
   face.height = 84;
-  face.getContext("2d")!.drawImage(atlas, 0, 88, 256, 168, 0, 0, 128, 84);
+  face.getContext("2d")!.drawImage(atlas, 0, 104, 192, 112, 0, 0, 128, 84);
   cached = [vertical, horizontal, face];
   textures.set(atlas, cached);
   return cached;

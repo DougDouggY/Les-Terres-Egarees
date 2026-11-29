@@ -7800,3 +7800,184 @@ body:has(.aftermath-screen) .modal-back.rewards {
     font-size: 20px;
   }
 }
+/* Inspection stays focused on the game; text fields remain editable. */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.test-hub {
+  width: 100%;
+  margin-top: 10px;
+  border-top: 1px solid #b9a57766;
+  padding-top: 12px;
+}
+.test-hub > summary {
+  cursor: pointer;
+  color: #e0ce9f;
+  padding: 10px 0;
+}
+.test-hub-actions {
+  display: grid;
+  gap: 6px;
+  max-height: 45vh;
+  overflow: auto;
+}
+.test-hub-actions button {
+  width: 100%;
+}
+.character-stat-meter {
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(#101b20, #293b3b);
+  border-color: #ad9769;
+  box-shadow:
+    inset 0 2px 5px #000b,
+    0 1px 0 #e7d19b40;
+}
+.character-stat-meter i {
+  background: linear-gradient(#b1c586, #60815b 48%, #3c5f4a 52%, #809d6a);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 1px #ecf6cba0,
+    2px 0 5px #0005;
+}
+.character-stat-number {
+  text-align: right;
+  padding-right: 12px;
+  font-size: 18px;
+  color: #f3dfad;
+  font-variant-numeric: tabular-nums;
+}
+.character-item-list {
+  display: grid;
+  grid-auto-rows: minmax(28px, 1fr);
+  align-content: start;
+}
+.character-item.empty-slot {
+  color: #c5a87b66;
+  border-bottom: 1px solid #b4945b22;
+}
+.character-window {
+  touch-action: none;
+}
+.character-window.dragging {
+  cursor: grabbing;
+}
+@media (min-width: 900px) {
+  .expedition-creator.config-screen {
+    padding: 16px;
+  }
+  .expedition-creator .creator-parties {
+    max-width: none;
+    gap: 16px;
+  }
+  .compact-battle .initiative-strip {
+    height: 144px;
+  }
+  .initiative-strip .initiative-window,
+  .initiative-strip .initiative-track {
+    height: 140px;
+  }
+  .initiative-strip .initiative-entry {
+    width: 124px;
+    flex-basis: 124px;
+    height: 136px;
+  }
+  .initiative-strip .initiative-entry canvas {
+    width: 124px;
+    height: 124px;
+  }
+  .initiative-strip .initiative-arrow {
+    height: 136px;
+  }
+  .initiative-strip .initiative-eye {
+    top: 144px;
+    width: 68px;
+    height: 32px;
+    padding: 5px 14px;
+  }
+  .initiative-strip .initiative-eye svg {
+    width: 30px;
+    height: 20px;
+  }
+  .initiative-strip.collapsed .initiative-eye {
+    top: 0;
+  }
+  .initiative-strip.collapsed .initiative-window,
+  .initiative-strip.collapsed .initiative-arrow {
+    transform: translateY(-160px);
+  }
+  .character-item-list {
+    grid-auto-rows: 42px;
+    min-height: 168px;
+  }
+  .character-item {
+    font-size: 21px;
+    line-height: 1.15;
+    padding: 6px 8px;
+  }
+  .character-item .inventory-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .character-stat-number {
+    font-size: 22px;
+  }
+  .modal.fe-forecast {
+    height: min(620px, calc(100dvh - 70px));
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+  }
+  .fe-forecast .fe-stat-grid {
+    grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr);
+    flex: 1;
+    gap: 10px 4px;
+  }
+  .fe-forecast .fe-stat-grid > b,
+  .fe-forecast .fe-stat-grid > b:nth-child(3n) {
+    font-size: 28px;
+    padding: 10px 0;
+  }
+  .fe-forecast .fe-stat-grid > span {
+    font-size: 17px;
+    font-weight: 800;
+    padding: 8px 3px;
+    color: #fff1c7;
+    background: #3d2b18;
+    text-shadow: 0 1px 2px #000;
+    border-color: #ddc087;
+  }
+  .fe-forecast .fe-names strong {
+    font-size: 25px;
+  }
+  .fe-forecast .fe-weapon {
+    font-size: 16px;
+  }
+  .fe-forecast button {
+    font-size: 17px;
+    padding: 12px;
+  }
+}
+@media (max-width: 899px) {
+  .character-item-list {
+    grid-auto-rows: 24px;
+    min-height: 96px;
+  }
+  .character-item {
+    min-height: 0;
+    padding: 2px 4px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .compact-battle .unit-window.character-window {
+    top: 190px;
+  }
+}
