@@ -31,7 +31,7 @@ for (const mobile of [false, true])
       "Voilà le camp",
     );
     const next = page.locator("[data-story-next]");
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       await page.clock.runFor(5000);
       await next.click();
     }
@@ -124,12 +124,10 @@ for (const mobile of [false, true])
       .click();
     await page.locator('[data-slot-legacy="lte-save"]').click();
     const loot = page.getByRole("dialog", { name: "Butin du camp" });
-    await expect(loot).toContainText("place(s) libre(s)");
+    await expect(loot).not.toContainText("place(s) libre(s)");
     await expect(loot.locator("input[type=checkbox]")).toHaveCount(6);
     await loot.locator('input[value="5"]').check();
-    await loot
-      .getByRole("button", { name: "Confirmer le pillage", exact: true })
-      .click();
+    await loot.getByRole("button", { name: "Valider", exact: true }).click();
     await page.clock.runFor(100);
     await expect(loot).toHaveCount(0);
     await expect(page.locator("#map")).toHaveAttribute(

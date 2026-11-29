@@ -38,10 +38,18 @@ async function adventure(
   foeAdjacent = false,
   enemyDistance = 2,
   enemyFirst = false,
+  moveBeforeHeal = false,
 ) {
   await page.goto("/");
   const result = await page.evaluate(
-    async ({ cls, gender, foeAdjacent, enemyDistance, enemyFirst }) => {
+    async ({
+      cls,
+      gender,
+      foeAdjacent,
+      enemyDistance,
+      enemyFirst,
+      moveBeforeHeal,
+    }) => {
       const E = await import(String("/src/engine.ts"));
       const { trainingUnit } = await import(String("/src/game/sandbox.ts"));
       const faction = E.classes[cls].faction;
@@ -81,7 +89,11 @@ async function adventure(
           E.cell(c.x, c.y + 1)?.walk,
       )!;
       Object.assign(a, { x: c.x, y: c.y });
-      Object.assign(ally, { x: c.x, y: c.y + 1, hp: ally.maxHp - 5 });
+      Object.assign(ally, {
+        x: moveBeforeHeal ? c.x - 2 : c.x,
+        y: moveBeforeHeal ? c.y : c.y + 1,
+        hp: ally.maxHp - 5,
+      });
       Object.assign(enemy, {
         x: c.x + (foeAdjacent ? 1 : enemyDistance),
         y: c.y,
@@ -110,7 +122,7 @@ async function adventure(
       localStorage.setItem("lte-speed", "1");
       return { a, ally, enemy };
     },
-    { cls, gender, foeAdjacent, enemyDistance, enemyFirst },
+    { cls, gender, foeAdjacent, enemyDistance, enemyFirst, moveBeforeHeal },
   );
   await page.reload();
   await page.locator('[data-action="continue"]').click();
@@ -132,9 +144,24 @@ mkdirSync("artifacts/magic-v16", { recursive: true });
 test("V16 soin direct et niveau automatique à côté de l’XP", async ({
   page,
 }) => {
-  const { a, ally } = await adventure(page, "sorcerer", "female", true);
+  const { a, ally } = await adventure(
+    page,
+    "sorcerer",
+    "female",
+    true,
+    2,
+    false,
+    true,
+  );
   await page.clock.install();
-  await actions(page, a);
+  await clickCell(page, a.x, a.y);
+  await clickCell(page, a.x - 1, a.y);
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(200);
+      return page.locator("#unit-actions").isVisible();
+    })
+    .toBe(true);
   await expect(page.locator('[data-action="attack-mode"]')).toBeVisible();
   await page.locator('[data-action="skill-heal"]').click();
   await clickCell(page, ally.x, ally.y);
@@ -142,6 +169,12 @@ test("V16 soin direct et niveau automatique à côté de l’XP", async ({
   await page.clock.runFor(1700);
   await expect(page.locator("#unit-actions")).toHaveCount(0);
   await expect(page.locator(".xp-reward-pending")).toBeVisible();
+  // A right click during XP used to refund the movement and remove this modal.
+  await page
+    .locator("#map")
+    .dispatchEvent("contextmenu", { bubbles: true, button: 2 });
+  await expect(page.locator(".xp-reward-pending")).toBeVisible();
+  await expect(page.locator("#unit-actions")).toHaveCount(0);
   await expect(
     page.locator('.xp-reward-pending [data-action="close-reward"]'),
   ).toHaveCount(0);
@@ -162,6 +195,10 @@ test("V16 soin direct et niveau automatique à côté de l’XP", async ({
   await page.screenshot({ path: "artifacts/magic-v16/automatic-level.png" });
   await page.locator('[data-action="close-reward"]').click();
   await expect(page.locator(".rewards")).toHaveCount(0);
+  await expect(page.locator(".initiative-entry.current")).not.toHaveAttribute(
+    "data-initiative",
+    a.id,
+  );
   const after = await saved(page);
   expect(after.units.find((u: any) => u.id === a.id).activeWeaponId).toBe(
     a.activeWeaponId,

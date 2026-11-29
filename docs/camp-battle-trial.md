@@ -12,14 +12,14 @@ La version militaire à six bâtiments devient l’unique carte proposée par «
 
 Les événements sont exécutés avant toute activation, dès l’ouverture du round, indépendamment de l’initiative. Le numéro du dernier round traité et les sorties déjà effectuées sont sauvegardés. Une porte occupée diffère une sortie au début d’un prochain round, sans téléportation ; incendier le bâtiment annule aussi cette sortie différée.
 
-| Bâtiment | Effet |
-| --- | --- |
-| Grande caserne | Un renfort aux rounds 2, 4, 6 et 8, tant qu’elle est intacte. |
-| Petite caserne | Un renfort aux rounds 1 à 4 ; celui du round 2 porte la torche. |
-| Officiers | L’aîné sort au round 1, dialogue avec son frère hors écran et s’écarte. Le cadet sort au round 7, sauf si le bâtiment a brûlé. |
-| Entrepôt | Six objets proposés : épée, hache, lance, arc, bandages et torche. Choix limité aux places disponibles ; le reste est perdu quand le bâtiment brûle. |
-| Intendance | 300 pièces d’or partagées, puis incendie. Montant provisoire pour l’essai. |
-| Prison | Dialogue expliquant la porte bloquée avant sécurisation ; ouverture avec les clés après nettoyage, sauf incendie. |
+| Bâtiment       | Effet                                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grande caserne | Un renfort aux rounds 2, 4, 6 et 8, tant qu’elle est intacte.                                                                                        |
+| Petite caserne | Un renfort aux rounds 1 à 4 ; celui du round 2 porte la torche.                                                                                      |
+| Officiers      | L’aîné sort au round 1, dialogue avec son frère hors écran et s’écarte. Le cadet sort au round 7, sauf si le bâtiment a brûlé.                       |
+| Entrepôt       | Six objets proposés : épée, hache, lance, arc, bandages et torche. Choix limité aux places disponibles ; le reste est perdu quand le bâtiment brûle. |
+| Intendance     | 300 pièces d’or partagées, puis incendie. Montant provisoire pour l’essai.                                                                           |
+| Prison         | Dialogue expliquant la porte bloquée avant sécurisation ; ouverture avec les clés après nettoyage, sauf incendie.                                    |
 
 Les profils des soldats et des deux officiers sont provisoires, sans nouveaux noms scénaristiques permanents. La bataille n’est pas déclarée gagnée tant qu’il reste des sorties futures ou différées non annulées.
 
@@ -83,7 +83,6 @@ Les murets à façade haute reprennent désormais le matériau du dessus des aut
 - La trahison existe bien dans le plan narratif, au chapitre 6 ; l’identité du traître et ses motivations y sont encore indiquées « à définir ». Aucun indice ni choix de traître n’est ajouté au chapitre 2.
 - Le nombre et le niveau des ennemis n’ont pas été augmentés pendant cette révision de mise en scène. L’ajustement devra tenir compte du niveau réel des équipes à leur arrivée.
 
-
 Vérifications de cette révision : 264 tests Node réussis, 21 parcours/contrôles navigateur réussis, avec reprise des trois tests du camp après le réglage du cadrage mobile. La compilation TypeScript/Vite et l’accueil de la version compilée ont également été contrôlés. Les fichiers particulièrement concernés sont `src/game/camp-battle.ts`, `src/ui/chapter-dialogue.ts`, `src/game/ai.ts`, `src/game/team-colors.ts`, les contrôles de commande/succession, les interfaces de rendu et les portraits `public/assets/portraits/B01.png` et `B02.png`.
 
 La torche conserve son bonus de vision pour les cartes brumeuses ; il n’apporte pas d’avantage de vision au chapitre II désormais entièrement visible. La menace d’incendie de la prison reste active.
@@ -102,7 +101,6 @@ Vérifications de cette livraison : **267 tests Node** et **13 tests navigateur*
 
 Fichiers concernés : `src/data/ecorcheurs.ts`, `src/game/chapter2.ts`, `src/game/camp-battle.ts`, `src/game/combat.ts`, `src/game/save.ts`, `src/sprites/geometry.ts`, `src/ui/combat-v2.ts`, `src/ui/camp-battle-renderer.ts`, `src/main.ts`, les tests `camp-battle`, `camp-polish`, `contact-trial`, `magic-v16` et leur configuration de test.
 
-
 ## Rodéric blessé — correction du comportement demandé
 
 Le maintien artificiel à 1 PV est retiré. Un coup mortel met Rodéric à 0 PV et marque explicitement qu’il est vivant mais hors combat. Il ne riposte plus dans cet échange, ne joue plus, disparaît de la barre d’initiative et ne peut être déplacé, ciblé par une attaque ou soigné. Sa pose finale de chute est conservée sur sa case comme décor, sans lui donner les actions d’une unité active.
@@ -112,3 +110,20 @@ Après le combat, un dialogue unique explique qu’il est vivant mais incapable 
 Il reste indisponible jusqu’à la fin du chapitre. Au bilan, il récupère pour pouvoir revenir lors d’une prochaine bataille : son identité, ses niveaux et ses objets sont conservés. Si sa case a entre-temps été occupée, sa remise en état au bilan utilise une case libre afin de ne pas produire une sauvegarde avec deux unités superposées. Aucun autre allié tombé n’est ressuscité.
 
 Vérification finale de la mise hors combat : **269 tests Node réussis**, **10 contrôles navigateur réussis** sur cette révision (4 contrôles du camp/blessure et 6 de la version compilée). La pose couchée et le dialogue ont été inspectés visuellement ; l’activation reprend une seule fois après la scène, sans avancer le round pendant la réplique. Les tests couvrent aussi une case devenue occupée pendant sa convalescence, le rechargement et la conservation des objets/niveaux.
+
+## Ajustements du 29 novembre 2026
+
+- Soin et autres animations tactiques : le déplacement devient définitif dès que l'effet est appliqué. Le clic droit, les clics sur la carte et les commandes de jeu sont bloqués pendant les récompenses d'XP. Fermer ou annuler une fenêtre ne peut plus rembourser un soin déjà effectué.
+- Pillage : après le dialogue, un bâtiment sans objets est traité directement et consomme l'activation. Le choix des objets présente seulement la liste et « Valider », sans nom, compteur ni avertissement permanent. Les cinq emplacements, les interdictions de doublons et les validations du moteur restent appliqués.
+- Lancier contre pillard : suppression du rapprochement permanent ajouté lors de la précédente livraison. Le combattant à portée courte avance pendant son propre coup, y compris une riposte de parade, puis reprend sa position d'engagement. Les autres duels ne sont pas modifiés.
+- Arrivée : les deux vrais chefs des joueurs parlent. Leurs noms et portraits personnalisés restent ceux de la sauvegarde. Les deux chefs se placent du même côté des dialogues, face à Maëlys et Rodéric ; une conversation entre deux alliés seuls utilise deux côtés opposés et stables.
+- Blessure de Rodéric : un héros crie « Rodéric ! », puis il demande de continuer la mission sans lui. La fin de bataille confirme sa survie et son besoin d'aide, même si la prison a brûlé. Il reste hors combat jusqu'au bilan.
+- Nettoyage : 247 anciennes définitions de clips de carte et 61 remplacements de combat masqués par les ressources validées ont été retirés. Six images devenues sans référence ont été supprimées : `combat-extra-eight.png`, `combat-pair-reference-v2.png`, `combat-v2-shields-c.png`, `team-sample-combat.png`, `team-sample.png`, `pillard-quickstep-dodge-v6.png` (10 893 001 octets au total). Les anciennes images partagées avec les animations de classes évoluées restent nécessaires et sont conservées.
+
+Quatre anciens descripteurs entièrement remplacés ont aussi été supprimés.
+
+Le catalogue effectif a été comparé à la révision publiée `66e1c33` : les **93 profils de carte et 93 profils de combat sont strictement identiques**, clips et métadonnées compris. Le nettoyage ne remplace donc aucun skin validé. Les contrôles de ressources protégées retirent uniquement les deux anciennes images d'échantillon expressément supprimées ; les cartes et ressources régionales restent protégées.
+
+Vérifications de cette livraison : **269 tests de la suite Node active réussis**, puis contrôle ciblé de la fin de bataille avec Rodéric blessé ; **17 contrôles navigateur réussis** : camp ordinateur/mobile, dialogues et chargement, distance mixte et petit pas à la riposte, initiative, blessure/rechargement, pillage sans objets, déplacement puis soin avec clic droit pendant l'XP, deux contrôles de palettes utilisant les ressources conservées, et six contrôles de l'accueil compilé. Compilation TypeScript/Vite et contrôle du prototype réussis. Les anciens tests de la phase 1 ne constituent pas la suite active : ils contiennent des attentes historiques de classes, règles et interfaces qui ne correspondent plus au jeu actuel.
+
+Fichiers fonctionnels modifiés : `src/main.ts`, `src/game/camp-battle.ts`, `src/ui/combat-v2.ts`, `src/ui/dialogue-presentation.ts`, `src/sprites/geometry.ts`, `src/sprites/combat-skin-core.ts`. Le nettoyage concerne les descripteurs et images de `src/assets/tactical`, ainsi que les deux entrées d'images supprimées dans `docs/update-baselines/protected-resources.json`. Les tests du camp, du contact, des soins/XP, de la bibliothèque et des couleurs sont adaptés aux ressources réellement conservées.

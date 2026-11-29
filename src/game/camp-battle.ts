@@ -310,12 +310,20 @@ export function beginCampBattle(s: Campaign) {
       s.factions[u.owner - 1] === "knight" &&
       u.hp > 0,
   );
+  const viking = s.units.find(
+    (u) =>
+      u.owner !== 0 &&
+      u.leader &&
+      s.factions[u.owner - 1] === "north" &&
+      u.hp > 0,
+  );
   s.campBattle.dialogue = [
     line(flayer, "Voilà le camp. Haldor et Soren sont parmi les prisonniers."),
     line(
       witch ?? hero(s),
       "Restons groupés. Ne les laissons pas nous encercler.",
     ),
+    line(viking ?? hero(s), "Nous sommes prêts. Ouvrons-leur un passage."),
     line(knight ?? hero(s), "Nous avançons ensemble. Préparez-vous."),
   ];
   forestScene(s, "c2-camp-arrival");
@@ -357,6 +365,7 @@ export function requestPillage(s: Campaign, u: Unit) {
           "Haldor ! Soren ! Vous êtes en vie !",
         ),
         line(undefined, "Rodéric ! On vous doit une fière chandelle."),
+        ...campRecoveryDialogue(s),
         line(
           s.units.find(
             (t) => t.id === ecorcheurs.chief.id && (t.hp > 0 || t.campDowned),
@@ -523,7 +532,10 @@ export function campEncounter(s: Campaign) {
           : "Le camp est sécurisé, mais les prisonniers ont péri dans l’incendie.",
       ),
     ]);
-    if (c.prison === "burned") c.stage = "complete";
+    if (c.prison === "burned") {
+      c.dialogue.push(...campRecoveryDialogue(s));
+      c.stage = "complete";
+    }
     return true;
   }
   if (c.stage === "complete") {
@@ -586,17 +598,29 @@ export function campDownedEncounter(s: Campaign) {
   if (!u) return false;
   c.downedAnnounced = true;
   say(s, [
+    line(hero(s), "Rodéric !"),
     {
-      ...line(u, "Argh… Je suis touché… Je ne peux plus me relever."),
+      ...line(u, "Argh… Je suis touché… Continuez la mission sans moi."),
       allowDowned: true,
     },
-    line(hero(s), "Rodéric est vivant ! Tenez les soldats à distance."),
     line(
       s.units.find((t) => t.id === "story-witch" && t.hp > 0) ?? hero(s),
       "Sa blessure est trop grave pour le remettre debout ici. Terminons le combat, puis nous le ramènerons avec nous.",
     ),
   ]);
   return true;
+}
+function campRecoveryDialogue(s: Campaign) {
+  const chief = s.units.find((u) => u.campDowned);
+  return chief
+    ? [
+        line(hero(s), "Rodéric ! Il respire encore. Aidons-le à se relever."),
+        line(
+          chief,
+          "Je suis encore là… Mais il faudra me soutenir pour quitter ce camp.",
+        ),
+      ]
+    : [];
 }
 /** Recovery happens outside battle, never by healing or reloading the current round. */
 export function recoverCampAllies(s: Campaign) {

@@ -73,7 +73,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-mounts.png",
@@ -93,7 +93,7 @@
         "charge": {
           "reuse": "move",
           "status": "provisional",
-          "note": "Galop r\u00e9utilis\u00e9 ; transition de charge sp\u00e9cifique \u00e0 compl\u00e9ter."
+          "note": "Galop réutilisé ; transition de charge spécifique à compléter."
         }
       }
     },
@@ -169,7 +169,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-mounts.png",
@@ -189,7 +189,7 @@
         "charge": {
           "reuse": "move",
           "status": "provisional",
-          "note": "Galop r\u00e9utilis\u00e9 ; transition de charge sp\u00e9cifique \u00e0 compl\u00e9ter."
+          "note": "Galop réutilisé ; transition de charge spécifique à compléter."
         }
       }
     },
@@ -265,7 +265,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-mounts.png",
@@ -420,7 +420,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-states.png",
@@ -562,7 +562,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-heavy.png",
@@ -626,7 +626,7 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Cycle de marche incomplet : poses de pr\u00e9paration, \u00e0 retravailler."
+          "note": "Cycle de marche incomplet : poses de préparation, à retravailler."
         },
         "attack": {
           "source": "tactical/lot1-heavy.png",
@@ -667,7 +667,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-heavy.png",
@@ -718,7 +718,7 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Cycle de marche incomplet : poses de pr\u00e9paration, \u00e0 retravailler."
+          "note": "Cycle de marche incomplet : poses de préparation, à retravailler."
         },
         "attack": {
           "source": "tactical/lot1-heavy.png",
@@ -759,7 +759,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-heavy.png",
@@ -850,7 +850,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-dual.png",
@@ -941,7 +941,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot1-dual.png",
@@ -966,90 +966,7 @@
       "state": "default",
       "gender": "male",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "nordic_blade",
@@ -1057,90 +974,7 @@
       "state": "default",
       "gender": "male",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "hunter",
@@ -1148,90 +982,7 @@
       "state": "default",
       "gender": "female",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-north.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "spearman",
@@ -1239,90 +990,7 @@
       "state": "default",
       "gender": "any",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "crossbowman",
@@ -1356,62 +1024,6 @@
           "fps": 6,
           "recolor": "magenta",
           "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
         }
       }
     },
@@ -1447,62 +1059,6 @@
           "fps": 6,
           "recolor": "magenta",
           "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-knights.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
         }
       }
     },
@@ -1562,7 +1118,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot2-magic.png",
@@ -1600,105 +1156,7 @@
       "state": "default",
       "gender": "male",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        },
-        "heal": {
-          "source": "tactical/lot4-actions.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 4,
-          "recolor": "magenta",
-          "status": "functional"
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "raider",
@@ -1706,90 +1164,7 @@
       "state": "default",
       "gender": "male",
       "lot": 2,
-      "clips": {
-        "idle": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 2,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 6,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "fps": 5,
-          "recolor": "magenta",
-          "status": "functional"
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            0
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 0
-            }
-          ],
-          "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
-        },
-        "death": {
-          "source": "tactical/lot2-magic.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "fps": 3,
-          "recolor": "magenta",
-          "status": "functional",
-          "loop": false,
-          "note": "Recul puis chute au sol, deux poses."
-        }
-      }
+      "clips": {}
     },
     {
       "classId": "skeleton",
@@ -1863,7 +1238,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-melee.png",
@@ -1954,7 +1329,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-melee.png",
@@ -2045,7 +1420,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-melee.png",
@@ -2136,7 +1511,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-ranged.png",
@@ -2227,7 +1602,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-ranged.png",
@@ -2318,7 +1693,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-ranged.png",
@@ -2409,7 +1784,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -2515,7 +1890,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -2636,7 +2011,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -2757,7 +2132,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-north.png",
@@ -2788,12 +2163,12 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Poses d\u00e9fensives pr\u00e9sentes ; v\u00e9ritable lev\u00e9e du bouclier et impact \u00e0 retravailler."
+          "note": "Poses défensives présentes ; véritable levée du bouclier et impact à retravailler."
         },
         "intercept": {
           "reuse": "block",
           "status": "provisional",
-          "note": "D\u00e9fense r\u00e9utilis\u00e9e ; transition d\u2019interception \u00e0 compl\u00e9ter."
+          "note": "Défense réutilisée ; transition d’interception à compléter."
         }
       }
     },
@@ -2869,7 +2244,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-north.png",
@@ -2975,7 +2350,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-north.png",
@@ -3006,7 +2381,7 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Poses d\u00e9fensives pr\u00e9sentes ; v\u00e9ritable lev\u00e9e du bouclier et impact \u00e0 retravailler."
+          "note": "Poses défensives présentes ; véritable levée du bouclier et impact à retravailler."
         }
       }
     },
@@ -3082,7 +2457,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-hunters.png",
@@ -3173,7 +2548,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-hunters.png",
@@ -3264,7 +2639,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-hunters.png",
@@ -3355,7 +2730,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-knights.png",
@@ -3386,7 +2761,7 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Poses d\u00e9fensives pr\u00e9sentes ; v\u00e9ritable lev\u00e9e du bouclier et impact \u00e0 retravailler."
+          "note": "Poses défensives présentes ; véritable levée du bouclier et impact à retravailler."
         }
       }
     },
@@ -3462,7 +2837,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-knights.png",
@@ -3493,7 +2868,7 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Poses d\u00e9fensives pr\u00e9sentes ; v\u00e9ritable lev\u00e9e du bouclier et impact \u00e0 retravailler."
+          "note": "Poses défensives présentes ; véritable levée du bouclier et impact à retravailler."
         }
       }
     },
@@ -3569,7 +2944,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-knights.png",
@@ -3660,7 +3035,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-recruits.png",
@@ -3678,7 +3053,7 @@
           "note": "Recul puis chute au sol, deux poses."
         }
       },
-      "note": "R\u00e9f\u00e9rence de recrue \u00e0 valider : petit bouclier d\u2019entra\u00eenement illustr\u00e9 ; aucun \u00e9quipement de partie n\u2019est modifi\u00e9."
+      "note": "Référence de recrue à valider : petit bouclier d’entraînement illustré ; aucun équipement de partie n’est modifié."
     },
     {
       "classId": "squire",
@@ -3752,7 +3127,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-recruits.png",
@@ -3767,7 +3142,7 @@
           "recolor": "magenta",
           "status": "provisional",
           "loop": false,
-          "note": "Pose finale agenouill\u00e9e : chute au sol \u00e0 compl\u00e9ter."
+          "note": "Pose finale agenouillée : chute au sol à compléter."
         }
       }
     },
@@ -3843,7 +3218,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-recruits.png",
@@ -3949,7 +3324,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-equipment.png",
@@ -4040,7 +3415,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-equipment.png",
@@ -4131,7 +3506,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-equipment.png",
@@ -4162,12 +3537,12 @@
           "fps": 4,
           "recolor": "magenta",
           "status": "provisional",
-          "note": "Poses d\u00e9fensives pr\u00e9sentes ; v\u00e9ritable lev\u00e9e du bouclier et impact \u00e0 retravailler."
+          "note": "Poses défensives présentes ; véritable levée du bouclier et impact à retravailler."
         },
         "intercept": {
           "reuse": "block",
           "status": "provisional",
-          "note": "D\u00e9fense r\u00e9utilis\u00e9e ; transition d\u2019interception \u00e0 compl\u00e9ter."
+          "note": "Défense réutilisée ; transition d’interception à compléter."
         }
       }
     },
@@ -4227,7 +3602,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot2-magic.png",
@@ -4260,7 +3635,7 @@
           "status": "functional"
         }
       },
-      "note": "M\u00eame ressource de classe, livre et b\u00e2ton conserv\u00e9s pendant les soins."
+      "note": "Même ressource de classe, livre et bâton conservés pendant les soins."
     },
     {
       "classId": "necromancer",
@@ -4318,7 +3693,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -4366,7 +3741,7 @@
           "status": "functional"
         }
       },
-      "note": "M\u00eame ressource de classe, livre et b\u00e2ton conserv\u00e9s pendant les soins."
+      "note": "Même ressource de classe, livre et bâton conservés pendant les soins."
     },
     {
       "classId": "archmage",
@@ -4424,7 +3799,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -4472,7 +3847,7 @@
           "status": "functional"
         }
       },
-      "note": "M\u00eame ressource de classe, livre et b\u00e2ton conserv\u00e9s pendant les soins."
+      "note": "Même ressource de classe, livre et bâton conservés pendant les soins."
     }
   ]
 }

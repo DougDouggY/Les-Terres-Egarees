@@ -6,162 +6,15 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            },
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 1
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            },
-            {
-              "row": 0,
-              "column": 4
-            },
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 195.0,
-            "height": 205.042
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
-        },
-        "damage": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195.0,
-            "height": 205.042
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195.0,
-            "height": 205.042
-          }
-        },
-        "death": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 4
-            },
-            {
-              "row": 1,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195.0,
-            "height": 205.042
-          }
-        }
-      }
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
+      "clips": {}
     },
     {
       "classId": "crossbowman",
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-knights.png",
@@ -220,7 +73,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-knights.png",
@@ -316,7 +169,7 @@
       "gender": "any",
       "equipment": "sword",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-knights.png",
@@ -375,7 +228,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-knights.png",
@@ -471,472 +324,31 @@
       "gender": "male",
       "equipment": "axe",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            },
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 1
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            },
-            {
-              "row": 0,
-              "column": 4
-            },
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 236.0,
-            "height": 214.417
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236.0,
-            "height": 214.417
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236.0,
-            "height": 214.417
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 4
-            },
-            {
-              "row": 1,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236.0,
-            "height": 214.417
-          }
-        }
-      }
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
+      "clips": {}
     },
     {
       "classId": "nordic_blade",
       "gender": "male",
       "equipment": "sword",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 2,
-              "column": 5
-            },
-            {
-              "row": 2,
-              "column": 0
-            },
-            {
-              "row": 2,
-              "column": 1
-            },
-            {
-              "row": 2,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 3
-            },
-            {
-              "row": 2,
-              "column": 4
-            },
-            {
-              "row": 2,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 246.0,
-            "height": 188.375
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 0
-            },
-            {
-              "row": 3,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246.0,
-            "height": 188.375
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 3,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246.0,
-            "height": 188.375
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 4
-            },
-            {
-              "row": 3,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246.0,
-            "height": 188.375
-          }
-        }
-      }
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
+      "clips": {}
     },
     {
       "classId": "hunter",
       "gender": "female",
       "equipment": "bow",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 4,
-              "column": 5
-            },
-            {
-              "row": 4,
-              "column": 0
-            },
-            {
-              "row": 4,
-              "column": 1
-            },
-            {
-              "row": 4,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 3
-            },
-            {
-              "row": 4,
-              "column": 4
-            },
-            {
-              "row": 4,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 208.0,
-            "height": 181.083
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 0
-            },
-            {
-              "row": 5,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208.0,
-            "height": 181.083
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208.0,
-            "height": 181.083
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 4
-            },
-            {
-              "row": 5,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208.0,
-            "height": 181.083
-          }
-        }
-      }
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
+      "clips": {}
     },
     {
       "classId": "huscarl",
       "gender": "male",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-north-promotions.png",
@@ -995,7 +407,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-north-promotions.png",
@@ -1091,7 +503,7 @@
       "gender": "male",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-north-promotions.png",
@@ -1150,7 +562,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-north-promotions.png",
@@ -1238,7 +650,7 @@
             "width": 218.0,
             "height": 131.083
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         }
       }
     },
@@ -1247,7 +659,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-north-promotions.png",
@@ -1306,7 +718,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-north-promotions.png",
@@ -1402,7 +814,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1458,11 +870,11 @@
             "width": 212.0,
             "height": 168.583
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1589,7 +1001,7 @@
             "width": 212.0,
             "height": 168.583
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         }
       }
     },
@@ -1598,7 +1010,7 @@
       "gender": "any",
       "equipment": "lance-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1654,11 +1066,11 @@
             "width": 250.0,
             "height": 146.708
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1717,7 +1129,7 @@
             "width": 250.0,
             "height": 146.708
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         },
         "death": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1755,7 +1167,7 @@
       "gender": "male",
       "equipment": "dual-swords",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1814,7 +1226,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-knight-promotions.png",
@@ -1955,7 +1367,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2014,7 +1426,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2110,7 +1522,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2169,7 +1581,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2265,7 +1677,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2324,7 +1736,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-mounts.png",
@@ -2420,7 +1832,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "fortified",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2479,7 +1891,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2575,7 +1987,7 @@
       "gender": "male",
       "equipment": "great-axe",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2634,7 +2046,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2730,7 +2142,7 @@
       "gender": "any",
       "equipment": "great-sword",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2789,7 +2201,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2885,7 +2297,7 @@
       "gender": "male",
       "equipment": "dual-axes",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-dual.png",
@@ -2944,7 +2356,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-dual.png",
@@ -3085,7 +2497,7 @@
       "gender": "male",
       "equipment": "dual-swords",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot1-dual.png",
@@ -3144,7 +2556,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot1-dual.png",
@@ -3285,7 +2697,7 @@
       "gender": "any",
       "equipment": "rusty-sword",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3344,7 +2756,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3440,7 +2852,7 @@
       "gender": "any",
       "equipment": "axe",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3499,7 +2911,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3595,7 +3007,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3654,7 +3066,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-melee.png",
@@ -3750,7 +3162,7 @@
       "gender": "any",
       "equipment": "bow",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -3809,7 +3221,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -3905,7 +3317,7 @@
       "gender": "any",
       "equipment": "crossbow",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -3964,7 +3376,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4060,7 +3472,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4119,7 +3531,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4215,7 +3627,7 @@
       "gender": "any",
       "equipment": "spell",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4274,7 +3686,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4370,7 +3782,7 @@
       "gender": "male",
       "equipment": "spell",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4429,7 +3841,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4525,7 +3937,7 @@
       "gender": "male",
       "equipment": "spell",
       "state": "default",
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours.",
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours.",
       "clips": {
         "attack": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4584,7 +3996,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame geste complet, d\u00e9clench\u00e9 en riposte ; retour \u00e0 la garde sans nouvelle frappe."
+          "note": "Même geste complet, déclenché en riposte ; retour à la garde sans nouvelle frappe."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4680,7 +4092,7 @@
       "gender": "male",
       "equipment": "spell",
       "state": "default",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -4921,7 +4333,7 @@
         },
         "buff": {
           "reuse": "heal",
-          "note": "Geste magique partag\u00e9 ; aucun effet de statut suppl\u00e9mentaire dessin\u00e9 dans cette planche."
+          "note": "Geste magique partagé ; aucun effet de statut supplémentaire dessiné dans cette planche."
         }
       }
     },
@@ -4930,7 +4342,7 @@
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -5123,7 +4535,7 @@
         },
         "buff": {
           "reuse": "heal",
-          "note": "Geste magique partag\u00e9 ; aucun effet de statut suppl\u00e9mentaire dessin\u00e9 dans cette planche."
+          "note": "Geste magique partagé ; aucun effet de statut supplémentaire dessiné dans cette planche."
         }
       }
     },
@@ -5132,7 +4544,7 @@
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -5330,7 +4742,7 @@
       "gender": "any",
       "equipment": "claws",
       "state": "bear",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -5532,7 +4944,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : reload",
+      "note": "Séquence spécifique : reload",
       "clips": {
         "reload": {
           "source": "tactical/complete-reload.png",
@@ -5580,7 +4992,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : reload",
+      "note": "Séquence spécifique : reload",
       "clips": {
         "reload": {
           "source": "tactical/complete-reload.png",
@@ -5628,7 +5040,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : reload",
+      "note": "Séquence spécifique : reload",
       "clips": {
         "reload": {
           "source": "tactical/complete-reload.png",
@@ -5676,7 +5088,7 @@
       "gender": "any",
       "equipment": "crossbow",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : reload",
+      "note": "Séquence spécifique : reload",
       "clips": {
         "reload": {
           "source": "tactical/complete-reload.png",
@@ -5724,103 +5136,23 @@
       "gender": "female",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
-      "clips": {
-        "block": {
-          "source": "tactical/complete-block.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 1
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 244.0,
-            "height": 229.0
-          }
-        }
-      }
+      "note": "Séquence spécifique : block",
+      "clips": {}
     },
     {
       "classId": "raider",
       "gender": "male",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
-      "clips": {
-        "block": {
-          "source": "tactical/complete-block.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            },
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 250.0,
-            "height": 234.208
-          }
-        }
-      }
+      "note": "Séquence spécifique : block",
+      "clips": {}
     },
     {
       "classId": "clan_healer",
       "gender": "male",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
+      "note": "Séquence spécifique : block",
       "clips": {
         "block": {
           "source": "tactical/complete-block.png",
@@ -5868,7 +5200,7 @@
       "gender": "male",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
+      "note": "Séquence spécifique : block",
       "clips": {
         "block": {
           "source": "tactical/complete-block.png",
@@ -5916,7 +5248,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
+      "note": "Séquence spécifique : block",
       "clips": {
         "block": {
           "source": "tactical/complete-block.png",
@@ -5964,7 +5296,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : block",
+      "note": "Séquence spécifique : block",
       "clips": {
         "block": {
           "source": "tactical/complete-block.png",
@@ -6012,7 +5344,7 @@
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : transform",
+      "note": "Séquence spécifique : transform",
       "clips": {
         "transform": {
           "source": "tactical/complete-transform.png",
@@ -6070,7 +5402,7 @@
       "gender": "any",
       "equipment": "claws",
       "state": "bear",
-      "note": "S\u00e9quence sp\u00e9cifique : transform",
+      "note": "Séquence spécifique : transform",
       "clips": {
         "transform": {
           "source": "tactical/complete-transform.png",

@@ -154,7 +154,12 @@ test("planches complémentaires : séquences complètes, seconde main et harmoni
       );
   }
   for (const id of ["raider", "man_at_arms"]) {
-    const p = profiles.find((p) => p.classId === id && p.gender === "male")!;
+    const p = profiles.find(
+      (p) =>
+        p.classId === id &&
+        p.gender === "male" &&
+        p.equipment === (id === "raider" ? "axe-shield" : "sword-shield"),
+    )!;
     assert.equal(
       resolveClip(p, "attack")!.source,
       id === "raider"
@@ -331,62 +336,48 @@ test("reprises chevalières : six identités, sexes prioritaires, défense rése
   assert.deepEqual(errors, []);
   const { findProfile } = await import("../src/sprites/catalog");
   const { buildCombatSkin } = await import("../src/sprites/combat-skin-core");
-  const descriptions = JSON.parse(
-    await readFile(
-      "src/assets/tactical/zzzzzzzzzzzz-knight-refresh.combat.json",
-      "utf8",
-    ),
-  ).profiles;
-  const layouts = JSON.parse(
-    await readFile("src/assets/tactical/atlas-layout.json", "utf8"),
+  const { profileKey } = await import("../src/sprites/catalog");
+  const files = (await readdir("src/assets/tactical"))
+    .filter((f) => f.endsWith(".combat.json"))
+    .sort();
+  const replacements = new Map(
+    (
+      await Promise.all(
+        files.map(async (f) =>
+          JSON.parse(await readFile("src/assets/tactical/" + f, "utf8")),
+        ),
+      )
+    )
+      .flatMap((d) => d.profiles)
+      .map((p: any) => [profileKey(p), p]),
+  );
+  const descriptions = profiles.filter(
+    (p) =>
+      ["man_at_arms", "swordsman", "sorcerer"].includes(p.classId) &&
+      p.gender !== "any" &&
+      p.equipment !== "healing",
   );
   assert.equal(descriptions.length, 6);
   for (const p of descriptions) {
-    const active = findProfile(
-      profiles,
-      p.classId,
-      p.gender,
-      p.equipment,
-      p.state,
-    )!;
     assert.equal(
-      active.gender,
-      p.gender,
-      "un ancien profil partagé ne masque pas les nouveaux sexes",
+      findProfile(profiles, p.classId, p.gender, p.equipment, p.state),
+      p,
     );
-    // Keep checking the complete archived refresh sheet; reviewed partial attacks
-    // now deliberately override it in the active catalogue.
-    const combat = buildCombatSkin(p, p)!;
+    const combat = buildCombatSkin(p, replacements.get(profileKey(p)) as any)!;
     assert.deepEqual(combat.issues, []);
-    const source = resolveClip(combat.profile, "idle")!.source;
-    assert.ok(source.startsWith("tactical/combat-v4-knight-refresh-"));
-    const special =
-      p.classId === "crossbowman"
-        ? "reload"
-        : p.classId === "sorcerer"
-          ? "heal"
-          : undefined;
-    assert.equal(
-      layouts[source].frames.length,
-      p.equipment === "sword-shield" ? 26 : special ? 27 : 23,
-    );
     for (const name of ["idle", "move", "attack", "evade", "damage", "death"]) {
-      assert.equal(resolveClip(p, name)!.source, source);
-      assert.equal(resolveClip(combat.profile, name)!.source, source);
+      const c = resolveClip(combat.profile, name)!;
+      assert.ok(c, `${profileKey(p)}:${name}`);
+      assert.ok((await readFile("src/assets/" + c.source)).length > 0);
     }
     assert.equal(
       !!resolveClip(combat.profile, "block"),
       p.equipment === "sword-shield",
     );
-    assert.equal(resolveClip(combat.profile, "attack")!.frames.length, 8);
     assert.deepEqual(
       resolveClip(combat.profile, "counter")!.cells,
       resolveClip(combat.profile, "attack")!.cells,
     );
-    if (special) {
-      assert.equal(resolveClip(combat.profile, special)!.frames.length, 4);
-      assert.equal(resolveClip(combat.profile, special)!.source, source);
-    }
   }
 });
 

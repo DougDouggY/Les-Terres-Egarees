@@ -94,21 +94,31 @@ test("distance lancier–pillard : le rendu officiel conserve les deux combattan
           canvas.getContext("2d")!,
           block.start + block.approachExtra + block.actionDuration * 0.6,
         );
-        output.push({
-          gender,
-          reverse,
-          gap: Number(canvas.dataset.contactGap),
-        });
+        const gap = Number(canvas.dataset.contactGap);
+        const reply = scene.timeline.blocks[1];
+        scene.draw(canvas.getContext("2d")!, reply.beats[0].at);
+        const replyGap = Number(canvas.dataset.contactGap);
+        scene.draw(
+          canvas.getContext("2d")!,
+          reply.start +
+            reply.approachExtra +
+            (reply.actionDuration - reply.approachExtra) * 0.98,
+        );
+        const recoveredGap = Number(canvas.dataset.contactGap);
+        output.push({ gender, reverse, gap, replyGap, recoveredGap });
       }
     return output;
   });
   for (const r of result) {
     expect(r.gap).toBeGreaterThan(45);
-    expect(r.gap).toBeLessThan(140);
+    expect(r.gap).toBeLessThan(250);
+    expect(Math.abs(r.recoveredGap - r.gap)).toBeLessThan(1);
+    if (!r.reverse) expect(r.replyGap).toBeLessThan(r.gap - 20);
+    else expect(Math.abs(r.replyGap - r.gap)).toBeLessThan(1);
   }
   for (const gender of ["male", "female"]) {
     const pair = result.filter((r) => r.gender === gender);
-    expect(Math.abs(pair[0].gap - pair[1].gap)).toBeLessThan(1);
+    expect(pair[0].gap).toBeGreaterThan(pair[1].gap);
   }
 });
 
@@ -227,9 +237,7 @@ test("Rodéric au sol : dialogue, retrait de l’initiative et reprise sauvegard
     })
     .toBe("true");
   await page.clock.runFor(5000);
-  await expect(page.locator(".chapter-dialogue")).toContainText(
-    "Je ne peux plus me relever",
-  );
+  await expect(page.locator(".chapter-dialogue")).toContainText("Rodéric !");
   await expect(page.locator("#story-map")).toHaveAttribute(
     "data-downed-units",
     "c2-flayer-0",
@@ -252,5 +260,49 @@ test("Rodéric au sol : dialogue, retrait de l’initiative et reprise sauvegard
   await expect(page.locator(".initiative-entry.current")).toHaveAttribute(
     "data-action",
     "focus-p1a",
+  );
+});
+
+test("pillage sans objet : dialogue terminé, aucun menu vide et activation consommée", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const building = await page.evaluate(async () => {
+    const E = await import(String("/src/engine.ts"));
+    const R = await import(String("/src/game/chapter-two-review.ts"));
+    const T = await import(String("/src/data/kingdom-camp-military.ts"));
+    const s = R.createChapterTwoReview("travelers");
+    for (let i = 0; i < 400 && s.chapter2?.stage !== "awaiting-battle"; i++) {
+      if (s.chapter1?.pending) E.advanceChapterLine(s);
+      else E.beginChapterTwo(s);
+    }
+    E.beginCampBattle(s);
+    while (s.chapter1?.pending) E.advanceChapterLine(s);
+    const b = T.militaryCamp().buildings.find(
+      (b: any) => b.id === "provisions",
+    )!;
+    const u = s.units.find((u: any) => u.owner === 1 && u.leader)!;
+    u.x = b.entry.x;
+    u.y = b.entry.y + 1;
+    s.active = 1;
+    s.common.index = s.common.queue.indexOf(u.id);
+    E.requestPillage(s, u);
+    while (s.chapter1?.pending) E.advanceChapterLine(s);
+    E.visibility(s);
+    localStorage.setItem("lte-save", E.encode(s));
+    return { id: b.id, actor: u.id };
+  });
+  await page
+    .getByRole("button", { name: "Charger une partie", exact: true })
+    .click();
+  await page.locator('[data-slot-legacy="lte-save"]').click();
+  await expect(page.locator("#map")).toHaveAttribute(
+    "data-camp-burned",
+    new RegExp(building.id),
+  );
+  await expect(page.locator("[data-camp-loot]")).toHaveCount(0);
+  await expect(page.locator(".initiative-entry.current")).not.toHaveAttribute(
+    "data-initiative",
+    building.actor,
   );
 });

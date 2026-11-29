@@ -443,6 +443,7 @@ export class CombatSceneV2 {
     // Both melee opponents approach together; a ranged defender stays at home.
     const engagement = this.timeline.blocks.find((b) => !b.ranged);
     let approaching = false;
+    let engagementGap = 0;
     if (engagement && elapsed >= engagement.start) {
       const first = this.strikes[engagement.index];
       const attacker = this.actors.find((a) => a.unit.id === first.attacker)!;
@@ -454,6 +455,7 @@ export class CombatSceneV2 {
         (elapsed - engagement.start) / (base * end + engagement.approachExtra),
       );
       const gap = this.contact(attacker, defender, first);
+      engagementGap = gap;
       const positions = contactPositions(
         progress,
         gap,
@@ -486,8 +488,37 @@ export class CombatSceneV2 {
         a = placements.find((a) => a.actor.unit.id === hit.attacker)!,
         d = placements.find((a) => a.actor.unit.id === hit.defender)!;
       const direction = a.side === 0 ? 1 : -1;
-      // Approach poses were assigned jointly above. Subsequent strikes keep the
-      // same body positions; only the illustrated attack/reaction changes.
+      // A short weapon closes the remaining distance for this strike only.
+      const stepFor = (
+        actor: CombatActor,
+        target: CombatActor,
+        strike: VisualStrike,
+        phase: number,
+      ) => {
+        const pair = new Set([
+          actor.skin?.profile.classId,
+          target.skin?.profile.classId,
+        ]);
+        if (
+          approaching ||
+          block.ranged ||
+          !pair.has("spearman") ||
+          !pair.has("raider")
+        )
+          return 0;
+        const missing = Math.max(
+          0,
+          engagementGap - this.contact(actor, target, strike),
+        );
+        const step = Math.min(
+          1,
+          Math.max(0, (phase - 0.35) / 0.14),
+          Math.max(0, (0.94 - phase) / 0.22),
+        );
+        return missing * step;
+      };
+      a.x += direction * stepFor(a.actor, d.actor, hit, p);
+      // Approach poses are joint; the strike offset above is temporary.
       if (!approaching)
         Object.assign(a, this.attackPose(a.actor, hit, p, block.linked));
       if (block.hold && p >= 0.78) {
@@ -546,6 +577,7 @@ export class CombatSceneV2 {
               : p < 0.85
                 ? 0.58
                 : 0.72 + ((p - 0.85) / 0.13) * 0.2;
+          d.x -= direction * stepFor(d.actor, a.actor, counter, q);
           Object.assign(d, this.attackPose(d.actor, counter, q));
           if (p >= 0.79) {
             a.name = counter.hit ? "damage" : "evade";

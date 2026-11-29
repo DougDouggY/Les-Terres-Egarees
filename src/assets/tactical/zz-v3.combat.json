@@ -1,770 +1,11 @@
 {
   "profiles": [
     {
-      "classId": "raider",
-      "gender": "male",
-      "equipment": "axe-shield",
-      "state": "default",
-      "clips": {
-        "attack": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 4,
-          "frames": [
-            0,
-            2,
-            3,
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "cells": [
-            {
-              "row": 4,
-              "column": 0
-            },
-            {
-              "row": 4,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 3
-            },
-            {
-              "row": 5,
-              "column": 0
-            },
-            {
-              "row": 5,
-              "column": 1
-            },
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 3
-            },
-            {
-              "row": 4,
-              "column": 0
-            }
-          ],
-          "fps": 10,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Anticipation, arme lev\u00e9e, frappe diagonale, suivi, retrait et retour en garde. Poses propos\u00e9es \u00e0 valider.",
-          "impactFrame": 3,
-          "recolorEdges": true
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/team-sample-combat.png",
-          "columns": 4,
-          "rows": 4,
-          "row": 0,
-          "frames": [
-            2
-          ],
-          "fps": 3,
-          "recolor": "magenta"
-        },
-        "death": {
-          "source": "tactical/team-sample-combat.png",
-          "columns": 4,
-          "rows": 4,
-          "row": 0,
-          "frames": [
-            3
-          ],
-          "fps": 2,
-          "recolor": "magenta"
-        },
-        "block": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 6,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 6,
-              "column": 0
-            },
-            {
-              "row": 6,
-              "column": 1
-            },
-            {
-              "row": 6,
-              "column": 2
-            },
-            {
-              "row": 6,
-              "column": 3
-            }
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Lev\u00e9e du bouclier, blocage, recul du buste et retour en garde. Arme basse pendant la parade.",
-          "recolorEdges": true
-        },
-        "attack_again": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 5,
-          "frames": [
-            3,
-            0,
-            1,
-            2,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 3
-            },
-            {
-              "row": 7,
-              "column": 0
-            },
-            {
-              "row": 7,
-              "column": 1
-            },
-            {
-              "row": 7,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 3
-            }
-          ],
-          "fps": 12,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Seconde frappe simple : variante horizontale r\u00e9utilis\u00e9e de la riposte ; aucune arme double.",
-          "impactFrame": 2,
-          "recolorEdges": true
-        },
-        "idle": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 4,
-          "frames": [
-            0,
-            3
-          ],
-          "cells": [
-            {
-              "row": 4,
-              "column": 0
-            },
-            {
-              "row": 5,
-              "column": 3
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Deux gardes de combat ; pieds ancr\u00e9s.",
-          "recolorEdges": true
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        }
-      },
-      "note": "Essai de deux combattants, poses refaites d\u2019apr\u00e8s la mise en sc\u00e8ne du kit. En attente de validation visuelle."
-    },
-    {
-      "classId": "hunter",
-      "gender": "female",
-      "equipment": "bow",
-      "state": "default",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 4,
-              "column": 5
-            },
-            {
-              "row": 4,
-              "column": 0
-            },
-            {
-              "row": 4,
-              "column": 1
-            },
-            {
-              "row": 4,
-              "column": 2
-            },
-            {
-              "row": 4,
-              "column": 3
-            },
-            {
-              "row": 4,
-              "column": 4
-            },
-            {
-              "row": 4,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 208,
-            "height": 181.083
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 0
-            },
-            {
-              "row": 5,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208,
-            "height": 181.083
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 4
-            },
-            {
-              "row": 5,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208,
-            "height": 181.083
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 208,
-            "height": 181.083
-          }
-        },
-        "idle": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            5
-          ],
-          "cells": [
-            {
-              "row": 4,
-              "column": 5
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "provisional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 208,
-            "height": 181.083
-          },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      },
-      "lot": 2,
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
-    },
-    {
-      "classId": "man_at_arms",
-      "gender": "female",
-      "equipment": "sword-shield",
-      "state": "default",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0
-          ],
-          "fps": 7,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "block": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0,
-            4,
-            5,
-            4,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "damage": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "death": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            7
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      }
-    },
-    {
-      "classId": "crossbowman",
-      "gender": "male",
-      "equipment": "crossbow",
-      "state": "default",
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 2,
-              "column": 5
-            },
-            {
-              "row": 2,
-              "column": 0
-            },
-            {
-              "row": 2,
-              "column": 1
-            },
-            {
-              "row": 2,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 3
-            },
-            {
-              "row": 2,
-              "column": 4
-            },
-            {
-              "row": 2,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 197,
-            "height": 194.625
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 0
-            },
-            {
-              "row": 3,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 197,
-            "height": 194.625
-          }
-        },
-        "death": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 4
-            },
-            {
-              "row": 3,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 197,
-            "height": 194.625
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 3,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 197,
-            "height": 194.625
-          }
-        },
-        "reload": {
-          "source": "tactical/combat-v3-reload.png",
-          "columns": 4,
-          "rows": 5,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "idle": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            5
-          ],
-          "cells": [
-            {
-              "row": 2,
-              "column": 5
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "provisional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 197,
-            "height": 194.625
-          },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      },
-      "lot": 2,
-      "note": "S\u00e9quence sp\u00e9cifique : reload"
-    },
-    {
       "classId": "skeleton",
       "gender": "any",
       "equipment": "rusty-sword",
       "state": "default",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-swordsb.png",
@@ -876,347 +117,11 @@
       }
     },
     {
-      "classId": "raider",
-      "gender": "female",
-      "equipment": "axe-shield",
-      "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0
-          ],
-          "fps": 7,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "block": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            4,
-            5,
-            4,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "damage": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "death": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            7
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      }
-    },
-    {
-      "classId": "man_at_arms",
-      "gender": "male",
-      "equipment": "sword-shield",
-      "state": "default",
-      "clips": {
-        "attack": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 0,
-          "frames": [
-            0,
-            2,
-            3,
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            },
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            },
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            },
-            {
-              "row": 0,
-              "column": 0
-            }
-          ],
-          "fps": 10,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Anticipation, arme lev\u00e9e, frappe diagonale, suivi, retrait et retour en garde. Poses propos\u00e9es \u00e0 valider.",
-          "impactFrame": 3,
-          "recolorEdges": true
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/team-sample-combat.png",
-          "columns": 4,
-          "rows": 4,
-          "row": 2,
-          "frames": [
-            2
-          ],
-          "fps": 3,
-          "recolor": "magenta"
-        },
-        "death": {
-          "source": "tactical/team-sample-combat.png",
-          "columns": 4,
-          "rows": 4,
-          "row": 2,
-          "frames": [
-            3
-          ],
-          "fps": 2,
-          "recolor": "magenta"
-        },
-        "attack_again": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 1,
-          "frames": [
-            3,
-            0,
-            1,
-            2,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 3
-            },
-            {
-              "row": 3,
-              "column": 0
-            },
-            {
-              "row": 3,
-              "column": 1
-            },
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 12,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Seconde frappe simple : variante horizontale r\u00e9utilis\u00e9e de la riposte ; aucune arme double.",
-          "impactFrame": 2,
-          "recolorEdges": true
-        },
-        "block": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 2,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 2,
-              "column": 0
-            },
-            {
-              "row": 2,
-              "column": 1
-            },
-            {
-              "row": 2,
-              "column": 2
-            },
-            {
-              "row": 2,
-              "column": 3
-            }
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Lev\u00e9e du bouclier, blocage, recul du buste et retour en garde. Arme basse pendant la parade.",
-          "recolorEdges": true
-        },
-        "idle": {
-          "source": "tactical/combat-pair-reference-v2.png",
-          "columns": 4,
-          "rows": 8,
-          "row": 0,
-          "frames": [
-            0,
-            3
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "status": "functional",
-          "note": "Deux gardes de combat ; pieds ancr\u00e9s.",
-          "recolorEdges": true
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion2.png",
-          "columns": 4,
-          "rows": 3,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        }
-      },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
-    },
-    {
       "classId": "cavalry",
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Atlas mont\u00e9 V2 : arme conserv\u00e9e, attaque dirig\u00e9e vers une cible \u00e0 pied, cheval et cavalier \u00e0 \u00e9chelle fixe.",
+      "note": "Atlas monté V2 : arme conservée, attaque dirigée vers une cible à pied, cheval et cavalier à échelle fixe.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-mounted.png",
@@ -1337,7 +242,7 @@
           "recolorEdges": true,
           "status": "provisional",
           "impactFrame": 1,
-          "note": "R\u00e9action mont\u00e9e conserv\u00e9e ; lev\u00e9e d\u00e9fensive d\u00e9di\u00e9e encore provisoire."
+          "note": "Réaction montée conservée ; levée défensive dédiée encore provisoire."
         }
       }
     },
@@ -1346,7 +251,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Atlas mont\u00e9 V2 : arme conserv\u00e9e, attaque dirig\u00e9e vers une cible \u00e0 pied, cheval et cavalier \u00e0 \u00e9chelle fixe.",
+      "note": "Atlas monté V2 : arme conservée, attaque dirigée vers une cible à pied, cheval et cavalier à échelle fixe.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-mounted.png",
@@ -1461,7 +366,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Atlas mont\u00e9 V2 : arme conserv\u00e9e, attaque dirig\u00e9e vers une cible \u00e0 pied, cheval et cavalier \u00e0 \u00e9chelle fixe.",
+      "note": "Atlas monté V2 : arme conservée, attaque dirigée vers une cible à pied, cheval et cavalier à échelle fixe.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-mounted.png",
@@ -1573,7 +478,7 @@
       "gender": "male",
       "equipment": "banner",
       "state": "carried",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-equipment.png",
@@ -1689,7 +594,7 @@
       "gender": "male",
       "equipment": "sword",
       "state": "planted",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-equipment.png",
@@ -1805,7 +710,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-support.png",
@@ -1890,7 +795,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "reload": {
           "source": "tactical/combat-v3-reload.png",
@@ -1928,7 +833,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -1996,7 +901,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot1-heavy.png",
@@ -2122,7 +1027,7 @@
             "width": 194,
             "height": 200.875
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion3.png",
@@ -2143,10 +1048,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours."
     },
     {
       "classId": "ironbreaker",
@@ -2302,7 +1207,7 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "executioner",
@@ -2458,7 +1363,7 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "berserker",
@@ -2630,7 +1535,7 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "drengr",
@@ -2802,732 +1707,14 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
-    },
-    {
-      "classId": "north_warrior",
-      "equipment": "axe",
-      "state": "default",
-      "gender": "male",
-      "lot": 2,
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            },
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 1
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            },
-            {
-              "row": 0,
-              "column": 4
-            },
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 236,
-            "height": 214.417
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236,
-            "height": 214.417
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 4
-            },
-            {
-              "row": 1,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236,
-            "height": 214.417
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 236,
-            "height": 214.417
-          }
-        },
-        "idle": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "provisional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 236,
-            "height": 214.417
-          },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion4.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
-    },
-    {
-      "classId": "nordic_blade",
-      "equipment": "sword",
-      "state": "default",
-      "gender": "male",
-      "lot": 2,
-      "clips": {
-        "attack": {
-          "source": "tactical/combat-v3-swordsa.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7
-          ],
-          "fps": 12,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 4
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 0
-            },
-            {
-              "row": 3,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246,
-            "height": 188.375
-          }
-        },
-        "death": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 4
-            },
-            {
-              "row": 3,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246,
-            "height": 188.375
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-north.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 3,
-              "column": 2
-            },
-            {
-              "row": 3,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 246,
-            "height": 188.375
-          }
-        },
-        "idle": {
-          "source": "tactical/combat-v3-swordsa.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0
-          ],
-          "fps": 12,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion4.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack"
-        }
-      },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
-    },
-    {
-      "classId": "spearman",
-      "equipment": "lance",
-      "state": "default",
-      "gender": "any",
-      "lot": 2,
-      "clips": {
-        "attack": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5,
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            },
-            {
-              "row": 0,
-              "column": 0
-            },
-            {
-              "row": 0,
-              "column": 1
-            },
-            {
-              "row": 0,
-              "column": 2
-            },
-            {
-              "row": 0,
-              "column": 3
-            },
-            {
-              "row": 0,
-              "column": 4
-            },
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 9,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 195,
-            "height": 205.042
-          }
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "damage": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 0
-            },
-            {
-              "row": 1,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195,
-            "height": 205.042
-          }
-        },
-        "death": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 4
-            },
-            {
-              "row": 1,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195,
-            "height": 205.042
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 1,
-              "column": 2
-            },
-            {
-              "row": 1,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 195,
-            "height": 205.042
-          }
-        },
-        "idle": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            5
-          ],
-          "cells": [
-            {
-              "row": 0,
-              "column": 5
-            }
-          ],
-          "fps": 2,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "provisional",
-          "impactFrame": 3,
-          "frameSize": {
-            "width": 195,
-            "height": 205.042
-          },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion4.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 2,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
-    },
-    {
-      "classId": "swordsman",
-      "equipment": "sword",
-      "state": "default",
-      "gender": "any",
-      "lot": 2,
-      "clips": {
-        "attack": {
-          "source": "tactical/combat-v3-swordsa.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7
-          ],
-          "fps": 12,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 4
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 0
-            },
-            {
-              "row": 5,
-              "column": 1
-            }
-          ],
-          "fps": 6,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 199,
-            "height": 208.167
-          }
-        },
-        "death": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            4,
-            5
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 4
-            },
-            {
-              "row": 5,
-              "column": 5
-            }
-          ],
-          "fps": 4,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 199,
-            "height": 208.167
-          }
-        },
-        "evade": {
-          "source": "tactical/complete-knights.png",
-          "columns": 6,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            2,
-            3
-          ],
-          "cells": [
-            {
-              "row": 5,
-              "column": 2
-            },
-            {
-              "row": 5,
-              "column": 3
-            }
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "frameSize": {
-            "width": 199,
-            "height": 208.167
-          }
-        },
-        "idle": {
-          "source": "tactical/combat-v3-swordsa.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0
-          ],
-          "fps": 12,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion4.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 3,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack"
-        }
-      },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "shaman",
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-support.png",
@@ -3630,265 +1817,11 @@
       }
     },
     {
-      "classId": "sorcerer",
-      "gender": "male",
-      "equipment": "spell",
-      "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0
-          ],
-          "fps": 7,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "damage": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            4,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "evade": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            5,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "death": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            7
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
-        },
-        "heal": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2,
-          "note": "M\u00eame incantation, effet de soin distinct du projectile offensif."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion4.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      }
-    },
-    {
-      "classId": "raider",
-      "gender": "male",
-      "equipment": "sword-shield",
-      "state": "default",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v3-swordsb.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0
-          ],
-          "fps": 12,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/combat-v3-swordsb.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7
-          ],
-          "fps": 12,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 4
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "block": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 2,
-          "frames": [
-            0,
-            4,
-            5,
-            4,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "damage": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 2,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "death": {
-          "source": "tactical/combat-v2-shields-c.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 2,
-          "frames": [
-            0,
-            6,
-            7
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion5.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack_again": {
-          "reuse": "attack"
-        }
-      }
-    },
-    {
       "classId": "sans_axe",
       "gender": "any",
       "equipment": "axe",
       "state": "default",
-      "note": "Atlas V2 : trois Sans-Repos, figures isol\u00e9es sans fragments voisins.",
+      "note": "Atlas V2 : trois Sans-Repos, figures isolées sans fragments voisins.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-undead.png",
@@ -3925,7 +1858,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/combat-v2-undead.png",
@@ -3994,7 +1927,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -4003,7 +1936,7 @@
       "gender": "any",
       "equipment": "lance",
       "state": "default",
-      "note": "Atlas V2 : trois Sans-Repos, figures isol\u00e9es sans fragments voisins.",
+      "note": "Atlas V2 : trois Sans-Repos, figures isolées sans fragments voisins.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-undead.png",
@@ -4040,7 +1973,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/combat-v2-undead.png",
@@ -4109,7 +2042,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -4177,7 +2110,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4290,7 +2223,7 @@
             "width": 197,
             "height": 215.458
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion5.png",
@@ -4311,10 +2244,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours."
     },
     {
       "classId": "sans_crossbow",
@@ -4380,7 +2313,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4510,7 +2443,7 @@
             "width": 189,
             "height": 179
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion5.png",
@@ -4531,10 +2464,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "S\u00e9quence sp\u00e9cifique : reload"
+      "note": "Séquence spécifique : reload"
     },
     {
       "classId": "sans_guard",
@@ -4600,7 +2533,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-ranged.png",
@@ -4752,7 +2685,7 @@
             "width": 251,
             "height": 211.292
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion5.png",
@@ -4773,10 +2706,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "S\u00e9quence sp\u00e9cifique : block"
+      "note": "Séquence spécifique : block"
     },
     {
       "classId": "sans_necromancer",
@@ -4842,7 +2775,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -4970,7 +2903,7 @@
             "width": 278,
             "height": 175.875
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion6.png",
@@ -4991,10 +2924,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours."
     },
     {
       "classId": "necromancer",
@@ -5060,7 +2993,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -5203,7 +3136,7 @@
             "width": 238,
             "height": 167.542
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion6.png",
@@ -5224,10 +3157,10 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours."
     },
     {
       "classId": "archmage",
@@ -5293,7 +3226,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-lot3-mages.png",
@@ -5436,7 +3369,7 @@
             "width": 248,
             "height": 171.708
           },
-          "note": "Garde extraite du m\u00eame atlas que l\u2019attaque, aucune substitution de skin."
+          "note": "Garde extraite du même atlas que l’attaque, aucune substitution de skin."
         },
         "move": {
           "source": "tactical/combat-v3-motion6.png",
@@ -5457,17 +3390,17 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       },
-      "note": "Planches compl\u00e9mentaires : anticipation, armement, contact, r\u00e9cup\u00e9ration, d\u00e9g\u00e2ts, esquive et chute. Validation artistique en cours."
+      "note": "Planches complémentaires : anticipation, armement, contact, récupération, dégâts, esquive et chute. Validation artistique en cours."
     },
     {
       "classId": "huscarl",
       "gender": "male",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -5504,7 +3437,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "block": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -5575,7 +3508,7 @@
           "recolorEdges": true,
           "status": "functional",
           "impactFrame": 2,
-          "note": "D\u00e9fense du m\u00eame bouclier ; la cible prot\u00e9g\u00e9e est choisie uniquement par le moteur."
+          "note": "Défense du même bouclier ; la cible protégée est choisie uniquement par le moteur."
         },
         "move": {
           "source": "tactical/combat-v3-motion6.png",
@@ -5596,7 +3529,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -5605,7 +3538,7 @@
       "gender": "male",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -5642,7 +3575,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "block": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -5714,7 +3647,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -5723,7 +3656,7 @@
       "gender": "any",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-swordsa.png",
@@ -5842,7 +3775,7 @@
       "gender": "female",
       "equipment": "bow",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-ranged.png",
@@ -5927,7 +3860,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "move": {
           "source": "tactical/combat-v3-motion7.png",
@@ -5948,7 +3881,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -5957,7 +3890,7 @@
       "gender": "male",
       "equipment": "bow",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-ranged.png",
@@ -6042,7 +3975,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "move": {
           "source": "tactical/combat-v3-motion7.png",
@@ -6063,7 +3996,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -6072,7 +4005,7 @@
       "gender": "male",
       "equipment": "crossbow",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-ranged.png",
@@ -6157,7 +4090,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "reload": {
           "source": "tactical/combat-v3-reload.png",
@@ -6195,7 +4128,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -6327,7 +4260,7 @@
             "width": 212,
             "height": 168.583
           },
-          "note": "D\u00e9coupage \u00e0 v\u00e9rifier : contact avec un bord ou une silhouette/effet voisin. Ressource conserv\u00e9e sans retouche destructive."
+          "note": "Découpage à vérifier : contact avec un bord ou une silhouette/effet voisin. Ressource conservée sans retouche destructive."
         },
         "evade": {
           "source": "tactical/complete-knight-promotions.png",
@@ -6393,14 +4326,14 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "royal_guard",
       "gender": "any",
       "equipment": "lance-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -6437,7 +4370,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "block": {
           "source": "tactical/combat-v2-shields-a.png",
@@ -6509,7 +4442,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -6684,14 +4617,14 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "young_viking",
       "gender": "male",
       "equipment": "training-axe",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-equipment.png",
@@ -6804,7 +4737,7 @@
       "gender": "male",
       "equipment": "training-sword",
       "state": "default",
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte.",
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-swordsb.png",
@@ -6920,7 +4853,7 @@
       "gender": "male",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-shields-b.png",
@@ -6957,7 +4890,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "block": {
           "source": "tactical/combat-v2-shields-b.png",
@@ -7029,7 +4962,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -7085,7 +5018,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/lot4-equipment.png",
@@ -7110,7 +5043,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-equipment.png",
@@ -7129,7 +5062,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -7219,7 +5152,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot4-equipment.png",
@@ -7240,14 +5173,14 @@
           "reuse": "attack"
         }
       },
-      "note": "Corrections globales V3 : identit\u00e9, gestes et d\u00e9placements v\u00e9rifi\u00e9s ; ressources de combat distinctes de la carte."
+      "note": "Corrections globales V3 : identité, gestes et déplacements vérifiés ; ressources de combat distinctes de la carte."
     },
     {
       "classId": "huscarl",
       "gender": "male",
       "equipment": "sword-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v2-shields-b.png",
@@ -7284,7 +5217,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "block": {
           "source": "tactical/combat-v2-shields-b.png",
@@ -7355,7 +5288,7 @@
           "recolorEdges": true,
           "status": "functional",
           "impactFrame": 2,
-          "note": "D\u00e9fense du m\u00eame bouclier ; la cible prot\u00e9g\u00e9e est choisie uniquement par le moteur."
+          "note": "Défense du même bouclier ; la cible protégée est choisie uniquement par le moteur."
         },
         "move": {
           "source": "tactical/combat-v3-motion8.png",
@@ -7376,114 +5309,7 @@
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
-        }
-      }
-    },
-    {
-      "classId": "sorcerer",
-      "gender": "male",
-      "equipment": "healing",
-      "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0
-          ],
-          "fps": 7,
-          "loop": true,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "damage": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            4,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "evade": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            5,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "death": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            7
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "heal": {
-          "source": "tactical/combat-v2-support.png",
-          "columns": 8,
-          "rows": 3,
-          "row": 1,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 7,
-          "loop": false,
-          "recolor": "magenta",
-          "recolorEdges": true,
-          "status": "functional",
-          "impactFrame": 2
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion9.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -7547,7 +5373,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -7595,7 +5421,7 @@
           "status": "functional"
         }
       },
-      "note": "M\u00eame ressource de classe, livre et b\u00e2ton conserv\u00e9s pendant les soins."
+      "note": "Même ressource de classe, livre et bâton conservés pendant les soins."
     },
     {
       "classId": "archmage",
@@ -7657,7 +5483,7 @@
             }
           ],
           "loop": false,
-          "note": "Recul puis retour \u00e0 la pose de repos."
+          "note": "Recul puis retour à la pose de repos."
         },
         "death": {
           "source": "tactical/lot3-mages.png",
@@ -7705,14 +5531,14 @@
           "status": "functional"
         }
       },
-      "note": "M\u00eame ressource de classe, livre et b\u00e2ton conserv\u00e9s pendant les soins."
+      "note": "Même ressource de classe, livre et bâton conservés pendant les soins."
     },
     {
       "classId": "volva",
       "gender": "male",
       "equipment": "spell",
       "state": "default",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -7807,7 +5633,7 @@
         },
         "counter": {
           "reuse": "attack",
-          "note": "M\u00eame skin et m\u00eame arme, \u00e9v\u00e9nement de riposte fourni par le moteur."
+          "note": "Même skin et même arme, événement de riposte fourni par le moteur."
         },
         "damage": {
           "source": "tactical/complete-shaman-forms.png",
@@ -7983,11 +5809,11 @@
             "width": 238,
             "height": 213.375
           },
-          "note": "Geste magique partag\u00e9 ; aucun effet de statut suppl\u00e9mentaire dessin\u00e9 dans cette planche."
+          "note": "Geste magique partagé ; aucun effet de statut supplémentaire dessiné dans cette planche."
         },
         "attack_again": {
           "reuse": "attack",
-          "note": "Seconde activation d\u2019agilit\u00e9 : m\u00eame arme, m\u00eame skin."
+          "note": "Seconde activation d’agilité : même arme, même skin."
         }
       }
     },
@@ -7996,7 +5822,7 @@
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "Promotion chamanique : silhouette d\u00e9di\u00e9e. Variante f\u00e9minine et transformation interm\u00e9diaire non produites.",
+      "note": "Promotion chamanique : silhouette dédiée. Variante féminine et transformation intermédiaire non produites.",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -8218,7 +6044,7 @@
             "width": 238,
             "height": 213.375
           },
-          "note": "Geste magique partag\u00e9 ; aucun effet de statut suppl\u00e9mentaire dessin\u00e9 dans cette planche."
+          "note": "Geste magique partagé ; aucun effet de statut supplémentaire dessiné dans cette planche."
         }
       }
     },
@@ -8227,7 +6053,7 @@
       "gender": "male",
       "equipment": "healing",
       "state": "default",
-      "note": "S\u00e9quence sp\u00e9cifique : transform",
+      "note": "Séquence spécifique : transform",
       "clips": {
         "idle": {
           "source": "tactical/complete-shaman-forms.png",
@@ -8462,7 +6288,7 @@
       "gender": "any",
       "equipment": "claws",
       "state": "bear",
-      "note": "S\u00e9quence sp\u00e9cifique : transform",
+      "note": "Séquence spécifique : transform",
       "clips": {
         "idle": {
           "source": "tactical/combat-v3-bear.png",

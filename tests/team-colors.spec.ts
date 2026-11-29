@@ -68,11 +68,10 @@ test("masque réel : neuf palettes, aucun pixel naturel ou alpha modifié, cache
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const { spriteImage } = await import("/src/sprites/resources.ts" as string);
-    const { recoloredImage, isTeamPixel } = await import(
-      "/src/sprites/recolor.ts" as string
-    );
+    const { recoloredImage, isTeamPixel, defaultRecolorSettings } =
+      await import("/src/sprites/recolor.ts" as string);
     const { teamPalette } = await import("/src/game/team-colors.ts" as string);
-    const image = spriteImage("tactical/team-sample.png");
+    const image = spriteImage("tactical/combat-v4-north-refresh-male-axe.png");
     await image.decode();
     const c = document.createElement("canvas");
     c.width = image.width;
@@ -80,13 +79,14 @@ test("masque réel : neuf palettes, aucun pixel naturel ou alpha modifié, cache
     const ctx = c.getContext("2d")!;
     ctx.drawImage(image, 0, 0);
     const original = ctx.getImageData(0, 0, c.width, c.height).data;
+    const sourceSettings = { ...defaultRecolorSettings, hue: 215 };
     let changed = 0,
       natural = 0,
       errors = 0,
       cached = true;
     for (const color of Object.keys(teamPalette)) {
-      const out = recoloredImage(image, color);
-      cached &&= out === recoloredImage(image, color);
+      const out = recoloredImage(image, color, false, 215);
+      cached &&= out === recoloredImage(image, color, false, 215);
       const pixels = out
         .getContext("2d")!
         .getImageData(0, 0, c.width, c.height).data;
@@ -94,7 +94,12 @@ test("masque réel : neuf palettes, aucun pixel naturel ou alpha modifié, cache
         if (original[i + 3] !== pixels[i + 3]) errors++;
         if (
           original[i + 3] > 0 &&
-          !isTeamPixel(original[i], original[i + 1], original[i + 2])
+          !isTeamPixel(
+            original[i],
+            original[i + 1],
+            original[i + 2],
+            sourceSettings,
+          )
         ) {
           natural++;
           if (
@@ -106,7 +111,12 @@ test("masque réel : neuf palettes, aucun pixel naturel ou alpha modifié, cache
         }
         if (
           original[i + 3] > 0 &&
-          isTeamPixel(original[i], original[i + 1], original[i + 2]) &&
+          isTeamPixel(
+            original[i],
+            original[i + 1],
+            original[i + 2],
+            sourceSettings,
+          ) &&
           original[i] !== pixels[i]
         )
           changed++;
@@ -114,7 +124,7 @@ test("masque réel : neuf palettes, aucun pixel naturel ou alpha modifié, cache
     }
     return { changed, natural, errors, cached };
   });
-  expect(result.changed).toBeGreaterThan(10000);
+  expect(result.changed).toBeGreaterThan(1000);
   expect(result.natural).toBeGreaterThan(10000);
   expect(result.errors).toBe(0);
   expect(result.cached).toBe(true);

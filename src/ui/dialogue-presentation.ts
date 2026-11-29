@@ -20,6 +20,26 @@ export function dialogueCast(
   index: number,
 ): DialoguePortrait[] {
   const slots: Record<string, Omit<DialoguePortrait, "active" | "depth">> = {};
+  const participants = [
+    ...new Map(
+      lines.flatMap((l) => {
+        const u = l.unitId
+          ? s.units.find((u) => u.id === l.unitId)
+          : storyUnit(s, l.speaker);
+        return u && (u.hp > 0 || (l.allowDowned && u.campDowned))
+          ? [[u.id, u] as const]
+          : [];
+      }),
+    ).values(),
+  ];
+  const sameGroup =
+    participants.length === 2 &&
+    participants.every(
+      (u) =>
+        (u.owner === 0) === (participants[0].owner === 0) &&
+        !!u.campAlly === !!participants[0].campAlly &&
+        (u.id === "story-witch") === (participants[0].id === "story-witch"),
+    );
   let current: string | undefined;
   let witchApproach = false;
   for (let i = 0; i <= index; i++) {
@@ -63,6 +83,14 @@ export function dialogueCast(
       !Object.values(slots).some((p) => p.side !== side)
     )
       side = side === "left" ? "right" : "left";
+    if (s.campBattle && u) {
+      // The two player leaders stand together opposite their interlocutors.
+      side =
+        u.owner !== 0 && !u.campAlly && u.id !== "story-witch"
+          ? "left"
+          : "right";
+    }
+    if (sameGroup && u) side = participants[0].id === u.id ? "left" : "right";
     if (witchApproach) side = l.speaker === "witch" ? "left" : "right";
     if (!existing) {
       const same = Object.values(slots).filter((p) => p.side === side);

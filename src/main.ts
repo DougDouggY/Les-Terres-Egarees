@@ -1256,6 +1256,9 @@ async function playTacticalAction(
   restored?: number,
   hpBefore?: number,
 ) {
+  // The effect is already committed: cancellation must never refund movement.
+  origin = null;
+  if (state) state.committedMove = sprite.id;
   document.querySelector("#unit-actions")?.remove();
   const profile = combatSkin(unitSpriteProfile(sprite))?.profile;
   if (animation === "heal" && E.hasSkill(sprite, "bandage"))
@@ -2013,6 +2016,7 @@ async function clickCell(x: number, y: number) {
   if (
     !state ||
     busy ||
+    pendingReward ||
     state.scene ||
     !E.controlsOwner(state.active) ||
     E.leadershipVacancies(state).length
@@ -2152,7 +2156,13 @@ async function clickCell(x: number, y: number) {
   }
 }
 function cancel() {
-  if (busy) return;
+  if (
+    busy ||
+    pendingReward ||
+    state?.campBattle?.visit ||
+    document.querySelector("[data-camp-loot]")
+  )
+    return;
   targetingAttack = false;
   if (state && previousHealWeapon) {
     const u = E.current(state);
@@ -2190,6 +2200,11 @@ function showCampLoot() {
     battleUI();
     return;
   }
+  if (!pending.items.length) {
+    E.confirmCampLoot(s, [], salvage);
+    finishTurn();
+    return;
+  }
   screen = "battle";
   const u = s.units.find((u) => u.id === pending.actor)!;
   document.querySelector("[data-camp-loot]")?.remove();
@@ -2197,7 +2212,7 @@ function showCampLoot() {
   modal.className = "modal-back";
   modal.dataset.campLoot = "true";
   const free = E.campSlots(u);
-  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><h2>${salvage ? "Objets récupérables" : "Pillage"}</h2><p>${esc(u.name)} · ${free} place(s) libre(s) sur 5.</p><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${(item.id === "torch" && u.campTorch) || u.carriedWeapons?.includes(item.id) ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p>${salvage ? "Les objets laissés ne seront pas récupérés." : "Le bâtiment sera incendié. Les objets laissés seront perdus."}</p><p role="status"></p><button data-camp-confirm class="primary">${salvage ? "Terminer" : "Confirmer le pillage"}</button></section>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${(item.id === "torch" && u.campTorch) || u.carriedWeapons?.includes(item.id) ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
   app.append(modal);
   const confirm = modal.querySelector<HTMLButtonElement>(
     "[data-camp-confirm]",
@@ -2206,9 +2221,7 @@ function showCampLoot() {
     const n = modal.querySelectorAll("input:checked").length;
     confirm.disabled = n > free || !E.controlsOwner(u.owner);
     modal.querySelector('[role="status"]')!.textContent =
-      n > free
-        ? "Pas assez de place dans le sac."
-        : `${n}/${free} place(s) utilisée(s)`;
+      n > free ? "Pas assez de place dans le sac." : "";
   };
   modal.addEventListener("change", update);
   update();
@@ -2685,6 +2698,7 @@ app.addEventListener("click", async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!el || el.hasAttribute("disabled")) return;
   const action = el.dataset.action!;
+  if (pendingReward && action !== "close-reward") return;
   if (action === "story-save") {
     if (state) openSaveManager(state, loadCampaign);
     return;

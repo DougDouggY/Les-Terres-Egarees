@@ -139,41 +139,45 @@ test("poses de contact lisibles et écran utilisable sur petit écran", async ({
   });
 });
 
-test("les nuances roses réelles du contour sont bleues ; peau, cuir et transparence préservés", async ({
+test("planche validée : palette bleue recolorable, peau et transparence préservées", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.evaluate(async () => {
-    const view = await import(String("/src/dev/combat-preview.ts"));
-    view.openCombatPreview(document.querySelector("#app")!, () =>
-      location.reload(),
-    );
-  });
-  await expect(page.locator('[data-trial="two-attacks"]')).toBeEnabled();
-  const pixels = await page.evaluate(async () => {
-    const { spriteImage } = await import("/src/sprites/resources.ts" as string),
-      { recoloredImage } = await import("/src/sprites/recolor.ts" as string);
-    const im = spriteImage("tactical/combat-pair-reference-v2.png");
+  const result = await page.evaluate(async () => {
+    const { spriteImage } = await import("/src/sprites/resources.ts" as string);
+    const { recoloredImage, isTeamPixel, defaultRecolorSettings } =
+      await import("/src/sprites/recolor.ts" as string);
+    const im = spriteImage("tactical/combat-v4-north-refresh-male-axe.png");
     await im.decode();
     const src = document.createElement("canvas");
     src.width = im.naturalWidth;
     src.height = im.naturalHeight;
     src.getContext("2d")!.drawImage(im, 0, 0);
-    const result = recoloredImage(im, "blue", true);
-    const sample = (canvas: HTMLCanvasElement, x: number, y: number) =>
-      Array.from(canvas.getContext("2d")!.getImageData(x, y, 1, 1).data);
-    return {
-      edgeBefore: sample(src, 87, 110),
-      edgeAfter: sample(result, 87, 110),
-      skinBefore: sample(src, 111, 64),
-      skinAfter: sample(result, 111, 64),
-      leatherBefore: sample(src, 148, 182),
-      leatherAfter: sample(result, 148, 182),
-    };
+    const before = src
+      .getContext("2d")!
+      .getImageData(0, 0, src.width, src.height).data;
+    const after = recoloredImage(im, "pink", false, 215)
+      .getContext("2d")!
+      .getImageData(0, 0, src.width, src.height).data;
+    let changed = 0,
+      errors = 0;
+    for (let i = 0; i < before.length; i += 4) {
+      if (before[i + 3] !== after[i + 3]) errors++;
+      const differs =
+        before[i] !== after[i] ||
+        before[i + 1] !== after[i + 1] ||
+        before[i + 2] !== after[i + 2];
+      if (
+        isTeamPixel(before[i], before[i + 1], before[i + 2], {
+          ...defaultRecolorSettings,
+          hue: 215,
+        })
+      ) {
+        if (differs) changed++;
+      } else if (differs) errors++;
+    }
+    return { changed, errors };
   });
-  expect(pixels.edgeAfter[1]).toBeGreaterThan(pixels.edgeAfter[0]);
-  expect(pixels.edgeAfter).not.toEqual(pixels.edgeBefore);
-  expect(pixels.edgeAfter[3]).toEqual(pixels.edgeBefore[3]);
-  expect(pixels.skinAfter).toEqual(pixels.skinBefore);
-  expect(pixels.leatherAfter).toEqual(pixels.leatherBefore);
+  expect(result.changed).toBeGreaterThan(1000);
+  expect(result.errors).toBe(0);
 });

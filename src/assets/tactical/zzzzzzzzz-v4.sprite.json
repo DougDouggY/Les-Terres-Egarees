@@ -20,7 +20,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -36,7 +36,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -53,7 +53,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -71,7 +71,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -87,7 +87,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -106,7 +106,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         }
       },
@@ -119,133 +119,7 @@
       "gender": "female",
       "equipment": "spell",
       "state": "default",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            1,
-            2
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "damage": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            6,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "heal": {
-          "source": "tactical/combat-v4-casters.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack"
-        }
-      },
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-casters.png": 155
       }
@@ -269,7 +143,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -285,7 +159,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -302,7 +176,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -320,7 +194,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -336,7 +210,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -355,7 +229,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         }
       },
@@ -382,7 +256,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -398,7 +272,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -415,7 +289,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -433,7 +307,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -449,7 +323,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-casters.png",
@@ -468,7 +342,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "heal": {
@@ -488,7 +362,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -511,7 +385,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         }
       },
@@ -538,7 +412,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -554,7 +428,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -571,7 +445,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -589,7 +463,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -605,7 +479,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -624,7 +498,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "summon": {
@@ -644,7 +518,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         }
       },
@@ -671,7 +545,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -687,7 +561,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -704,7 +578,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -722,7 +596,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -738,7 +612,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-casters.png",
@@ -757,7 +631,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "heal": {
@@ -777,7 +651,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -786,7 +660,7 @@
         "area": {
           "reuse": "heal",
           "status": "provisional",
-          "note": "Incantation de ce skin, effet de zone calcul\u00e9 par le jeu."
+          "note": "Incantation de ce skin, effet de zone calculé par le jeu."
         }
       },
       "referenceHeights": {
@@ -812,7 +686,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -828,7 +702,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -845,7 +719,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -863,7 +737,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -879,7 +753,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -898,13 +772,13 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "area": {
           "reuse": "heal",
           "status": "provisional",
-          "note": "Incantation de ce skin, effet de zone calcul\u00e9 par le jeu."
+          "note": "Incantation de ce skin, effet de zone calculé par le jeu."
         }
       },
       "referenceHeights": {
@@ -930,7 +804,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -946,7 +820,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -963,7 +837,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -981,7 +855,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -997,7 +871,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-casters.png",
@@ -1016,7 +890,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "heal": {
@@ -1036,7 +910,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -1045,7 +919,7 @@
         "buff": {
           "reuse": "heal",
           "status": "provisional",
-          "note": "Incantation de ce skin pour la capacit\u00e9 r\u00e9elle d\u2019am\u00e9lioration."
+          "note": "Incantation de ce skin pour la capacité réelle d’amélioration."
         }
       },
       "referenceHeights": {
@@ -1071,7 +945,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -1087,7 +961,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -1104,7 +978,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1122,7 +996,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -1138,7 +1012,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -1157,13 +1031,13 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "buff": {
           "reuse": "heal",
           "status": "provisional",
-          "note": "Incantation de ce skin pour la capacit\u00e9 r\u00e9elle d\u2019am\u00e9lioration."
+          "note": "Incantation de ce skin pour la capacité réelle d’amélioration."
         }
       },
       "referenceHeights": {
@@ -1189,7 +1063,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-casters.png",
@@ -1205,7 +1079,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-casters.png",
@@ -1222,7 +1096,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1240,7 +1114,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-casters.png",
@@ -1256,7 +1130,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "source": "tactical/combat-v4-casters.png",
@@ -1275,7 +1149,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "transform": {
@@ -1295,7 +1169,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         }
       },
@@ -1308,113 +1182,7 @@
       "gender": "female",
       "equipment": "axe",
       "state": "default",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            1,
-            2
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "damage": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            6,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack"
-        }
-      },
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-warriors.png": 118
       }
@@ -1424,113 +1192,7 @@
       "gender": "female",
       "equipment": "sword",
       "state": "default",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            1,
-            2
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "damage": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            6,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-warriors.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 1,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack"
-        }
-      },
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-warriors.png": 116
       }
@@ -1554,7 +1216,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1570,7 +1232,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1587,7 +1249,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1605,7 +1267,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1621,7 +1283,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1640,7 +1302,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "attack_offhand": {
@@ -1658,7 +1320,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -1688,7 +1350,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1704,7 +1366,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1721,7 +1383,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1739,7 +1401,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1755,7 +1417,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1774,7 +1436,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "attack_offhand": {
@@ -1792,7 +1454,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -1822,7 +1484,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1838,7 +1500,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1855,7 +1517,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1873,7 +1535,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1889,7 +1551,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1908,7 +1570,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -1938,7 +1600,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1954,7 +1616,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-warriors.png",
@@ -1971,7 +1633,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -1989,7 +1651,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-warriors.png",
@@ -2005,7 +1667,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-warriors.png",
@@ -2024,7 +1686,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "attack_offhand": {
@@ -2042,7 +1704,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -2072,7 +1734,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-motion-shields.png",
@@ -2090,7 +1752,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-shields.png",
@@ -2109,7 +1771,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "damage": {
@@ -2127,7 +1789,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -2145,7 +1807,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-shields.png",
@@ -2161,7 +1823,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "block": {
           "source": "tactical/combat-v4-shields.png",
@@ -2179,7 +1841,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -2210,7 +1872,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-motion-shields.png",
@@ -2228,7 +1890,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-shields.png",
@@ -2247,7 +1909,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "damage": {
@@ -2265,7 +1927,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -2283,7 +1945,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-shields.png",
@@ -2299,7 +1961,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "block": {
           "source": "tactical/combat-v4-shields.png",
@@ -2317,7 +1979,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -2348,7 +2010,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-motion-shields.png",
@@ -2366,7 +2028,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-shields.png",
@@ -2385,7 +2047,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "damage": {
@@ -2403,7 +2065,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -2421,7 +2083,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-shields.png",
@@ -2437,7 +2099,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "block": {
           "source": "tactical/combat-v4-shields.png",
@@ -2455,7 +2117,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -2477,7 +2139,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "reuse": "bandage"
@@ -2508,7 +2170,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-motion-shields.png",
@@ -2526,7 +2188,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-shields.png",
@@ -2545,7 +2207,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "damage": {
@@ -2563,7 +2225,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -2581,7 +2243,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-shields.png",
@@ -2597,7 +2259,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "block": {
           "source": "tactical/combat-v4-shields.png",
@@ -2615,7 +2277,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "counter": {
@@ -2637,7 +2299,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "heal": {
           "reuse": "bandage"
@@ -2654,134 +2316,7 @@
       "gender": "female",
       "equipment": "sword-shield",
       "state": "default",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-motion-shields.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "damage": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            5,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "block": {
-          "source": "tactical/combat-v4-shields.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            4,
-            4,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "counter": {
-          "reuse": "attack"
-        }
-      },
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-shields.png": 76,
         "tactical/combat-v4-motion-shields.png": 184
@@ -2806,7 +2341,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
+          "note": "Correction après revue visuelle V4, mêmes vêtements et arme."
         },
         "move": {
           "source": "tactical/combat-v4-motion-young-female.png",
@@ -2824,7 +2359,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Course adapt\u00e9e \u00e0 la m\u00eame apparence que les poses offensives V4."
+          "note": "Course adaptée à la même apparence que les poses offensives V4."
         },
         "attack": {
           "source": "tactical/combat-v4-young-female.png",
@@ -2844,7 +2379,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme.",
+          "note": "Correction après revue visuelle V4, mêmes vêtements et arme.",
           "impactFrame": 2
         },
         "counter": {
@@ -2865,7 +2400,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme.",
+          "note": "Correction après revue visuelle V4, mêmes vêtements et arme.",
           "impactFrame": 1
         },
         "evade": {
@@ -2883,7 +2418,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
+          "note": "Correction après revue visuelle V4, mêmes vêtements et arme."
         },
         "death": {
           "source": "tactical/combat-v4-young-female.png",
@@ -2899,7 +2434,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
+          "note": "Correction après revue visuelle V4, mêmes vêtements et arme."
         }
       },
       "referenceHeights": {
@@ -2913,130 +2448,7 @@
       "gender": "female",
       "equipment": "crossbow",
       "state": "default",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            1,
-            2
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "damage": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            6,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
-        "reload": {
-          "source": "tactical/combat-v4-ranged.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 0,
-          "frames": [
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "counter": {
-          "reuse": "attack"
-        }
-      },
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-ranged.png": 127
       }
@@ -3060,7 +2472,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3076,7 +2488,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3093,7 +2505,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3111,7 +2523,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3127,7 +2539,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3146,7 +2558,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "reload": {
@@ -3164,7 +2576,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -3185,7 +2597,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         }
       },
       "referenceHeights": {
@@ -3212,7 +2624,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3228,7 +2640,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3245,7 +2657,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3263,7 +2675,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3279,7 +2691,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3298,7 +2710,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "reload": {
@@ -3316,7 +2728,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -3337,7 +2749,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         }
       },
       "referenceHeights": {
@@ -3364,7 +2776,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3380,7 +2792,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3397,7 +2809,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3415,7 +2827,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3431,7 +2843,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3450,7 +2862,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "reload": {
@@ -3468,7 +2880,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -3497,7 +2909,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3513,7 +2925,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3530,7 +2942,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3548,7 +2960,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3564,7 +2976,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3583,7 +2995,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -3613,7 +3025,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3629,7 +3041,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3646,7 +3058,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3664,7 +3076,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3680,7 +3092,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-ranged.png",
@@ -3699,7 +3111,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "reload": {
@@ -3717,7 +3129,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -3746,7 +3158,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3762,7 +3174,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3779,7 +3191,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3797,7 +3209,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3813,7 +3225,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3832,7 +3244,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -3855,7 +3267,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         }
       },
       "referenceHeights": {
@@ -3881,7 +3293,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3897,7 +3309,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3914,7 +3326,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -3932,7 +3344,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3948,7 +3360,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-mixed.png",
@@ -3967,7 +3379,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -3997,7 +3409,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4013,7 +3425,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4030,7 +3442,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -4048,7 +3460,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4064,7 +3476,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4083,7 +3495,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -4113,7 +3525,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4129,7 +3541,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4146,7 +3558,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -4164,7 +3576,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4180,7 +3592,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4199,7 +3611,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "counter": {
@@ -4216,108 +3628,6 @@
       "equipment": "bow",
       "state": "default",
       "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "move": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            1,
-            2
-          ],
-          "fps": 8,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "damage": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "death": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            6,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "attack": {
-          "source": "tactical/combat-v4-mixed.png",
-          "columns": 8,
-          "rows": 6,
-          "row": 4,
-          "frames": [
-            0,
-            3,
-            4,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
-          "impactFrame": 2
-        },
         "reload": {
           "source": "tactical/combat-v4-mixed.png",
           "columns": 8,
@@ -4333,10 +3643,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
-        },
-        "counter": {
-          "reuse": "attack"
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         }
       },
       "referenceHeights": {
@@ -4362,7 +3669,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4378,7 +3685,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "damage": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4395,7 +3702,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -4413,7 +3720,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4429,7 +3736,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-mixed.png",
@@ -4448,7 +3755,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "reload": {
@@ -4466,7 +3773,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -4481,7 +3788,7 @@
       "gender": "male",
       "equipment": "training-axe",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent pour ce skin et cet \u00e9quipement ; poses communes redessin\u00e9es.",
+      "note": "Atlas V2 cohérent pour ce skin et cet équipement ; poses communes redessinées.",
       "clips": {
         "idle": {
           "source": "tactical/combat-v4-fixes.png",
@@ -4496,7 +3803,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "move": {
           "source": "tactical/combat-v4-motion-young.png",
@@ -4514,7 +3821,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "attack": {
           "source": "tactical/combat-v4-fixes.png",
@@ -4533,7 +3840,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 2
         },
         "damage": {
@@ -4551,7 +3858,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT.",
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT.",
           "impactFrame": 1
         },
         "evade": {
@@ -4569,7 +3876,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "death": {
           "source": "tactical/combat-v4-fixes.png",
@@ -4585,7 +3892,7 @@
           "recolor": "blue",
           "recolorEdges": true,
           "status": "provisional",
-          "note": "Planche V4 : identit\u00e9 propre ; contr\u00f4le visuel document\u00e9 dans COMBAT-V4-REPORT."
+          "note": "Planche V4 : identité propre ; contrôle visuel documenté dans COMBAT-V4-REPORT."
         },
         "counter": {
           "reuse": "attack"
@@ -4601,135 +3908,8 @@
       "gender": "female",
       "equipment": "axe-shield",
       "state": "default",
-      "note": "Atlas V2 coh\u00e9rent, r\u00e9f\u00e9rence de peau et d\u2019\u00e9quipement stable ; esquive et marche sp\u00e9cifiques encore manquantes.",
-      "clips": {
-        "idle": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
-        },
-        "move": {
-          "source": "tactical/combat-v3-motion1.png",
-          "columns": 4,
-          "rows": 6,
-          "row": 5,
-          "frames": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fps": 14,
-          "loop": true,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "functional"
-        },
-        "attack": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme.",
-          "impactFrame": 2
-        },
-        "counter": {
-          "reuse": "attack"
-        },
-        "damage": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            0,
-            5,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme.",
-          "impactFrame": 1
-        },
-        "evade": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            0,
-            6,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
-        },
-        "death": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            5,
-            7
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme."
-        },
-        "block": {
-          "source": "tactical/combat-v4-raider-female.png",
-          "columns": 8,
-          "rows": 1,
-          "row": 0,
-          "frames": [
-            0,
-            4,
-            4,
-            0
-          ],
-          "fps": 8,
-          "loop": false,
-          "recolor": "blue",
-          "recolorEdges": true,
-          "status": "provisional",
-          "note": "Correction apr\u00e8s revue visuelle V4, m\u00eames v\u00eatements et arme.",
-          "impactFrame": 1
-        }
-      },
+      "note": "Atlas V2 cohérent, référence de peau et d’équipement stable ; esquive et marche spécifiques encore manquantes.",
+      "clips": {},
       "referenceHeights": {
         "tactical/combat-v4-raider-female.png": 215
       }
@@ -4743,7 +3923,7 @@
         "transform": {
           "reuse": "idle",
           "status": "provisional",
-          "note": "Retour humain : garde animale puis vraie apparence humaine de l\u2019unit\u00e9. Dessins interm\u00e9diaires d\u00e9di\u00e9s manquants ; aucune image masculine impos\u00e9e \u00e0 la variante f\u00e9minine."
+          "note": "Retour humain : garde animale puis vraie apparence humaine de l’unité. Dessins intermédiaires dédiés manquants ; aucune image masculine imposée à la variante féminine."
         }
       }
     }

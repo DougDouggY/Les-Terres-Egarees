@@ -250,7 +250,7 @@ export function anatomicalContactGap(
     : distance;
 }
 
-/** A spear's long reach must not strand the raider outside their own axe/sword range. */
+/** Preserve the original engagement reach; short weapons step in only for their strike. */
 export function engagementContactGap(
   attacker: SpriteProfile | undefined,
   defender: SpriteProfile | undefined,
@@ -267,18 +267,5 @@ export function engagementContactGap(
     attackName,
     blocked,
   );
-  const pair = new Set([attacker?.classId, defender?.classId]);
-  if (pair.has("spearman") && pair.has("raider"))
-    return Math.min(
-      forward,
-      anatomicalContactGap(
-        defender,
-        attacker,
-        defenderBody,
-        attackerBody,
-        "attack",
-        false,
-      ),
-    );
   return forward;
 }

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as E from "../src/engine";
 import { createChapterTwoReview } from "../src/game/chapter-two-review";
+import { dialogueCast } from "../src/ui/dialogue-presentation";
 import { militaryCamp } from "../src/data/kingdom-camp-military";
 const scene = (s: E.Campaign, coop = false) => {
   for (let n = 0; s.chapter1?.pending; n++) {
@@ -58,6 +59,19 @@ function visit(s: E.Campaign, id: string) {
   s.active = 1;
   s.common.index = s.common.queue.indexOf(u.id);
   E.requestPillage(s, u);
+  const downed = s.units.find((u) => u.campDowned);
+  if (s.campBattle!.stage === "complete" && downed) {
+    const ending = E.chapterLines(s, "c2-camp");
+    assert.ok(
+      ending.some(
+        (l) =>
+          l.unitId === downed.id &&
+          l.allowDowned &&
+          l.text.includes("Je suis encore là"),
+      ),
+    );
+    assert.equal(downed.hp, 0);
+  }
   scene(s);
   return u;
 }
@@ -66,6 +80,27 @@ test("camp : round 1 avant toute activation, deux lecteurs, reprise sans répét
   assert.equal(s.common.index, 0);
   assert.deepEqual(s.campBattle!.spawned, []);
   assert.equal(s.scene, "chapter1:c2-camp-arrival");
+  const opening = E.chapterLines(s, "c2-camp-arrival");
+  for (const faction of ["north", "knight"]) {
+    const chief = s.units.find(
+      (u) =>
+        u.leader &&
+        u.owner !== 0 &&
+        s.factions[u.owner - 1] === faction &&
+        !u.campAlly,
+    )!;
+    assert.ok(opening.some((l) => l.unitId === chief.id));
+  }
+  const cast = dialogueCast(s, opening, opening.length - 1);
+  for (const u of s.units.filter(
+    (u) => u.leader && !u.campAlly && u.owner !== 0,
+  )) {
+    assert.equal(
+      cast.find((p) => p.key === (u.portraitIdentity ?? u.id))?.side,
+      "left",
+    );
+  }
+  assert.equal(cast.find((p) => p.name === "Rodéric")?.side, "right");
   s = E.decode(E.encode(s));
   scene(s, true);
   const ids = [...s.campBattle!.spawned];
@@ -431,6 +466,12 @@ test("Rodéric hors combat, deux prisonniers nommés distincts des recrues et de
   assert.throws(() => E.move(s, chief, chief.x, chief.y));
   assert.equal(E.recoverCampAllies(s), false);
   assert.equal(E.campDownedEncounter(s), true);
+  assert.equal(E.chapterLines(s, "c2-camp")[0].text, "Rodéric !");
+  assert.notEqual(E.chapterLines(s, "c2-camp")[0].unitId, chief.id);
+  assert.match(
+    E.chapterLines(s, "c2-camp")[1].text,
+    /Continuez la mission sans moi/,
+  );
   assert.ok(
     E.chapterLines(s, "c2-camp").some(
       (l) => l.unitId === chief.id && l.allowDowned,
