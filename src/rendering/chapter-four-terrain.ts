@@ -28,10 +28,12 @@ export const CHAPTER_FOUR_ASSETS = {
   localProps: "assets/kingdom-camp/military-life.png",
   houses: "assets/kingdom-camp/compact-buildings.png",
   village: "assets/chapter-4/supply-village.png",
+  villageBurned: "assets/chapter-4/supply-village-burned.png",
 } as const;
 export function chapterFourLayers(
   m: TerrainDraft,
   images: ReadonlyMap<string, HTMLImageElement>,
+  burnedVillages: ReadonlySet<string> = new Set(),
 ) {
   const data = m.chapterFour!;
   const create = () => {
@@ -117,6 +119,9 @@ export function chapterFourLayers(
     c.restore();
     const village = completeFrame(images.get("village")!, 0, 1, 1);
     for (const v of data.villages) {
+      const appearance = burnedVillages.has(v.id)
+        ? completeFrame(images.get("villageBurned")!, 0, 1, 1)
+        : village;
       const scale = Math.min(
         (v.w * 64) / village.width,
         (v.h * 64) / village.height,
@@ -124,7 +129,7 @@ export function chapterFourLayers(
       const w = village.width * scale,
         h = village.height * scale;
       c.drawImage(
-        village,
+        appearance,
         v.x * 64 + (v.w * 64 - w) / 2,
         (v.y + v.h) * 64 - h,
         w,

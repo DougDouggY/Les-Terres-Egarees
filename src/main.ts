@@ -726,6 +726,7 @@ function contextActions(u: Unit) {
       html +=
         '<small class="entry-warning">Écartez les ennemis des abords avant d’entrer.</small>';
   }
+  if (E.canSearchWreck(s, u)) html += button("Fouiller", "search-wreck");
   if (E.canTalkGeraud(s, u)) html += button("Parler à Géraud", "talk-geraud");
   if (E.canPillage(s, u))
     html += button(
@@ -1000,7 +1001,7 @@ function updateHover(c: { x: number; y: number } | null) {
   if (unit && (!fogEnabled || E.seen(state, p, unit))) {
     info.innerHTML = `<strong>${esc(characterHeading(unit))}</strong><small>${E.className(unit)}</small><span>${unit.hp} / ${unit.maxHp} PV</span><div class="bar hp"><i style="width:${(100 * unit.hp) / unit.maxHp}%"></i></div>`;
   } else
-    info.innerHTML = `<strong>${terrainNames[t.terrain]}</strong><span>${t.walk ? `Déplacement ${t.cost} · Défense +${t.defense}` : "Infranchissable"}</span>`;
+    info.innerHTML = `<strong>${E.wreckName(t) ?? terrainNames[t.terrain]}</strong><span>${t.walk ? `Déplacement ${t.cost} · Défense +${t.defense}` : "Infranchissable"}</span>`;
 }
 function previousAction() {
   if (busy) return;
@@ -1164,7 +1165,7 @@ const terrainNames: Record<E.Terrain, string> = {
   wagon: "Chariot renversé",
   stairs: "Escaliers",
   altar: "Ancien autel",
-  arrival: "Épave / convoi détruit",
+  arrival: "Vestiges",
   hill: "Collines",
   village: "Village détruit · bâtiments infranchissables",
 };
@@ -2834,6 +2835,21 @@ app.addEventListener("click", async (e) => {
     cardOpen = false;
     E.visibility(state);
     battleUI();
+    return;
+  }
+  if (action === "search-wreck") {
+    if (!state || busy || !E.controlsOwner(state.active)) return;
+    const u = E.current(state);
+    if (!u) return;
+    try {
+      const message = E.searchWreck(state, u);
+      origin = null;
+      moved = false;
+      toast(message);
+      finishTurn();
+    } catch (error) {
+      toast((error as Error).message);
+    }
     return;
   }
   if (action === "camp-pillage") {

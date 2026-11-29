@@ -46,7 +46,7 @@ export function sheetPortraitPlacement(
   );
   return {
     x: (w - b.width * scale) / 2,
-    y: 0,
+    y: h - b.height * scale,
     width: b.width * scale,
     height: b.height * scale,
     headHeight: b.height * headFraction * scale,

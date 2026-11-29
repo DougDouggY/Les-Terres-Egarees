@@ -27,3 +27,27 @@ test("départs inversés et téléphone : décors complets, héros visibles, auc
     ),
   ).toBe(true);
 });
+
+test("ordinateur : création pleine largeur, deux introductions et bandage unique par équipe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Nouvelle partie/ }).click();
+  await page.getByRole("button", { name: "Jouer solo", exact: true }).click();
+  await page.getByRole("button", { name: /Créer nos personnages/ }).click();
+  const config = await page.locator(".expedition-creator").boundingBox();
+  expect(config!.width).toBeGreaterThan(1400);
+  await completeIntroduction(page, 0, "north", "V02", ["bryn", "runa"]);
+  await page.locator("#hero-gender-2").selectOption("female");
+  await completeIntroduction(page, 1, "knight", "C10", ["ysilde"]);
+  const { saveIntroduction } = await import("./introduction-flow");
+  const saved = await saveIntroduction(page);
+  for (const owner of [1, 2])
+    expect(
+      saved.units
+        .filter((u: any) => u.owner === owner)
+        .reduce((n: number, u: any) => n + u.potions, 0),
+    ).toBe(1);
+});

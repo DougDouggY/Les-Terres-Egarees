@@ -42,3 +42,5 @@ export * from "./game/enemy-activation";
 export * from "./game/chapter2";
 
 export * from "./game/camp-battle";
+
+export * from "./game/prologue-search";

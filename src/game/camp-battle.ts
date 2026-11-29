@@ -572,10 +572,23 @@ export function campArsonistPlan(s: Campaign, u: Unit) {
     .slice(route.steps.indexOf(at) + 1)
     .map(occupant)
     .find((t) => !!t);
+  const targets = s.units.filter(
+    (t) => t.hp > 0 && t.owner !== 0 && canAttack(ghost, t),
+  );
+  const target =
+    blocker && canAttack(ghost, blocker)
+      ? blocker
+      : targets.sort(
+          (a, b) =>
+            Math.abs(a.x - prison.entry.x) +
+            Math.abs(a.y - prison.entry.y) -
+            Math.abs(b.x - prison.entry.x) -
+            Math.abs(b.y - prison.entry.y),
+        )[0];
   return {
     x: ghost.x,
     y: ghost.y,
-    target: blocker && canAttack(ghost, blocker) ? blocker.id : undefined,
+    target: target?.id,
   };
 }
 registerEnemyMission("camp-arsonist", campArsonistPlan);

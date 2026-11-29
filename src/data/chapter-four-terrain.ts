@@ -331,11 +331,12 @@ export function chapterFourTerrains(): TerrainDraft[] {
       y,
       w: 3,
       h: 3,
-      entrance: [x + 1, y + 3],
+      entrance: [x + 1, y + 2],
     });
     for (let yy = y; yy < y + 3; yy++)
       for (let xx = x; xx < x + 3; xx++)
         put(supply, xx, yy, "village", 10, true);
+    put(supply, x + 1, y + 2, "village", 10);
     road(
       supply,
       [
@@ -345,6 +346,32 @@ export function chapterFourTerrains(): TerrainDraft[] {
       2,
     );
   }
+  const forestCells = new Set(
+    supply
+      .chapterFour!.cells.filter((c) => c.terrain === "forest")
+      .map((c) => `${c.x},${c.y}`),
+  );
+  for (const c of supply.chapterFour!.cells)
+    if (
+      c.terrain === "forest" &&
+      [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].every(([dx, dy]) => forestCells.has(`${c.x + dx},${c.y + dy}`)) &&
+      hash(c.x, c.y) % 3 !== 0
+    ) {
+      Object.assign(c, {
+        terrain: "tree",
+        cost: 3,
+        defense: 3,
+        opaque: true,
+        walk: true,
+        tile: 6,
+      });
+      supply.tiles[c.y * supply.width + c.x] = 6;
+    }
   // Forest is the same traversable terrain as the protected prologue: +2 defense, cost 2.
   for (const cell of supply.chapterFour!.cells)
     if (cell.terrain === "forest") {
@@ -437,3 +464,26 @@ export function chapterFourCastleState() {
   state.map.building.forEach((k) => state.revealed.add(k));
   return state;
 }
+
+/** Provisional staging only: the chapter-IV battle is not activated by these drafts. */
+export const chapterFourScenarioDraft = {
+  supplies: {
+    arrival: [4, 34],
+    villages: [
+      { id: "village-1", role: "royal", reinforcementRounds: 3 },
+      { id: "village-6", role: "royal", reinforcementRounds: 3 },
+      { id: "village-5", role: "burned-by-bandits", burnRound: 3 },
+      ...[2, 3, 4, 7].map((n) => ({ id: `village-${n}`, role: "resources" })),
+    ],
+    hostileApproaches: [
+      [43, 31],
+      [23, 7],
+    ],
+  },
+  defense: {
+    playerArea: "inside-castle",
+    enemies: "outside-only",
+    objective: "survive-until-dawn",
+    rounds: null,
+  },
+} as const;

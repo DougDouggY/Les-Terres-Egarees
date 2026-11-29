@@ -1,0 +1,39 @@
+import type { Campaign, Unit, Cell } from "./types";
+import { arrivalFootprints, currentMapId } from "./active-map";
+import { requireOwnTurn } from "./equipment";
+export function wreckName(cell: Pick<Cell, "terrain" | "prop">) {
+  return cell.terrain === "arrival"
+    ? cell.prop?.sector === 1
+      ? "Épave de Drakkar"
+      : "Convoi détruit"
+    : undefined;
+}
+function site(u: Unit) {
+  return arrivalFootprints.find((f) => f.x === u.x && f.y === u.y);
+}
+export function canSearchWreck(s: Campaign, u: Unit) {
+  const f = site(u);
+  return (
+    !!f &&
+    currentMapId === "prologue" &&
+    !s.sandbox &&
+    !s.unitReview &&
+    !s.forestChapter &&
+    !s.chapter1?.started &&
+    s.phase === "battle" &&
+    !s.scene &&
+    u.hp > 0 &&
+    u.owner !== 0 &&
+    !u.campAlly &&
+    !s.events.includes(`wreck-searched-${f.sector}`)
+  );
+}
+export function searchWreck(s: Campaign, u: Unit) {
+  requireOwnTurn(s, u);
+  if (!canSearchWreck(s, u)) throw Error("Rien à fouiller ici.");
+  const f = site(u)!;
+  s.events.push(`wreck-searched-${f.sector}`);
+  u.potions++;
+  s.committedMove = u.id;
+  return "Vous trouvez un bandage encore utilisable.";
+}

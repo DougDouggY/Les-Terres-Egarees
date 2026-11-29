@@ -1,3 +1,5 @@
+import { completeFrame } from "./regional-landmarks";
+import { paintCastleStone } from "./castle-stone";
 import { castleOutdoorGround } from "./local-outdoor-ground";
 import type { PlanState, PlanObject } from "../data/plan-maps";
 import { doorAvailable, roofVisible } from "../data/plan-maps";
@@ -15,7 +17,6 @@ import {
   castleTallWalls,
   castleWallDecor,
   castleRugStyle,
-  castleTallVariant,
   castlePassageFace,
   castleRoofCovered,
   castleCopingCell,
@@ -25,6 +26,9 @@ import {
 
 type Rect = readonly [number, number, number, number];
 type Sheet =
+  | "masonry"
+  | "decor"
+  | "weatheredRoof"
   | "walls"
   | "openings"
   | "floors"
@@ -39,6 +43,9 @@ export type CastleExperimentArt = Record<Sheet, HTMLImageElement>;
 const root = "assets/castle-experiment/";
 export function loadCastleExperiment(): Promise<CastleExperimentArt> {
   const files: Record<Sheet, string> = {
+    masonry: "../chapter-5-6/fortress-materials.png",
+    decor: "../castle-realistic/decorations.png",
+    weatheredRoof: "../castle-realistic/roof-moss.png",
     walls: "walls.png",
     openings: "openings.png",
     floors: "floors-and-props.png",
@@ -64,24 +71,6 @@ export function loadCastleExperiment(): Promise<CastleExperimentArt> {
 }
 const woodFloor: Rect = [1465, 614, 172, 170];
 const coping: Rect = [786, 139, 94, 98];
-const shortWalls: Rect[] = [
-  [30, 138, 92, 100],
-  [147, 138, 94, 100],
-  [268, 138, 94, 100],
-  [387, 138, 94, 100],
-  [506, 138, 94, 100],
-];
-const tallWalls: Record<0 | 2 | 3, Rect> = {
-  0: [42, 323, 102, 195],
-  2: [339, 323, 105, 195],
-  3: [487, 323, 107, 195],
-};
-const shortPillar: Rect = [1066, 138, 94, 100];
-const banners: Rect[] = [
-  [75, 416, 138, 264],
-  [289, 416, 141, 264],
-  [505, 416, 145, 264],
-];
 
 function tools(
   c: CanvasRenderingContext2D,
@@ -97,6 +86,10 @@ function tools(
     h = P,
     flip = false,
   ) => {
+    if (sheet === "walls" && r === coping) {
+      paintCastleStone(c, art.masonry, x, y, w, h, true);
+      return;
+    }
     c.save();
     c.translate(x + (flip ? w : 0), y);
     if (flip) c.scale(-1, 1);
@@ -139,44 +132,22 @@ function tools(
     }
   };
   function face(x: number, y: number, tall = false, pillar?: "left" | "right") {
-    const seed = (x * 7 + y * 11) >>> 0;
-    if (pillar) {
-      if (tall) {
-        stamp("walls", tallWalls[0], x * P, y * P, P, 2 * P);
-        stamp(
-          "walls",
-          [701, 323, 52, 195],
-          x * P + (pillar === "left" ? 0 : P * 0.52),
-          y * P,
-          P * 0.48,
-          2 * P,
-          pillar === "left",
-        );
-      } else stamp("walls", shortPillar, x * P, y * P, P, P, pillar === "left");
-      return;
-    }
+    paintCastleStone(c, art.masonry, x * P, y * P, P, tall ? P * 2 : P);
+    if (pillar) return;
     const decor = castleWallDecor(x, y);
-    if (tall) {
-      // Tall masonry stays two cells high. No freestanding columns on long facades.
-      stamp(
-        "walls",
-        tallWalls[decor === "window" ? 0 : castleTallVariant(x, y)],
-        x * P,
-        y * P,
-        P,
-        2 * P,
-      );
-      if (decor === "banner")
-        stamp("openings", banners[2], x * P, y * P, P, 2 * P);
-      if (decor === "window")
-        stamp("openings", [513, 106, 142, 162], x * P, y * P);
-    } else if (decor === "window")
-      stamp("openings", [513, 106, 142, 162], x * P, y * P);
-    else if (decor === "banner")
-      stamp("walls", [586, 609, 101, 109], x * P, y * P);
-    else if (decor === "torch")
-      stamp("walls", [174, 607, 101, 111], x * P, y * P);
-    else stamp("walls", shortWalls[seed % shortWalls.length], x * P, y * P);
+    if (decor === "plain") return;
+    const index = decor === "window" ? 0 : decor === "banner" ? 1 : 3;
+    const image = completeFrame(art.decor, index, 2, 2);
+    const maxW = P * (decor === "torch" ? 0.35 : 0.68);
+    const maxH = P * (tall && decor === "banner" ? 1.4 : 0.7);
+    const scale = Math.min(maxW / image.width, maxH / image.height);
+    c.drawImage(
+      image,
+      x * P + (P - image.width * scale) / 2,
+      y * P + P * 0.27,
+      image.width * scale,
+      image.height * scale,
+    );
   }
 
   function door(s: PlanState, o: PlanObject) {
@@ -353,7 +324,7 @@ export function renderCastleExperimentRoof(
   a.height = s.map.height * P;
   const c = a.getContext("2d")!;
   c.imageSmoothingEnabled = false;
-  const { stamp, door } = tools(c, art, old),
+  const { door } = tools(c, art, old),
     map = s.map;
   // This layer owns roofs only. Repainting legacy facades here leaked old art
   // over the lower course of the new two-cell walls after opening a room.
@@ -363,7 +334,17 @@ export function renderCastleExperimentRoof(
       y = Math.floor(k / map.width);
     c.fillStyle = "#22364a";
     c.fillRect(x * P, y * P, P, P);
-    c.drawImage(old.castle, ...CASTLE.roof, x * P, y * P, P, P);
+    c.drawImage(
+      art.weatheredRoof,
+      ((x % 4) * art.weatheredRoof.width) / 4,
+      ((y % 4) * art.weatheredRoof.height) / 4,
+      art.weatheredRoof.width / 4,
+      art.weatheredRoof.height / 4,
+      x * P,
+      y * P,
+      P,
+      P,
+    );
   }
   // Only available gates are visible through a closed roof. Their neighbors
   // remain covered until that part of the building has actually been revealed.

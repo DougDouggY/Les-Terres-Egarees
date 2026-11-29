@@ -684,7 +684,10 @@ test("chapitre IV : château exploré sur dix-huit rangées, échelles distincte
         const k = y * supplies.width + x;
         assert.ok(!footprint.has(k));
         footprint.add(k);
-        assert.equal(supplies.blocked[k], true);
+        assert.equal(
+          supplies.blocked[k],
+          !(x === village.x + 1 && y === village.y + 2),
+        );
       }
     const [x, y] = village.entrance;
     assert.ok(
@@ -752,4 +755,29 @@ test("retours IV : rivière vers l’est, muret dégagé, forêt du prologue et 
   const image = fs.readFileSync("public/assets/chapter-4/supply-village.png");
   assert.equal(image.readUInt32BE(16), image.readUInt32BE(20));
   assert.equal(image[25], 6, "vrai canal alpha");
+});
+
+test("ravitaillement : forêts claires et denses du prologue, projet de sept villages distincts", async () => {
+  const { chapterFourTerrains, chapterFourScenarioDraft } =
+    await import("../src/data/chapter-four-terrain");
+  const supply = chapterFourTerrains()[1];
+  for (const [terrain, cost, defense, opaque] of [
+    ["forest", 2, 2, false],
+    ["tree", 3, 3, true],
+  ] as const) {
+    const cells = supply.chapterFour!.cells.filter(
+      (c) => c.terrain === terrain,
+    );
+    assert.ok(cells.length > 10);
+    for (const c of cells) {
+      assert.equal(c.walk, true);
+      assert.equal(c.cost, cost);
+      assert.equal(c.defense, defense);
+      assert.equal(c.opaque, opaque);
+    }
+  }
+  const v = chapterFourScenarioDraft.supplies.villages;
+  assert.equal(v.filter((v) => v.role === "royal").length, 2);
+  assert.equal(v.filter((v) => v.role === "resources").length, 4);
+  assert.equal(v.filter((v) => v.role === "burned-by-bandits").length, 1);
 });

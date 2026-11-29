@@ -19,8 +19,19 @@ export const cell = (x: number, y: number) =>
 export const isForestMap = (id: MapId | undefined) =>
   id === "forest" || id === "forest-compact";
 export let currentMapId: MapId = "prologue";
+function prepareWreckAccess() {
+  for (const f of prologue.arrivalFootprints) {
+    const c = prologue.map[f.y * W + f.x];
+    if (c?.terrain === "arrival")
+      Object.assign(c, { walk: true, cost: 1, opaque: false });
+  }
+}
+prepareWreckAccess();
 export function activateMap(id: MapId = "prologue") {
-  if (id === currentMapId) return;
+  if (id === currentMapId) {
+    if (id === "prologue") prepareWreckAccess();
+    return;
+  }
   const board =
     id === "camp-battle"
       ? { cells: militaryCamp().cells, routes: [] }
@@ -53,4 +64,5 @@ export function activateMap(id: MapId = "prologue") {
   prologue.map.splice(0, prologue.map.length, ...board.cells);
   roadRoutes = board.routes;
   currentMapId = id;
+  if (id === "prologue") prepareWreckAccess();
 }

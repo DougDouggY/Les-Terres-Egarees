@@ -1,3 +1,4 @@
+import { chapterFourScenarioDraft } from "../data/chapter-four-terrain";
 import { completeFrame } from "../rendering/regional-landmarks";
 import { previousSupplyLayers } from "../rendering/chapter-four-previous";
 import {
@@ -25,10 +26,11 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
     night = true,
     grid = false,
     interiors = false,
+    burnedPreview = false,
     previousSupply = false,
     showObjects = true,
     disposed = false;
-  host.innerHTML = `<main class="camp-preview"><header><div><small>TERRAINS D’ESSAI · HORS CAMPAGNE</small><h1>Les prochaines cartes</h1></div><button data-return>Retour</button></header><nav><select aria-label="Terrain"><option value="0">IV · Défense du château</option><option value="1">IV · Ravitaillement régional</option><option value="2">V · Le convoi</option><option value="3">VI · La forteresse</option></select><button data-fit>Vue entière</button><button data-zoom="-1" aria-label="Dézoomer">−</button><output></output><button data-zoom="1" aria-label="Zoomer">+</button><label><input type="checkbox" data-grid> Grille</label><label><input type="checkbox" data-night checked> Nuit</label><label data-previous-label hidden><input type="checkbox" data-previous> Version précédente</label><label data-landscape hidden><input type="checkbox" data-interiors> Intérieurs et portes ouverts</label><label data-landscape hidden><input type="checkbox" data-objects checked> Décor mobile</label><a data-doors data-landscape hidden download>Portes PNG</a><a data-objects-export data-landscape hidden download>Objets PNG</a><a data-cart hidden download>Charrette PNG</a><button data-castle>Explorer le château validé</button><a data-export download>Exporter la carte</a><details><summary>Tilesets</summary>${["camp", "castle", "wilds"].map((k, i) => `<a href="${import.meta.env.BASE_URL}assets/future-terrain/${k}.png" target="_blank" rel="noopener">${["Bois et paille", "Pierre et château", "Forêt et ravitaillement"][i]}</a>`).join(" · ")} · <a href="${import.meta.env.BASE_URL}assets/chapter-4/supply-village.png" target="_blank" rel="noopener">Village 3 × 3</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/fortress-materials.png" target="_blank" rel="noopener">Fortifications</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/objects-atlas.png" target="_blank" rel="noopener">Objets séparés</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/index.html" target="_blank" rel="noopener">Ressources V–VI</a></details></nav><section class="camp-scroll"><canvas tabindex="0" aria-label="Terrain d’essai"></canvas></section><footer><p data-status>Terrains à valider · aucun ennemi ni événement de campagne ajouté.</p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher : numéro de case.</p></footer></main>`;
+  host.innerHTML = `<main class="camp-preview"><header><div><small>TERRAINS D’ESSAI · HORS CAMPAGNE</small><h1>Les prochaines cartes</h1></div><button data-return>Retour</button></header><nav><select aria-label="Terrain"><option value="0">IV · Défense du château</option><option value="1">IV · Ravitaillement régional</option><option value="2">V · Le convoi</option><option value="3">VI · La forteresse</option></select><button data-fit>Vue entière</button><button data-zoom="-1" aria-label="Dézoomer">−</button><output></output><button data-zoom="1" aria-label="Zoomer">+</button><label><input type="checkbox" data-grid> Grille</label><label><input type="checkbox" data-night checked> Nuit</label><label data-previous-label hidden><input type="checkbox" data-previous> Version précédente</label><label data-landscape hidden><input type="checkbox" data-interiors> Intérieurs et portes ouverts</label><label data-landscape hidden><input type="checkbox" data-objects checked> Décor mobile</label><a data-doors data-landscape hidden download>Portes PNG</a><a data-objects-export data-landscape hidden download>Objets PNG</a><a data-cart hidden download>Charrette PNG</a><label data-burned-label hidden><input type="checkbox" data-burned> Village incendié (aperçu)</label><button data-castle>Explorer le château validé</button><a data-export download>Exporter la carte</a><details><summary>Tilesets</summary>${["camp", "castle", "wilds"].map((k, i) => `<a href="${import.meta.env.BASE_URL}assets/future-terrain/${k}.png" target="_blank" rel="noopener">${["Bois et paille", "Pierre et château", "Forêt et ravitaillement"][i]}</a>`).join(" · ")} · <a href="${import.meta.env.BASE_URL}assets/chapter-4/supply-village.png" target="_blank" rel="noopener">Village 3 × 3</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/fortress-materials.png" target="_blank" rel="noopener">Fortifications</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/objects-atlas.png" target="_blank" rel="noopener">Objets séparés</a> · <a href="${import.meta.env.BASE_URL}assets/chapter-5-6/index.html" target="_blank" rel="noopener">Ressources V–VI</a></details></nav><section class="camp-scroll"><canvas tabindex="0" aria-label="Terrain d’essai"></canvas></section><footer><p data-status>Terrains à valider · aucun ennemi ni événement de campagne ajouté.</p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher : numéro de case.</p></footer></main>`;
   const canvas = host.querySelector("canvas")!,
     c = canvas.getContext("2d")!,
     stage = host.querySelector<HTMLElement>(".camp-scroll")!,
@@ -56,12 +58,21 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
                 ...current,
                 chapterFour: {
                   ...current.chapterFour!,
+                  cells: current.chapterFour!.cells.map((c) =>
+                    c.terrain === "tree" && c.walk
+                      ? { ...c, terrain: "forest" as const }
+                      : c,
+                  ),
                   cart: { x: 4, y: 34, w: 2, h: 2 },
                 },
               },
               images,
             )
-          : chapterFourLayers(current, images);
+          : chapterFourLayers(
+              current,
+              images,
+              burnedPreview ? new Set(["village-5"]) : new Set(),
+            );
       rendered = layers.ground;
       objectLayer = layers.objects;
       r = rendered.getContext("2d")!;
@@ -170,6 +181,8 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
       current.chapterFour?.castleCrop?.rows ?? 0,
     );
     host.querySelector<HTMLElement>("[data-previous-label]")!.hidden =
+      current.id !== "supplies";
+    host.querySelector<HTMLElement>("[data-burned-label]")!.hidden =
       current.id !== "supplies";
     canvas.dataset.scale = current.chapterFour?.scale ?? "close";
     canvas.dataset.width = String(current.width);
@@ -325,15 +338,29 @@ export function openFutureTerrain(host: HTMLElement, back: () => void) {
       y = Math.floor((cy + (e.clientY - b.top - b.height / 2) / zoom) / 32);
     if (x >= 0 && y >= 0 && x < current.width && y < current.height)
       status.textContent = `Case ${y * current.width + x + 1} · ${(current.layout ? !landscapePassable(current, interiors, x, y) : current.blocked[y * current.width + x]) ? "Obstacle" : "Praticable"} · ${current.title}`;
+    const village = current.chapterFour?.villages.find(
+      (v) => x >= v.x && x < v.x + 3 && y >= v.y && y < v.y + 3,
+    );
+    if (village) {
+      const role = chapterFourScenarioDraft.supplies.villages.find(
+        (v) => v.id === village.id,
+      )?.role;
+      status.textContent += ` · Projet : ${role === "royal" ? "partisans du Royaume, renforts pendant 3 rounds" : role === "resources" ? "ressources à définir" : "incendié par les bandits au round 3"} · Accès : case centrale du bas`;
+    }
     const terrain = current.chapterFour?.cells[y * current.width + x];
     if (
       x >= 0 &&
       y >= 0 &&
       x < current.width &&
       y < current.height &&
-      terrain?.terrain === "forest"
+      (terrain?.terrain === "forest" ||
+        (terrain?.terrain === "tree" && terrain.walk))
     )
-      status.textContent += ` · Forêt · coût ${terrain.cost} · défense +${terrain.defense}`;
+      status.textContent += ` · ${terrain.terrain === "tree" ? "Forêt dense" : "Forêt"} · coût ${terrain.cost} · défense +${terrain.defense}`;
+  };
+  host.querySelector<HTMLInputElement>("[data-burned]")!.onchange = (e) => {
+    burnedPreview = (e.target as HTMLInputElement).checked;
+    rebuild();
   };
   canvas.onpointercancel = (e) => {
     pointers.delete(e.pointerId);

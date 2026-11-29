@@ -587,3 +587,35 @@ test("blessure : dialogue avant le changement de round, activation consommée un
   assert.equal(s.common.index, 0);
   assert.equal(s.campBattle!.downedAnnounced, true);
 });
+
+test("porteur de torche : garde son avance vers la prison et frappe un adversaire sur le passage", () => {
+  const s = setup();
+  round(s, 2);
+  scene(s);
+  const arson = s.units.find((u) => u.id === "c2-torch")!;
+  const hero = s.units.find((u) => u.id === "p1a")!;
+  for (const u of s.units)
+    if (u.id !== arson.id) {
+      u.x = 18;
+      u.y = 22;
+    }
+  arson.x = 12;
+  arson.y = 20;
+  const initial = E.ai(s, arson);
+  const next = E.map.find(
+    (c) =>
+      c.walk &&
+      E.distance(c, initial) === 1 &&
+      !(c.x === arson.x && c.y === arson.y),
+  );
+  assert.ok(next);
+  hero.x = next.x;
+  hero.y = next.y;
+  const plan = E.ai(s, arson);
+  const final = { ...arson, x: plan.x, y: plan.y };
+  assert.ok(E.canAttack(final, hero));
+  assert.equal(plan.target, hero.id);
+  assert.ok(
+    E.distance(final, { x: 5, y: 18 }) < E.distance(arson, { x: 5, y: 18 }),
+  );
+});

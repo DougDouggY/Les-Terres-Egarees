@@ -7666,3 +7666,137 @@ body:has(.aftermath-screen) .modal-back.rewards {
     flex-wrap: wrap;
   }
 }
+/* Desktop readability: keep mobile rules local rather than scaling down the game. */
+.character-portrait-slot .identity-portrait {
+  object-fit: contain;
+  object-position: center bottom;
+  align-self: end;
+}
+@media (min-width: 900px) {
+  .expedition-creator.config-screen {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    margin: 0;
+    padding: 24px 3vw;
+  }
+  .expedition-creator .creator-parties {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .expedition-creator .creator-party {
+    width: 100%;
+  }
+  .expedition-creator input,
+  .expedition-creator select {
+    font-size: 17px;
+    min-height: 42px;
+  }
+  .expedition-creator label {
+    font-size: 16px;
+  }
+  .expedition-creator .creator-party-heading h2 {
+    font-size: 30px;
+  }
+  .intro-bubble {
+    font-size: 22px;
+    line-height: 1.45;
+  }
+  .compact-battle .initiative-strip {
+    width: min(920px, calc(100vw - 2 * var(--objective-width) - 20px));
+    height: 96px;
+  }
+  .initiative-strip .initiative-window,
+  .initiative-strip .initiative-track {
+    height: 96px;
+  }
+  .initiative-strip .initiative-entry {
+    width: 80px;
+    flex-basis: 80px;
+    height: 90px;
+  }
+  .initiative-strip .initiative-entry canvas {
+    width: 80px;
+    height: 80px;
+  }
+  .compact-battle .map-tooltip {
+    width: 240px;
+    padding: 12px 14px;
+  }
+  .compact-battle .map-tooltip strong {
+    font-size: 21px;
+  }
+  .compact-battle .map-tooltip small,
+  .compact-battle .map-tooltip span {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .compact-battle .unit-window.character-window,
+  .modal.sheet.character-modal {
+    width: min(720px, calc(100vw - 40px));
+    height: 440px;
+    max-height: calc(100dvh - 130px);
+    padding: 10px;
+  }
+  .character-sheet {
+    grid-template-columns: 210px minmax(0, 1fr);
+    font-size: 18px;
+  }
+  .character-profile .character-portrait-slot {
+    width: 100%;
+    max-height: 170px;
+    min-height: 110px;
+    aspect-ratio: 4/3;
+    display: flex;
+    align-items: end;
+  }
+  .character-profile h2 {
+    font-size: clamp(20px, 14cqw, 34px);
+  }
+  .character-profile .character-class {
+    font-size: 18px;
+  }
+  .character-profile dd {
+    font-size: 28px;
+  }
+  .character-page-title h2 {
+    font-size: 34px;
+  }
+  .character-page-title {
+    grid-template-columns: 34px 1fr 34px;
+  }
+  .character-pages {
+    padding: 10px;
+  }
+  .character-item-list,
+  .character-inventory,
+  .character-stat-row {
+    font-size: 18px;
+  }
+  .modal.fe-forecast {
+    width: min(540px, calc(100vw - 32px));
+    padding: 15px;
+    font-size: 17px;
+  }
+  .fe-forecast .fe-names header {
+    font-size: 20px;
+  }
+}
+@media (min-width: 900px) {
+  .intro-bubble {
+    width: min(900px, calc(100% - 8vw));
+  }
+  .intro-bubble p {
+    font-size: clamp(22px, 1.8vw, 28px);
+  }
+  .fe-forecast .fe-stat-grid > span {
+    font-size: 13px;
+    padding: 4px 2px;
+  }
+  .fe-forecast .hp-summary > div {
+    font-size: 15px;
+  }
+  .fe-forecast .fe-stat-grid strong {
+    font-size: 20px;
+  }
+}

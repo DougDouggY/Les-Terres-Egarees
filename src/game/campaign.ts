@@ -177,7 +177,7 @@ export function createCampaign(
         const j = supplySeed % (i + 1);
         [carriers[i], carriers[j]] = [carriers[j], carriers[i]];
       }
-    carriers.slice(0, 2).forEach((u) => (u.potions = 1));
+    carriers.slice(0, 1).forEach((u) => (u.potions = 1));
   }
   for (const u of units.filter((u) => u.owner !== 0)) discoverUnit(s, u, true);
   reserveHeroPortraits(s, heroes?.map((h) => h.portraitId) ?? []);

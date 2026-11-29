@@ -9,6 +9,7 @@ import {
 test("character inventory is the default with its assigned portrait and numeric HP/XP", () => {
   const s = E.createCampaign(["north", "knight"]),
     u = s.units[0];
+  u.potions = 1;
   const html = characterSheet(u, true);
   assert.ok(html.includes("Inventaire"));
   assert.ok(html.includes("character-portrait-slot"));

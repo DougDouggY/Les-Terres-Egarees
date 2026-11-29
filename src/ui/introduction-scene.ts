@@ -78,7 +78,7 @@ export class IntroductionScene {
     Array.from({ length: 32 * 24 }, (_, k) => k).filter((k) => {
       const x = k % 32,
         y = Math.floor(k / 32);
-      return ((x - 18) / 13) ** 2 + ((y - 13) / 7) ** 2 < 1;
+      return ((x - 18) / 9) ** 2 + ((y - 13) / 6) ** 2 < 1;
     }),
   );
   private motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -509,7 +509,7 @@ export class IntroductionScene {
       if (!north) {
         this.ctx.save();
         this.ctx.scale(box.width / (32 * 32), box.height / (24 * 32));
-        this.ctx.globalAlpha = 0.35;
+        this.ctx.globalAlpha = 1;
         this.mist.draw(this.ctx, this.mistVisible, 1, now);
         this.ctx.restore();
       }

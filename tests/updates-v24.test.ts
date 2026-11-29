@@ -11,7 +11,7 @@ import {
   idleAnimationFrame,
 } from "../src/sprites/display-scale";
 import audit from "../docs/idle-pose-audit.json";
-test("départ : exactement deux bandages par équipe, deux porteurs distincts et anciennes réserves conservées au chargement", () => {
+test("départ : exactement un bandage par équipe et anciennes réserves conservées au chargement", () => {
   for (const factions of [
     ["north", "knight"],
     ["knight", "north"],
@@ -21,11 +21,9 @@ test("départ : exactement deux bandages par équipe, deux porteurs distincts et
       const team = s.units.filter((u) => u.owner === owner);
       assert.equal(
         team.reduce((n, u) => n + u.potions, 0),
-        2,
+        1,
       );
-      assert.equal(team.filter((u) => u.potions === 1).length, 2);
-      if (factions[owner - 1] === "knight")
-        assert.ok(team.every((u) => u.potions === 1));
+      assert.equal(team.filter((u) => u.potions === 1).length, 1);
     }
     s.units[0].potions = 7;
     assert.equal(E.decode(E.encode(s)).units[0].potions, 7);
@@ -140,6 +138,8 @@ test("fiches : hauteur de tête comparable, proportions conservées et fonds tra
     }),
     b = sheetPortraitPlacement("N05", { x: 0, y: 0, width: 350, height: 400 });
   assert.ok(Math.abs(a.headHeight - b.headHeight) < 3);
+  assert.equal(a.y + a.height, 384);
+  assert.equal(b.y + b.height, 384);
   assert.ok(Math.abs(a.width / a.height - 445 / 290) < 0.001);
   assert.ok(Math.abs(b.width / b.height - 350 / 400) < 0.001);
 });
@@ -197,4 +197,42 @@ test("alerte des ruines : une cible inaccessible ne bloque pas les Sans-Repos ; 
   } finally {
     for (const { c, walk } of walls) c.walk = walk;
   }
+});
+
+test("épaves : un bandage par site, activation engagée et fouille conservée au rechargement", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  s.scene = null;
+  const u = E.current(s)!;
+  for (const f of E.arrivalFootprints) {
+    u.x = f.x;
+    u.y = f.y;
+    assert.equal(E.cell(f.x, f.y)!.walk, true);
+    assert.equal(
+      E.wreckName(E.cell(f.x, f.y)!),
+      f.sector === 1 ? "Épave de Drakkar" : "Convoi détruit",
+    );
+    const before = u.potions;
+    assert.equal(E.canSearchWreck(s, u), true);
+    E.searchWreck(s, u);
+    assert.equal(u.potions, before + 1);
+    assert.equal(s.committedMove, u.id);
+    assert.throws(() => E.searchWreck(s, u));
+    const back = E.decode(E.encode(s)),
+      restored = back.units.find((t) => t.id === u.id)!;
+    assert.equal(restored.potions, u.potions);
+    assert.equal(E.canSearchWreck(back, restored), false);
+  }
+});
+test("épaves : refus hors site, hors activation et pendant un dialogue", () => {
+  const s = E.createCampaign(["north", "knight"]),
+    u = E.current(s)!;
+  s.scene = null;
+  assert.throws(() => E.searchWreck(s, u));
+  const f = E.arrivalFootprints[0];
+  u.x = f.x;
+  u.y = f.y;
+  const other = s.units.find((t) => t.owner !== 0 && t.id !== u.id)!;
+  other.x = f.x;
+  other.y = f.y;
+  assert.throws(() => E.searchWreck(s, other));
 });

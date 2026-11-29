@@ -64,6 +64,13 @@ for (const mobile of [false, true])
     await page.screenshot({
       path: `/tmp/future-supplies-day-${mobile ? "mobile" : "desktop"}.png`,
     });
+    await page.getByLabel("Village incendié (aperçu)", { exact: true }).check();
+    await page.screenshot({
+      path: `/tmp/supply-burned-${mobile ? "mobile" : "desktop"}.png`,
+    });
+    await page
+      .getByLabel("Village incendié (aperçu)", { exact: true })
+      .uncheck();
     await page.getByLabel("Nuit", { exact: true }).check();
     await page.getByLabel("Grille", { exact: true }).check();
     const z = Number(await board.getAttribute("data-zoom"));
