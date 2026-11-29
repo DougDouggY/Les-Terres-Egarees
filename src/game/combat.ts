@@ -1,4 +1,8 @@
-import { campBreakChance, rollCampSalvage, campMinimumHp } from "./camp-battle";
+import {
+  campBreakChance,
+  rollCampSalvage,
+  markCampDowned,
+} from "./camp-battle";
 import { syncWeapon, compatibleWeapon } from "./classes";
 import { notifyEnemyDamage } from "./enemy-activation";
 import type { Campaign, Unit } from "./types";
@@ -242,9 +246,7 @@ function resultBuilder(s: Campaign) {
       hit && !parried
         ? p.damage * (critical ? rules.criticalMultiplier : 1)
         : 0;
-    const after = Math.max(campMinimumHp(s, b), hp.get(b.id)! - damage);
-    const actualDamage =
-      campMinimumHp(s, b) > 0 ? hp.get(b.id)! - after : damage;
+    const after = Math.max(0, hp.get(b.id)! - damage);
     hp.set(b.id, after);
     let campWear: Strike["campWear"];
     if (s.campBattle?.equipmentTrial) {
@@ -262,7 +264,7 @@ function resultBuilder(s: Campaign) {
       defender: b.id,
       hit,
       critical,
-      damage: actualDamage,
+      damage,
       hpAfter: hp.get(b.id)!,
       blocked: parried,
       parried,
@@ -458,7 +460,8 @@ export function applyStrike(s: Campaign, strike: Strike) {
         log(s, `${a.name} : l’arme se brise !`);
       }
     }
-    u.hp = Math.max(campMinimumHp(s, u), strike.hpAfter);
+    u.hp = strike.hpAfter;
+    if (before > 0 && u.hp <= 0) markCampDowned(s, u);
     if (before > 0 && u.hp <= 0) rollCampSalvage(s, a, u);
     notifyEnemyDamage(s, u, before);
   }

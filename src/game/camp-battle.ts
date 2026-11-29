@@ -31,10 +31,12 @@ export type CampBattle = {
   visit?: { actor: string; building: string; items: CampItem[] };
   salvage: { actor: string; enemy: string; items: CampItem[] }[];
   equipmentTrial: true;
+  downedAnnounced?: boolean;
 };
 const line = (unit: Unit | undefined, text: string): DialogueLine => ({
   speaker: unit ? "captain" : "unknown",
   unitId: unit?.id,
+  allowDowned: unit?.campDowned || undefined,
   text,
 });
 function hero(s: Campaign) {
@@ -200,7 +202,10 @@ export function finishCampDialogue(s: Campaign, id = "c2-camp") {
     c.intro = "done";
     for (const p of s.players) p.camera = { x: 0, y: 17 };
   }
-  if (c.stage === "complete") s.phase = "summary";
+  if (c.stage === "complete") {
+    s.phase = "summary";
+    recoverCampAllies(s);
+  }
   if (c.officerExit) {
     const u = s.units.find((u) => u.id === c.officerExit!.id);
     if (
@@ -346,12 +351,16 @@ export function requestPillage(s: Campaign, u: Unit) {
           "Nous avons les clés. La porte est ouverte, les prisonniers sont libres !",
         ),
         line(
-          s.units.find((t) => t.id === ecorcheurs.chief.id && t.hp > 0),
+          s.units.find(
+            (t) => t.id === ecorcheurs.chief.id && (t.hp > 0 || t.campDowned),
+          ),
           "Haldor ! Soren ! Vous êtes en vie !",
         ),
         line(undefined, "Rodéric ! On vous doit une fière chandelle."),
         line(
-          s.units.find((t) => t.id === ecorcheurs.chief.id && t.hp > 0),
+          s.units.find(
+            (t) => t.id === ecorcheurs.chief.id && (t.hp > 0 || t.campDowned),
+          ),
           "Rassemblez nos hommes. Nous quittons ce camp.",
         ),
       ]);
@@ -473,6 +482,7 @@ export const campVision = (u: Unit) =>
 export function campEncounter(s: Campaign) {
   const c = s.campBattle;
   if (!c || s.scene) return !!s.scene;
+  if (campDownedEncounter(s)) return true;
   const arson = s.units.find(
     (u) => u.id === "c2-torch" && u.hp > 0 && u.campTorch,
   );
@@ -516,7 +526,10 @@ export function campEncounter(s: Campaign) {
     if (c.prison === "burned") c.stage = "complete";
     return true;
   }
-  if (c.stage === "complete") s.phase = "summary";
+  if (c.stage === "complete") {
+    s.phase = "summary";
+    recoverCampAllies(s);
+  }
   return false;
 }
 export function campArsonistPlan(s: Campaign, u: Unit) {
@@ -554,9 +567,65 @@ export function campArsonistPlan(s: Campaign, u: Unit) {
   };
 }
 registerEnemyMission("camp-arsonist", campArsonistPlan);
-/** Rodéric stays alive for the story; companions and other allies retain normal mortality. */
-export const campMinimumHp = (s: Campaign, u: Unit) =>
-  s.campBattle && u.campAlly && u.id === ecorcheurs.chief.id ? 1 : 0;
+/** A lethal hit incapacitates Rodéric; no invulnerability or further counterattack. */
+export function markCampDowned(s: Campaign, u: Unit) {
+  if (s.campBattle && u.campAlly && u.id === ecorcheurs.chief.id && u.hp <= 0) {
+    u.campDowned = true;
+    const visitor = s.chapter2?.visitors.find((v) => v.id === u.id);
+    if (visitor && visitor !== u) {
+      visitor.hp = 0;
+      visitor.campDowned = true;
+    }
+    s.campBattle.downedAnnounced = false;
+  }
+}
+export function campDownedEncounter(s: Campaign) {
+  const c = s.campBattle;
+  if (!c || s.phase !== "battle" || s.scene || c.downedAnnounced) return false;
+  const u = s.units.find((u) => u.campDowned);
+  if (!u) return false;
+  c.downedAnnounced = true;
+  say(s, [
+    {
+      ...line(u, "Argh… Je suis touché… Je ne peux plus me relever."),
+      allowDowned: true,
+    },
+    line(hero(s), "Rodéric est vivant ! Tenez les soldats à distance."),
+    line(
+      s.units.find((t) => t.id === "story-witch" && t.hp > 0) ?? hero(s),
+      "Sa blessure est trop grave pour le remettre debout ici. Terminons le combat, puis nous le ramènerons avec nous.",
+    ),
+  ]);
+  return true;
+}
+/** Recovery happens outside battle, never by healing or reloading the current round. */
+export function recoverCampAllies(s: Campaign) {
+  if (s.phase === "battle") return false;
+  let recovered = false;
+  for (const u of s.units.filter((u) => u.campDowned)) {
+    if (
+      s.units.some(
+        (t) => t.id !== u.id && t.hp > 0 && t.x === u.x && t.y === u.y,
+      )
+    ) {
+      const c = free(s, u.x, u.y);
+      if (!c) continue;
+      u.x = c.x;
+      u.y = c.y;
+    }
+    u.hp = u.maxHp;
+    delete u.campDowned;
+    const visitor = s.chapter2?.visitors.find((v) => v.id === u.id);
+    if (visitor && visitor !== u) {
+      visitor.hp = u.hp;
+      visitor.x = u.x;
+      visitor.y = u.y;
+      delete visitor.campDowned;
+    }
+    recovered = true;
+  }
+  return recovered;
+}
 /** Less than 1% when new; exponential wear, guaranteed by use 51. */
 export const campBreakChance = (uses: number) =>
   uses >= 50 ? 100 : Math.min(100, 0.15 * Math.pow(1.14, uses));
@@ -606,6 +675,8 @@ export function validateCampBattle(s: Campaign) {
       !["arrival", "pan", "officer", "return", "done"].includes(c.intro)) ||
     c.roundStarted > s.common.round ||
     c.equipmentTrial !== true ||
+    (c.downedAnnounced !== undefined &&
+      typeof c.downedAnnounced !== "boolean") ||
     !["locked", "burned", "freed"].includes(c.prison) ||
     !["inside", "outside", "dead"].includes(c.secondBrother) ||
     !Array.isArray(c.burned) ||
@@ -633,6 +704,7 @@ export function validateCampBattle(s: Campaign) {
         !l ||
         typeof l.text !== "string" ||
         l.text.length > 2000 ||
+        (l.allowDowned !== undefined && typeof l.allowDowned !== "boolean") ||
         !["unknown", "captain"].includes(l.speaker),
     ) ||
     !Array.isArray(c.salvage) ||
@@ -658,6 +730,10 @@ export function validateCampBattle(s: Campaign) {
     throw Error("Progression de la bataille du camp invalide");
   for (const u of s.units) {
     if (
+      (u.campDowned !== undefined &&
+        (typeof u.campDowned !== "boolean" ||
+          (u.campDowned &&
+            (u.id !== ecorcheurs.chief.id || !u.campAlly || u.hp !== 0)))) ||
       (u.campAlly !== undefined && typeof u.campAlly !== "boolean") ||
       (u.campTorch !== undefined && typeof u.campTorch !== "boolean") ||
       (u.campTorchEquipped !== undefined &&

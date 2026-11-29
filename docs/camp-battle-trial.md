@@ -90,7 +90,7 @@ La torche conserve son bonus de vision pour les cartes brumeuses ; il n’apport
 
 ## Corrections après essai de bataille
 
-- **Rodéric** est le chef Écorcheur allié (`c2-flayer-0`). Sa protection scénaristique lui laisse au moins 1 PV dans le combat résolu et dans son application, sans annoncer une mort puis le ressusciter. Les autres alliés conservent leur mortalité normale.
+- **Rodéric** est le chef Écorcheur allié (`c2-flayer-0`). En cas de coup mortel, il est désormais mis hors combat pour la suite de la bataille, plutôt que maintenu à 1 PV. Les autres alliés conservent leur mortalité normale.
 - **Haldor** (`c2-prisoner-haldor`) et **Soren** (`c2-prisoner-soren`) sont deux prisonniers du scénario. Ils ne remplacent pas les escortes anonymes sur la carte et ne sont pas ajoutés au catalogue des recrues. Rodéric les mentionne à l’arrivée, puis un court échange accompagne leur libération. Aucune identité de traître n’est attribuée.
 - Le porteur de torche cherche d’abord un véritable contournement libre vers la prison. Si aucun passage n’est libre ou si un personnage occupe la porte, il progresse vers l’obstacle et peut l’attaquer, sans traverser une unité ni abandonner son objectif. Un détour initial vers le sud peut rester légitime si la route est obstruée.
 - Le contact lancier–pillard tient compte de la portée de chacun des deux combattants, pour les variantes masculines/féminines et hache/épée. Les autres duels, notamment lancier–homme d’armes, conservent leur distance validée.
@@ -101,3 +101,14 @@ La torche conserve son bonus de vision pour les cartes brumeuses ; il n’apport
 Vérifications de cette livraison : **267 tests Node** et **13 tests navigateur** réussis (camp ordinateur/mobile, autonomie des alliés, chargement différé, distance du duel mixte, comparaison de l’initiative, soin/XP et accueil de la version compilée). Compilation TypeScript/Vite et contrôle du prototype réussis. Cela ne remplace pas le prochain essai d’une partie complète par le joueur.
 
 Fichiers concernés : `src/data/ecorcheurs.ts`, `src/game/chapter2.ts`, `src/game/camp-battle.ts`, `src/game/combat.ts`, `src/game/save.ts`, `src/sprites/geometry.ts`, `src/ui/combat-v2.ts`, `src/ui/camp-battle-renderer.ts`, `src/main.ts`, les tests `camp-battle`, `camp-polish`, `contact-trial`, `magic-v16` et leur configuration de test.
+
+
+## Rodéric blessé — correction du comportement demandé
+
+Le maintien artificiel à 1 PV est retiré. Un coup mortel met Rodéric à 0 PV et marque explicitement qu’il est vivant mais hors combat. Il ne riposte plus dans cet échange, ne joue plus, disparaît de la barre d’initiative et ne peut être déplacé, ciblé par une attaque ou soigné. Sa pose finale de chute est conservée sur sa case comme décor, sans lui donner les actions d’une unité active.
+
+Après le combat, un dialogue unique explique qu’il est vivant mais incapable de se relever. Le portrait peut parler dans cette scène de blessure sans réactiver le personnage. L’état et la réplique en cours sont sauvegardés ; un rechargement ne le remet pas debout et ne répète pas une scène déjà lue.
+
+Il reste indisponible jusqu’à la fin du chapitre. Au bilan, il récupère pour pouvoir revenir lors d’une prochaine bataille : son identité, ses niveaux et ses objets sont conservés. Si sa case a entre-temps été occupée, sa remise en état au bilan utilise une case libre afin de ne pas produire une sauvegarde avec deux unités superposées. Aucun autre allié tombé n’est ressuscité.
+
+Vérification finale de la mise hors combat : **269 tests Node réussis**, **10 contrôles navigateur réussis** sur cette révision (4 contrôles du camp/blessure et 6 de la version compilée). La pose couchée et le dialogue ont été inspectés visuellement ; l’activation reprend une seule fois après la scène, sans avancer le round pendant la réplique. Les tests couvrent aussi une case devenue occupée pendant sa convalescence, le rechargement et la conservation des objets/niveaux.

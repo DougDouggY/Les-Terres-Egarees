@@ -54,6 +54,7 @@ export function ai(
   s: Campaign,
   u: Unit,
 ): { x: number; y: number; target?: string } {
+  if (u.campDowned) return { x: u.x, y: u.y };
   if (u.enemyAI?.mode === "mission")
     return (
       missionPlanners.get(u.enemyAI.mission ?? "")?.(s, u) ?? { x: u.x, y: u.y }

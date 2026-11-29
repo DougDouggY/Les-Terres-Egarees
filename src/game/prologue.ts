@@ -123,7 +123,11 @@ function allChapterLines(s: Campaign, id: ChapterSceneId): DialogueLine[] {
 export function chapterLines(s: Campaign, id: ChapterSceneId): DialogueLine[] {
   return allChapterLines(s, id).filter((l) => {
     if (l.speaker === "narrator" || l.speaker === "unknown") return true;
-    if (l.unitId) return s.units.some((u) => u.id === l.unitId && u.hp > 0);
+    if (l.unitId)
+      return s.units.some(
+        (u) =>
+          u.id === l.unitId && (u.hp > 0 || (l.allowDowned && u.campDowned)),
+      );
     if (l.speaker === "witch") {
       const u = s.units.find((u) => u.id === "story-witch");
       return !u || u.hp > 0;

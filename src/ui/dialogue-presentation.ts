@@ -35,7 +35,7 @@ export function dialogueCast(
     const u = l.unitId
       ? s.units.find((u) => u.id === l.unitId)
       : storyUnit(s, l.speaker);
-    if (u && u.hp <= 0) continue;
+    if (u && u.hp <= 0 && !(l.allowDowned && u.campDowned)) continue;
     const asset = u
       ? unitPortrait(s, u)
       : l.speaker === "witch"

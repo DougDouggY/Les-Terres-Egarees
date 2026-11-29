@@ -6,6 +6,7 @@ import { hasSkill } from "./classes";
 import { path } from "./pathfinding";
 import { visibility } from "./vision";
 export function move(s: Campaign, u: Unit, x: number, y: number) {
+  if (u.campDowned) throw Error("Ce personnage est hors combat.");
   if (s.committedMove === u.id)
     throw Error("Le déplacement de cette activation est déjà engagé.");
   const p = path(s, u, x, y);

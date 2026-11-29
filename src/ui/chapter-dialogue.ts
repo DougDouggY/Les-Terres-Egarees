@@ -218,7 +218,9 @@ export class ChapterDirector {
         .map((l) => l.unitId)
         .filter(Boolean)
         .at(-1);
-      const actor = this.s.units.find((u) => u.id === id && u.hp > 0);
+      const actor = this.s.units.find(
+        (u) => u.id === id && (u.hp > 0 || u.campDowned),
+      );
       if (actor) return { x: actor.x + 0.5, y: actor.y + 0.5 };
     }
     const p = this.s.chapter1!.pending!,

@@ -384,7 +384,7 @@ test("camp : ancien essai chargé sans rejouer l’arrivée et sans changer les 
   assert.equal(loaded.units.filter((u) => u.campAlly).length, 3);
 });
 
-test("Rodéric protégé, deux prisonniers nommés distincts des recrues et des escortes", () => {
+test("Rodéric hors combat, deux prisonniers nommés distincts des recrues et des escortes", () => {
   const s = setup();
   scene(s);
   const chief = s.units.find((u) => u.id === "c2-flayer-0")!;
@@ -417,13 +417,30 @@ test("Rodéric protégé, deux prisonniers nommés distincts des recrues et des 
   chief.hp = 1;
   const battle = E.resolve(s, enemy, chief);
   assert.ok(
-    battle.strikes
-      .filter((t) => t.defender === chief.id)
-      .every((t) => t.hpAfter >= 1),
+    battle.strikes.some((t) => t.defender === chief.id && t.hpAfter === 0),
   );
+  assert.ok(!battle.strikes.some((t) => t.attacker === chief.id));
   for (const hit of battle.strikes) E.applyStrike(s, hit);
-  assert.equal(chief.hp, 1);
+  assert.equal(chief.hp, 0);
+  assert.equal(chief.campDowned, true);
+  assert.ok(!E.initiativeOrder(s.units).includes(chief.id));
+  assert.equal(E.canAttack(enemy, chief), false);
+  const healer = s.units.find((u) => u.id === "story-witch")!;
+  assert.equal(E.canHealTarget(s, healer, chief), false);
+  assert.equal(E.canUseBandage(s, healer, chief), false);
+  assert.throws(() => E.move(s, chief, chief.x, chief.y));
+  assert.equal(E.recoverCampAllies(s), false);
+  assert.equal(E.campDownedEncounter(s), true);
+  assert.ok(
+    E.chapterLines(s, "c2-camp").some(
+      (l) => l.unitId === chief.id && l.allowDowned,
+    ),
+  );
   const loaded = E.decode(E.encode(s));
+  assert.equal(loaded.units.find((u) => u.id === chief.id)!.campDowned, true);
+  assert.equal(loaded.units.find((u) => u.id === chief.id)!.hp, 0);
+  scene(s);
+  assert.equal(E.campDownedEncounter(s), false);
   assert.equal(loaded.units.find((u) => u.id === chief.id)!.name, "Rodéric");
   s.campBattle!.stage = "cleared";
   const actor = visit(s, "prison");
@@ -431,6 +448,10 @@ test("Rodéric protégé, deux prisonniers nommés distincts des recrues et des 
   assert.equal(s.campBattle!.prison, "freed");
   assert.ok(!s.units.some((u) => ["Haldor", "Soren"].includes(u.name)));
   assert.ok(actor.hp > 0);
+  assert.equal(s.phase, "summary");
+  assert.equal(chief.campDowned, undefined);
+  assert.equal(chief.hp, chief.maxHp);
+  assert.ok(E.initiativeOrder(s.units).includes(chief.id));
 });
 test("porteur de torche : contourne un barrage et attaque celui qui occupe la porte", () => {
   const s = setup();
@@ -471,4 +492,57 @@ test("porteur de torche : contourne un barrage et attaque celui qui occupe la po
   }
   assert.equal(s.campBattle!.prison, "burned");
   assert.ok(n <= 6);
+});
+
+test("Rodéric : convalescence au bilan, case occupée et autres alliés non ressuscités", () => {
+  const s = setup();
+  scene(s);
+  const chief = s.units.find((u) => u.id === "c2-flayer-0")!,
+    escort = s.units.find((u) => u.id === "c2-flayer-1")!,
+    hero = s.units.find((u) => u.id === "p1a")!;
+  const possessions = structuredClone(chief.carriedWeapons),
+    level = chief.level;
+  chief.hp = 0;
+  E.markCampDowned(s, chief);
+  escort.hp = 0;
+  hero.x = chief.x;
+  hero.y = chief.y;
+  let loaded = E.decode(E.encode(s));
+  const wounded = loaded.units.find((u) => u.id === chief.id)!;
+  assert.equal(wounded.campDowned, true);
+  assert.equal(E.recoverCampAllies(loaded), false);
+  loaded.phase = "summary";
+  assert.equal(E.recoverCampAllies(loaded), true);
+  assert.equal(wounded.hp, wounded.maxHp);
+  assert.equal(wounded.campDowned, undefined);
+  assert.equal(wounded.level, level);
+  assert.deepEqual(wounded.carriedWeapons, possessions);
+  assert.equal(loaded.units.find((u) => u.id === escort.id)!.hp, 0);
+  const standing = loaded.units.find((u) => u.id === hero.id)!;
+  assert.ok(wounded.x !== standing.x || wounded.y !== standing.y);
+  loaded = E.decode(E.encode(loaded));
+  assert.equal(loaded.units.find((u) => u.id === chief.id)!.hp, wounded.maxHp);
+});
+
+test("blessure : dialogue avant le changement de round, activation consommée une seule fois", () => {
+  const s = setup();
+  scene(s);
+  const chief = s.units.find((u) => u.id === "c2-flayer-0")!;
+  chief.hp = 0;
+  E.markCampDowned(s, chief);
+  s.common.index = s.common.queue.length - 1;
+  const index = s.common.index,
+    round = s.common.round,
+    serial = s.activationSerial;
+  E.advance(s);
+  assert.equal(s.scene, "chapter1:c2-camp");
+  assert.equal(s.common.index, index);
+  assert.equal(s.common.round, round);
+  assert.equal(s.activationSerial, serial);
+  scene(s);
+  delete s.encounterContinuation;
+  E.advance(s);
+  assert.equal(s.common.round, round + 1);
+  assert.equal(s.common.index, 0);
+  assert.equal(s.campBattle!.downedAnnounced, true);
 });

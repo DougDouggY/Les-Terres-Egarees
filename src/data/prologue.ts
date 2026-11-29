@@ -25,6 +25,7 @@ export type ChapterSceneId =
 export type DialogueLine = {
   /** Optional explicit identity for future NPC/Sans-Repos lines; no scenario rewrite. */
   unitId?: string;
+  allowDowned?: boolean;
   speaker: Speaker;
   text: string;
   cue?: "ruins" | "group" | "rescue" | "witch" | "depart";

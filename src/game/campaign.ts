@@ -1,4 +1,8 @@
-import { beginCampRound, campEncounter } from "./camp-battle";
+import {
+  beginCampRound,
+  campEncounter,
+  campDownedEncounter,
+} from "./camp-battle";
 import {
   ensurePortraits,
   reserveHeroPortraits,
@@ -230,6 +234,10 @@ export function merge(s: Campaign) {
   );
 }
 export function advance(s: Campaign) {
+  if (campDownedEncounter(s)) {
+    s.encounterContinuation = { actorId: current(s)?.id ?? "" };
+    return;
+  }
   delete s.committedMove;
   finishActivationSkills(s);
   if (s.unitReview) {

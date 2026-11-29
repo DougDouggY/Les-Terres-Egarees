@@ -496,6 +496,9 @@ async function prepareCampDisplay(s: Campaign) {
     await Promise.all([
       prepareCampBattleLayer(s),
       warmSprites(s.units, s.teamColors, ["idle", "move"]),
+      ...s.units
+        .filter((u) => u.campDowned)
+        .map((u) => new CombatSceneV2([u], [], s.teamColors).prepare()),
     ]);
     if (state !== s) return;
     E.visibility(s);
@@ -1684,6 +1687,25 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
       ctx.lineTo(b.x * 32 + 25, b.y * 32 + 14);
       ctx.fill();
     }
+  const downed = s.units.filter((u) => u.campDowned);
+  canvas.dataset.downedUnits = downed.map((u) => u.id).join(",");
+  for (const u of downed) {
+    const profile =
+      combatSkin(unitSpriteProfile(u))?.profile ?? unitSpriteProfile(u);
+    const death = resolveClip(profile, "death");
+    drawSprite(
+      ctx,
+      u,
+      u.x * 32 - 3,
+      u.y * 32 - 7,
+      38,
+      Math.max(0, (death?.frames.length ?? 1) - 1),
+      false,
+      false,
+      "death",
+      profile,
+    );
+  }
   for (const u of E.alive(s).sort((a, b) => a.y - b.y)) {
     if (story?.hideUnits) continue;
     if (
@@ -2236,6 +2258,11 @@ function showCampBag() {
 }
 function finishTurn() {
   if (!state || busy) return;
+  if (E.campDownedEncounter(state)) {
+    state.encounterContinuation = { actorId: E.current(state)?.id ?? "" };
+    battleUI();
+    return;
+  }
   if (state.campBattle) {
     state.campBattle.salvage = state.campBattle.salvage.filter((p) =>
       state!.units.some((u) => u.id === p.actor && u.hp > 0),
