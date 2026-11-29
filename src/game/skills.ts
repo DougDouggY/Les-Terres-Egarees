@@ -1,3 +1,5 @@
+import { trophyEvent, playerTrophyUnit } from "./trophy-events";
+import { equippedStaff, applyGearWear, setGearHand } from "./gear";
 import {
   equipmentBreakChance,
   equipmentRulesEnabled,
@@ -22,7 +24,11 @@ import {
 } from "./classes";
 import { makeClassUnit } from "./units";
 export function canHealTarget(s: Campaign, u: Unit, t: Unit) {
-  const magic = hasSkill(u, "heal") && !u.bearForm && !u.campUnarmed,
+  const magic =
+      hasSkill(u, "heal") &&
+      !u.bearForm &&
+      !u.campUnarmed &&
+      (!u.equipment || !!equippedStaff(u)),
     bandage = hasSkill(u, "bandage");
   return (
     u.hp > 0 &&
@@ -42,20 +48,41 @@ export function healTarget(s: Campaign, u: Unit, t: Unit) {
     hasSkill(u, "bandage") ? rules.bandageHeal : rules.healBase + u.strength,
     t.maxHp - t.hp,
   );
+  const wasOne = t.hp === 1;
   t.hp += amount;
+  if (playerTrophyUnit(u)) {
+    trophyEvent(s, "heals", 1, u.owner);
+    if (wasOne) trophyEvent(s, "last-second-heal", 1, u.owner);
+    trophyEvent(s, "healing-hp", amount, u.owner);
+  }
   if (
     hasSkill(u, "heal") &&
     !hasSkill(u, "bandage") &&
     equipmentRulesEnabled(s)
   ) {
-    const id = activeWeapon(u).id;
-    u.campWeaponUses ??= {};
-    const uses = u.campWeaponUses[id] ?? 0;
-    const broken = randomEquipmentPercent(s) < equipmentBreakChance(uses);
-    u.campWeaponUses[id] = uses + 1;
-    if (broken) {
-      breakCarriedWeapon(u, id);
-      log(s, `${u.name} : le bâton se brise !`);
+    const staff = equippedStaff(u);
+    if (u.equipment && staff) {
+      const event = {
+        unit: u.id,
+        key: staff.key,
+        before: staff.uses,
+        after: staff.uses + 1,
+        broken: randomEquipmentPercent(s) < equipmentBreakChance(staff.uses),
+      };
+      applyGearWear(u, event);
+      if (event.broken && playerTrophyUnit(u))
+        trophyEvent(s, "weapon-break", 1, u.owner);
+      if (event.broken) log(s, `${u.name} : le bâton se brise !`);
+    } else {
+      const id = activeWeapon(u).id;
+      u.campWeaponUses ??= {};
+      const uses = u.campWeaponUses[id] ?? 0;
+      const broken = randomEquipmentPercent(s) < equipmentBreakChance(uses);
+      u.campWeaponUses[id] = uses + 1;
+      if (broken) {
+        breakCarriedWeapon(u, id);
+        log(s, `${u.name} : le bâton se brise !`);
+      }
     }
   }
 
@@ -80,6 +107,8 @@ export function plantBanner(s: Campaign, u: Unit) {
     throw Error("La bannière ne peut être plantée qu’une fois par bataille");
   u.bannerUsed = u.bannerPlanted = true;
   u.activeWeaponId = "sword";
+  const sword = u.equipment?.items.find((i) => i.id === "sword" && !i.broken);
+  if (sword) setGearHand(u, sword.key);
   syncWeapon(u);
   (s.banners ??= []).push({
     owner: u.owner as 1 | 2,

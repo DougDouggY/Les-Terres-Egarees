@@ -1,3 +1,6 @@
+import { equipmentCondition } from "./gear-condition";
+import { trophyEvent, playerTrophyUnit } from "./trophy-events";
+import { addGearItem, isGearId, migrateGear } from "./gear";
 import {
   equipmentBreakChance,
   equipmentRulesEnabled,
@@ -26,6 +29,7 @@ export type CampItem = {
   uses?: number;
   shieldUses?: number;
   shieldBroken?: boolean;
+  broken?: boolean;
 };
 export type CampBattle = {
   stage: "battle" | "cleared" | "complete";
@@ -78,6 +82,16 @@ function free(s: Campaign, x: number, y: number) {
     )[0];
 }
 export function campInventory(u: Unit): CampItem[] {
+  if (u.equipment)
+    return [
+      ...u.equipment.items.map((i) => ({
+        id: i.id,
+        uses: i.uses,
+        ...(i.broken ? { broken: true } : {}),
+      })),
+      ...Array.from({ length: u.potions }, () => ({ id: "bandages" })),
+      ...(u.campTorch ? [{ id: "torch" }] : []),
+    ];
   return [
     ...(u.carriedWeapons ?? []).map((id) => ({
       id,
@@ -414,7 +428,18 @@ export function requestPillage(s: Campaign, u: Unit) {
   }
   const items: CampItem[] =
     b.id === "stores"
-      ? ["sword", "axe", "lance", "bow", "bandages", "torch"].map((id) => ({
+      ? (s.equipmentVersion
+          ? [
+              "sword",
+              "axe",
+              "lance",
+              "druid_staff",
+              "sorcerer_staff",
+              "bandages",
+              "torch",
+            ]
+          : ["sword", "axe", "lance", "bow", "bandages", "torch"]
+        ).map((id) => ({
           id,
         }))
       : [];
@@ -435,6 +460,10 @@ function addItems(u: Unit, items: CampItem[]) {
     if (item.id === "bandages") u.potions++;
     else if (item.id === "torch") u.campTorch = true;
     else {
+      if (u.equipment) {
+        addGearItem(u, item);
+        continue;
+      }
       u.carriedWeapons ??= [];
       if (
         weaponCatalog[item.id]?.visual.includes("shield") &&
@@ -487,10 +516,26 @@ export function confirmCampLoot(
   }
   addItems(u, chosen);
   if (salvage) {
+    if (playerTrophyUnit(u)) {
+      const equipment = chosen.filter((i) => isGearId(i.id));
+      trophyEvent(s, "salvage", equipment.length, u.owner);
+      trophyEvent(
+        s,
+        "worn-salvage",
+        equipment.filter(
+          (i) => i.uses !== undefined && equipmentCondition(i.uses) === "worn",
+        ).length,
+        u.owner,
+      );
+    }
     const enemy = s.units.find((u) => u.id === queue[0].enemy);
     if (enemy) {
       enemy.carriedWeapons = [];
       enemy.spareWeapons = [];
+      if (enemy.equipment) {
+        enemy.equipment.items = [];
+        enemy.equipment.hands = [null, null];
+      }
       enemy.potions = 0;
       enemy.campTorch = false;
     }
@@ -710,7 +755,11 @@ export function rollCampSalvage(s: Campaign, a: Unit, b: Unit) {
   if (b.equipmentSalvageRolled) return;
   b.equipmentSalvageRolled = true;
   if (randomEquipmentPercent(s) < equipmentSalvageChance(a.agility))
-    salvageQueue(s).push({ actor: a.id, enemy: b.id, items: campInventory(b) });
+    salvageQueue(s).push({
+      actor: a.id,
+      enemy: b.id,
+      items: campInventory(b).filter((i) => !i.broken),
+    });
 }
 
 export function validateCampBattle(s: Campaign) {
@@ -727,7 +776,8 @@ export function validateCampBattle(s: Campaign) {
       (i) =>
         i &&
         typeof i.id === "string" &&
-        (!!weaponCatalog[i.id] || ["bandages", "torch"].includes(i.id)) &&
+        (isGearId(i.id) || ["bandages", "torch"].includes(i.id)) &&
+        (i.broken === undefined || typeof i.broken === "boolean") &&
         (i.shieldUses === undefined ||
           (Number.isInteger(i.shieldUses) &&
             i.shieldUses >= 0 &&

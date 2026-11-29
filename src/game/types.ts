@@ -36,6 +36,11 @@ export type Cell = {
   interactive?: string;
 };
 export type Unit = {
+  trophyCombatSeries?: { dodge: number; parry: number };
+  trophyBattleKills?: Record<string, number>;
+  trophyCareer?: { noviceComplete: boolean; baseComplete: boolean };
+  trophyMoveOrigin?: { x: number; y: number };
+  equipment?: import("./gear").Gear;
   /** Non-player allied Écorcheurs. Owner remains the diplomatic ally for compatibility. */
   campAlly?: boolean;
   /** Alive in the story, unavailable until the battle ends. */
@@ -126,6 +131,8 @@ export type Perspective = {
   intro: number;
 };
 export type Campaign = {
+  trophyJournal?: import("./trophy-events").TrophyJournal;
+  equipmentVersion?: 1;
   equipmentSeed?: number;
   equipmentSalvage?: {
     actor: string;

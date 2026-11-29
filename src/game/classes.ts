@@ -1,3 +1,5 @@
+import { trophyEvent, playerTrophyUnit } from "./trophy-events";
+import { gearWeaponProfile, refreshGearClass } from "./gear";
 import { promotionBonuses, rules } from "../data/balance";
 import { initializeProgression, hasShield, baseOrigin } from "./progression";
 import type { Campaign, Unit, Kind, Faction } from "./types";
@@ -49,6 +51,8 @@ export const className = (u: Unit) =>
 export const hasSkill = (u: Unit, id: SkillId) =>
   unitClass(u).skills.includes(id);
 export const activeWeapon = (u: Unit) => {
+  const physical = gearWeaponProfile(u);
+  if (physical) return physical;
   const c = unitClass(u),
     id = u.activeWeaponId ?? c.starter[0];
   if (
@@ -116,6 +120,7 @@ export function assignClass(u: Unit, id: string) {
   u.bannerPlanted = false;
   u.bannerUsed = false;
   u.fortified = false;
+  refreshGearClass(u);
   syncWeapon(u);
 }
 export function discoveries(s: Campaign) {
@@ -162,12 +167,26 @@ export function promote(s: Campaign, u: Unit, id: string) {
   const old = unitClass(u).id,
     weapon = u.activeWeaponId,
     parry = u.parryPoints ?? 0;
+  if (wasRecruit)
+    u.trophyCareer = { noviceComplete: u.level >= 10, baseComplete: false };
+  else if (u.trophyCareer && unitClass(u).stage === "base" && u.level >= 20)
+    u.trophyCareer.baseComplete = true;
   assignClass(u, id);
+  if (playerTrophyUnit(u)) {
+    trophyEvent(s, `evolution-${old}-${id}`, 1, u.owner);
+    trophyEvent(
+      s,
+      wasRecruit ? "novice-promotion" : "base-promotion",
+      1,
+      u.owner,
+    );
+  }
   if (wasRecruit) u.originClassId = id;
   u.visualFallbackClassId = old;
   u.level = 1;
   u.xp = 0;
   u.promoted = true;
+  if (playerTrophyUnit(u)) trophyEvent(s, "promotions", 1, u.owner);
   u.parryBonusWon = false;
   const b = promotionBonuses[id] ?? [];
   if (wasRecruit) {

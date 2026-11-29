@@ -1,3 +1,4 @@
+import { isGearId } from "./gear";
 import { weaponCatalog } from "../data/weapons";
 import { randomPercent } from "./rng";
 import type { Campaign } from "./types";
@@ -84,7 +85,8 @@ export function validateEquipmentState(s: Campaign) {
           p.items.some(
             (i) =>
               !i ||
-              (!["bandages", "torch"].includes(i.id) && !weaponCatalog[i.id]) ||
+              (!["bandages", "torch"].includes(i.id) && !isGearId(i.id)) ||
+              (i.broken !== undefined && typeof i.broken !== "boolean") ||
               (i.uses !== undefined && !count(i.uses)) ||
               (i.shieldUses !== undefined && !count(i.shieldUses)) ||
               (i.shieldBroken !== undefined &&

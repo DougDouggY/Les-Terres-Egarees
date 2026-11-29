@@ -232,7 +232,7 @@ export class IntroductionScene {
         .filter((c) => c.faction === h.faction)
         .map(
           (c) =>
-            `<button type="button" data-intro-candidate="${c.id}" aria-pressed="${this.selected.includes(c.id)}"><strong>${esc(c.name)}</strong><span>${esc(c.gender === "female" ? (E.classes[c.classId].femaleName ?? E.classes[c.classId].name) : E.classes[c.classId].name)}</span><small>${c.gender === "female" ? "Femme" : "Homme"}</small><span class="candidate-weapon">${esc(E.classes[c.classId].starter.map((id, i) => `${i === 0 ? "En main" : "Réserve"} : ${E.weaponCatalog[id]?.name ?? id}`).join(" · "))}</span></button>`,
+            `<button type="button" data-intro-candidate="${c.id}" aria-pressed="${this.selected.includes(c.id)}"><strong>${esc(c.name)}</strong><span>${esc(c.gender === "female" ? (E.classes[c.classId].femaleName ?? E.classes[c.classId].name) : E.classes[c.classId].name)}</span><small>(${c.gender === "female" ? "Femme" : "Homme"})</small><span class="candidate-weapon">${esc(E.starterEquipmentLabel(c.classId, c.gender))}</span></button>`,
         )
         .join(
           "",

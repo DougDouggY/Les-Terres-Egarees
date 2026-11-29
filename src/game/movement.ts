@@ -21,6 +21,8 @@ export function move(s: Campaign, u: Unit, x: number, y: number) {
       delete s.chapter1.prepared[u.owner];
     u.movedDistance = p.steps.length - 1;
   }
+  if (s.trophyJournal && u.owner !== 0 && !u.campAlly && !u.trophyMoveOrigin)
+    u.trophyMoveOrigin = { x: u.x, y: u.y };
   const oldVisible = new Set(s.players[u.owner === 2 ? 1 : 0].visible);
   const changed = u.x !== x || u.y !== y;
   u.x = x;

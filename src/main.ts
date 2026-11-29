@@ -1,3 +1,6 @@
+import { TrophyStore } from "./profile/trophies";
+import { openTrophies, notifyTrophies } from "./ui/trophies";
+const trophyStore = new TrophyStore(localStorage);
 import { bindDraggableCharacter } from "./ui/draggable-panel";
 import {
   campBattleLayer,
@@ -227,6 +230,24 @@ async function menuLoad(trigger: HTMLElement, work: () => Promise<void>) {
     feedback.remove();
   }
 }
+function syncTrophies(s: Campaign) {
+  E.observeStoryTrophies(s);
+  if (!s.trophyJournal || !E.trophiesEligible(s)) return;
+  try {
+    const earned = trophyStore.observe(
+      E.trophyJournalForOwner(
+        s.trophyJournal,
+        E.sessionView().mode === "coop"
+          ? (E.sessionView() as { mode: "coop"; owner: 1 | 2 }).owner
+          : undefined,
+      ),
+    );
+    if (earned.length) notifyTrophies(earned);
+  } catch {
+    /* Storage failure never interrupts play; the journal remains in the save. */
+  }
+}
+
 function title() {
   configureReviewFog(false);
   introductionScene?.dispose();
@@ -242,7 +263,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -251,7 +272,7 @@ function modeChoice() {
 function options() {
   const modal = document.createElement("div");
   modal.className = "modal-back";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">VOTRE AVENTURE</span><h2>Options</h2><label>Vitesse des combats<select id="speed"><option value="1">Cinématique</option><option value="2">Rapide ×2</option><option value="5">Express ×5</option></select></label><label>Effets sonores<input id="sound" type="checkbox" ${sound ? "checked" : ""}></label><label>Afficher la grille<input id="grid-option" type="checkbox" ${showGrid ? "checked" : ""}></label>${button("Couleurs des équipes", "team-colors")}${button("Enregistrer", "close-options", "primary")}</section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">VOTRE AVENTURE</span><h2>Options</h2><label>Vitesse des combats<select id="speed"><option value="1">Cinématique</option><option value="2">Rapide ×2</option><option value="5">Express ×5</option></select></label><label>Effets sonores<input id="sound" type="checkbox" ${sound ? "checked" : ""}></label><label>Afficher la grille<input id="grid-option" type="checkbox" ${showGrid ? "checked" : ""}></label>${button("Couleurs des équipes", "team-colors")}${button("Trophées", "trophies")}${button("Enregistrer", "close-options", "primary")}</section>`;
   app.append(modal);
   (document.querySelector("#speed") as HTMLSelectElement).value = String(speed);
 }
@@ -302,6 +323,8 @@ function startConfiguredCampaign() {
     return;
   try {
     state = E.createCampaign(factions, heroDrafts, companionDrafts);
+    E.upgradeCampaignEquipment(state);
+    E.beginTrophyJournal(state, crypto.randomUUID());
     E.setPlayableTeamColors(state, readTeamPreferences());
     E.beginPrologue(state);
   } catch (error) {
@@ -885,6 +908,8 @@ function warmUpcomingCombat() {
 function battleUI() {
   if (!state) return;
   const s = state;
+  E.upgradeCampaignEquipment(s);
+  syncTrophies(s);
   if (s.campBattle && s.phase === "battle" && !preparedCampDisplays.has(s)) {
     void prepareCampDisplay(s);
     return;
@@ -2224,7 +2249,7 @@ function showCampLoot() {
   modal.className = "modal-back";
   modal.dataset.campLoot = "true";
   const free = E.campSlots(u);
-  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${item.id === "torch" && u.campTorch ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${item.id === "torch" && u.campTorch ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : E.isGearId(item.id) ? E.gearName(item, u) : item.id)}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
   app.append(modal);
   const confirm = modal.querySelector<HTMLButtonElement>(
     "[data-camp-confirm]",
@@ -2264,7 +2289,7 @@ function showCampBag() {
   )
     .map(
       (item) =>
-        `<p>${inventoryIcon(item.id)} ${esc(item.id === "torch" ? "Torche · vision +2 une fois équipée" : item.id === "bandages" ? "Bandages" : (E.weaponCatalog[item.id]?.name ?? item.id))}</p>`,
+        `<p>${inventoryIcon(item.id)} ${esc(item.id === "torch" ? "Torche · vision +2 une fois équipée" : item.id === "bandages" ? "Bandages" : E.isGearId(item.id) ? E.gearName(item, u) : item.id)}</p>`,
     )
     .join(
       "",
@@ -2635,6 +2660,8 @@ function loadCampaign(loaded: Campaign) {
   chapterDirector = undefined;
   prologueToken++;
   state = loaded;
+  E.upgradeCampaignEquipment(state);
+  E.beginTrophyJournal(state, E.legacyTrophyRunId(state));
   configureReviewFog(!!loaded.unitReview);
   if (loaded.unitReview) observer = false;
   selected = null;
@@ -2656,6 +2683,10 @@ function resume() {
   openSaveManager(null, loadCampaign);
 }
 function summary() {
+  if (state) {
+    E.upgradeCampaignEquipment(state);
+    syncTrophies(state);
+  }
   initiativeCleanup?.();
   initiativeCleanup = undefined;
   screen = "summary";
@@ -2709,13 +2740,18 @@ function pause() {
   const modal = document.createElement("div");
   if (document.querySelector(".pause-menu")) return;
   modal.className = "modal-back pause-menu";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Trophées", "trophies")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
   app.append(modal);
 }
 app.addEventListener("click", async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!el || el.hasAttribute("disabled")) return;
   const action = el.dataset.action!;
+  if (action === "trophies") {
+    if (state) syncTrophies(state);
+    openTrophies(app, trophyStore);
+    return;
+  }
   if (pendingReward && action !== "close-reward") return;
   if (action === "story-save") {
     if (state) openSaveManager(state, loadCampaign);
@@ -3023,7 +3059,7 @@ app.addEventListener("click", async (e) => {
   if (
     state &&
     screen === "battle" &&
-    /^(wait$|prepare-entry$|attack-mode$|confirm-attack-|confirm-area-|skill-|equip-|quick-weapon-|heal$|promote-)/.test(
+    /^(wait$|prepare-entry$|attack-mode$|confirm-attack-|confirm-area-|skill-|gear-|equip-|quick-weapon-|heal$|promote-)/.test(
       action,
     ) &&
     !E.controlsOwner(E.current(state)?.owner ?? 0)
@@ -3257,6 +3293,24 @@ app.addEventListener("click", async (e) => {
     cardOpen = true;
     selected = u.id;
     battleUI();
+  } else if (action.startsWith("gear-")) {
+    if (busy || !state) return;
+    try {
+      const u = E.current(state);
+      if (!u || !E.controlsOwner(u.owner)) return;
+      E.requireOwnTurn(state, u);
+      if (action.startsWith("gear-equip-")) {
+        const [hand, key] = action.slice(11).split(":");
+        E.setGearHand(u, key, Number(hand) as 0 | 1);
+      } else if (action.startsWith("gear-stow-"))
+        E.stowGear(u, action.slice(10));
+      else if (action.startsWith("gear-discard-"))
+        E.discardGear(u, action.slice(13));
+      aim = null;
+      battleUI();
+    } catch (error) {
+      toast((error as Error).message);
+    }
   } else if (action.startsWith("equip-")) {
     try {
       E.equipWeapon(state!, E.current(state!)!, action.slice(6));

@@ -1,3 +1,4 @@
+import { trophyEvent } from "./trophy-events";
 import type { Campaign, Faction } from "./types";
 export type RecruitDefinition = {
   id: string;
@@ -17,6 +18,11 @@ export function claimRecruit(
   const claims = (s.recruitmentClaims ??= {});
   if (claims[definition.id] && claims[definition.id] !== owner)
     throw Error("Ce personnage a déjà rejoint l’autre groupe");
+  if (
+    !claims[definition.id] &&
+    s.units.some((u) => u.id === definition.id && u.owner === 0)
+  )
+    trophyEvent(s, "hostile-recruit", 1, owner);
   claims[definition.id] = owner;
 }
 export function ownerForFaction(

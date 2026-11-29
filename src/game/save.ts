@@ -1,3 +1,4 @@
+import { validateGear } from "./gear";
 import { validateEquipmentState } from "./equipment-balance";
 import { ecorcheurs } from "../data/ecorcheurs";
 import { validateCampBattle } from "./camp-battle";
@@ -284,10 +285,76 @@ export function decode(raw: string): Campaign {
   return s;
 }
 export function validate(s: Campaign) {
+  const journal = s.trophyJournal;
+  if (
+    journal &&
+    (typeof journal.runId !== "string" ||
+      !journal.runId ||
+      journal.runId.length > 120 ||
+      ["__proto__", "constructor"].includes(journal.runId) ||
+      !journal.counters ||
+      typeof journal.counters !== "object" ||
+      Array.isArray(journal.counters) ||
+      Object.entries(journal.counters).some(
+        ([key, n]) =>
+          ["__proto__", "constructor"].includes(key) ||
+          !Number.isSafeInteger(n) ||
+          n < 0,
+      ) ||
+      !Array.isArray(journal.claimed) ||
+      journal.claimed.length > 10000 ||
+      journal.claimed.some((id) => typeof id !== "string"))
+  )
+    throw Error("Journal de trophées invalide");
+  const countersValid = (v: unknown) =>
+    !!v &&
+    typeof v === "object" &&
+    !Array.isArray(v) &&
+    Object.entries(v).every(
+      ([key, n]) =>
+        !["__proto__", "constructor"].includes(key) &&
+        Number.isSafeInteger(n) &&
+        (n as number) >= 0,
+    );
+  if (
+    journal?.owners &&
+    Object.entries(journal.owners).some(
+      ([owner, c]) => !["1", "2"].includes(owner) || !countersValid(c),
+    )
+  )
+    throw Error("Attribution de trophées invalide");
+  if (
+    journal?.battles &&
+    Object.values(journal.battles).some(
+      (b) =>
+        !b ||
+        !Number.isSafeInteger(b.deaths) ||
+        b.deaths < 0 ||
+        typeof b.won !== "boolean",
+    )
+  )
+    throw Error("Suivi de bataille invalide");
   validateEquipmentState(s);
   const occupied = new Set<number>(),
     ids = new Set<string>();
   for (const u of s.units) {
+    validateGear(u);
+    if (
+      u.trophyCombatSeries &&
+      (!Number.isSafeInteger(u.trophyCombatSeries.dodge) ||
+        u.trophyCombatSeries.dodge < 0 ||
+        !Number.isSafeInteger(u.trophyCombatSeries.parry) ||
+        u.trophyCombatSeries.parry < 0)
+    )
+      throw Error("Série de combat invalide");
+    if (u.trophyBattleKills && !countersValid(u.trophyBattleKills))
+      throw Error("Éliminations de bataille invalides");
+    if (
+      u.trophyCareer &&
+      (typeof u.trophyCareer.noviceComplete !== "boolean" ||
+        typeof u.trophyCareer.baseComplete !== "boolean")
+    )
+      throw Error("Carrière de novice invalide");
     if (ids.has(u.id)) throw Error("Identifiant dupliqué");
     ids.add(u.id);
     if (

@@ -8184,3 +8184,320 @@ textarea,
 .character-item:has(.item-icon-combined) {
   grid-template-columns: 10px 68px minmax(0, 1fr) auto;
 }
+/* Four narrow illustrated gauges. Only the liquid scales; the artwork stays fixed. */
+.character-statistics.liquid-statistics {
+  flex: 1;
+  min-height: 0;
+}
+.character-primary-stats {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  gap: 12px;
+}
+.character-primary-stat {
+  min-height: 0;
+}
+.character-primary-stat .character-stat-meter {
+  position: relative;
+  flex: 1;
+  width: 36%;
+  min-width: 28px;
+  max-width: 52px;
+  height: auto;
+  min-height: 120px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.character-primary-stat .character-stat-meter::after {
+  inset: 0;
+  width: auto;
+  border-radius: 0;
+  background: url("./assets/ui/stat-gauge-frame.png") center/240% 100% no-repeat;
+  z-index: 2;
+}
+.character-primary-stat .character-stat-meter::before {
+  content: "";
+  position: absolute;
+  inset: 11% 24% 10%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #102326, #33473e, #0c1c20);
+}
+.character-primary-stat .character-stat-meter i {
+  left: 24%;
+  width: 52%;
+  bottom: 10%;
+  max-height: 79%;
+  height: calc(var(--stat-fill) * 0.79) !important;
+  border-radius: 50% 50% 12px 12px / 4px 4px 12px 12px;
+  background: linear-gradient(
+    90deg,
+    #245c67,
+    #a9efc1 38%,
+    #56b79a 66%,
+    #1d4b58
+  );
+  box-shadow:
+    inset 1px 0 2px #f2ffe8aa,
+    inset -2px 0 3px #122f3f;
+}
+.character-primary-stat .character-stat-meter b {
+  position: absolute;
+  inset: 0 -18px;
+  z-index: 3;
+  text-shadow:
+    0 2px 3px #000,
+    1px 0 #000,
+    -1px 0 #000;
+  color: #fff4cc;
+  font-size: 23px;
+}
+.gear-hands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border-bottom: 1px solid #d3b37b88;
+  padding: 5px 2px 9px;
+  font-size: 13px;
+}
+.gear-hands span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gear-hands small {
+  color: #d4bc86;
+  font-weight: 700;
+}
+.physical-inventory {
+  display: grid;
+  grid-template-rows: repeat(var(--inventory-rows), minmax(0, 1fr));
+  min-height: 0;
+  flex: 1;
+}
+.physical-inventory .character-item {
+  grid-template-columns: 10px 42px minmax(0, 1fr);
+  font-size: clamp(14px, 1.5vw, 21px);
+  padding: 4px 6px;
+  min-height: 0;
+}
+.physical-inventory .item-icon {
+  width: 40px;
+  height: 40px;
+}
+.gear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gear-actions button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.character-pages:has(.physical-inventory) .character-item-details {
+  flex: none;
+  min-height: 108px;
+}
+@media (max-width: 899px) {
+  .character-primary-stat .character-stat-meter {
+    width: 36%;
+    min-height: 85px;
+  }
+  .gear-hands {
+    font-size: 11px;
+  }
+  .physical-inventory .character-item {
+    font-size: 14px;
+    grid-template-columns: 8px 32px minmax(0, 1fr);
+  }
+  .physical-inventory .item-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .gear-actions button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+}
+.trophy-collection {
+  width: min(1100px, 95vw);
+  max-width: 1100px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.trophy-collection header,
+.trophy-collection footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex: none;
+}
+.trophy-collection h2 {
+  margin: 0;
+}
+.trophy-collection h2 small {
+  font-size: 0.5em;
+  color: #cdbf9e;
+}
+.trophy-collection > p {
+  font-size: 13px;
+  color: #c9c5b3;
+}
+.trophy-grid {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 12px;
+  min-height: 0;
+  padding: 8px 3px;
+}
+.trophy-card {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  border: 1px solid #af95575c;
+  background: linear-gradient(120deg, #132321, #202c2a);
+  padding: 15px;
+  border-radius: 6px;
+}
+.trophy-card h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  color: #d1c4a1;
+}
+.trophy-card p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.trophy-card small {
+  display: block;
+  font-size: 11px;
+}
+.trophy-card.unlocked {
+  border-color: #d7b95c;
+  background: linear-gradient(120deg, #3c3920, #192c26);
+}
+.trophy-card.unlocked h3 {
+  color: #ffe0a0;
+}
+.trophy-medal {
+  flex: none;
+  font-size: 32px;
+  color: #9a998b;
+}
+.unlocked .trophy-medal {
+  color: #f3cf77;
+  text-shadow: 0 0 12px #ebb34266;
+}
+.trophy-card progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #bd9c52;
+}
+.trophy-collection footer {
+  padding-top: 12px;
+}
+.trophy-notice {
+  position: fixed;
+  z-index: 10000;
+  bottom: 22px;
+  right: 22px;
+  max-width: min(90vw, 420px);
+  padding: 16px 24px;
+  border: 1px solid #e3bf6b;
+  background: linear-gradient(120deg, #25322a, #3a311d);
+  color: #ffe7ac;
+  box-shadow: 0 4px 20px #0009;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trophy-notice {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .trophy-collection {
+    padding: 14px;
+  }
+  .trophy-grid {
+    grid-template-columns: 1fr;
+  }
+  .trophy-card {
+    padding: 10px;
+  }
+  .trophy-collection footer {
+    flex-wrap: wrap;
+  }
+}
+.trophy-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  font-size: 13px;
+  margin: 5px 0;
+}
+.trophy-filter select {
+  width: 180px;
+}
+.trophy-card {
+  --rarity: #b38a5d;
+  border-color: var(--rarity);
+}
+.trophy-card[data-rarity="silver"] {
+  --rarity: #b8c4c9;
+}
+.trophy-card[data-rarity="gold"] {
+  --rarity: #e6c65f;
+}
+.trophy-card[data-rarity="legendary"] {
+  --rarity: #cdb3f4;
+  background: linear-gradient(130deg, #40304b, #163a38);
+}
+.trophy-card.unlocked {
+  border-color: var(--rarity);
+}
+.trophy-illustration {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex: none;
+  border: 2px solid var(--rarity);
+  border-radius: 7px;
+}
+.trophy-card.locked .trophy-illustration {
+  filter: grayscale(0.8);
+  opacity: 0.65;
+}
+.trophy-card h3 {
+  font-size: 17px;
+}
+.trophy-card .trophy-rarity {
+  color: var(--rarity);
+  margin-bottom: 6px;
+}
+.trophy-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trophy-notice img {
+  flex: none;
+  border: 1px solid #d5b567;
+  border-radius: 5px;
+}
+.trophy-notice span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.trophy-notice small {
+  font-size: 11px;
+}

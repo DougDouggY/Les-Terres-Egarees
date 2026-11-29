@@ -1,3 +1,4 @@
+import { equippedShield } from "./gear";
 import type { Unit } from "./types";
 import { classes } from "../data/classes";
 import { baseBalance, rules } from "../data/balance";
@@ -18,6 +19,10 @@ export function baseOrigin(id: string): string {
   );
 }
 export function hasShield(u: Unit) {
+  if (u.equipment)
+    return (
+      !u.fortified && u.classId !== "pavise_crossbowman" && !!equippedShield(u)
+    );
   const visual =
     weaponCatalog[u.activeWeaponId ?? classes[u.classId ?? "raider"].starter[0]]
       ?.visual ?? "";

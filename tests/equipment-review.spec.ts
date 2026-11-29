@@ -53,7 +53,7 @@ test("butin du prologue : choix réel, validation et icônes séparées sans err
   const loot = page.locator("[data-camp-loot]");
   await expect(loot).toBeVisible();
   await expect(loot.locator('[data-item-icon="axe"]')).toBeVisible();
-  await expect(loot.locator('[data-item-icon="round_shield"]')).toBeVisible();
+  await expect(loot.locator('[data-item-icon="heater_shield"]')).toBeVisible();
   await loot.locator('input[value="0"]').check();
   await loot.getByRole("button", { name: "Valider", exact: true }).click();
   await expect(loot).toHaveCount(0);
@@ -63,13 +63,11 @@ test("butin du prologue : choix réel, validation et icônes séparées sans err
     .first()
     .click();
   await expect(
-    page.locator('.character-sheet [data-action="character-item-spare-0"]'),
-  ).toContainText("Hache");
+    page.locator('.physical-inventory [data-item-kind="axe"]'),
+  ).toHaveCount(2);
   await expect(
-    page.locator(
-      '.character-sheet [data-action="character-item-spare-0"] [data-item-icon="round_shield"]',
-    ),
-  ).toBeVisible();
+    page.locator('.physical-inventory [data-item-kind="round_shield"]'),
+  ).toHaveCount(1);
   expect(errors).toEqual([]);
-  await page.screenshot({ path: "artifacts/equipment-balance-inventory.png" });
+  await page.screenshot({ path: "artifacts/physical-loot-recovery.png" });
 });

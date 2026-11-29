@@ -1,3 +1,4 @@
+import { trophyEvent, playerTrophyUnit } from "./trophy-events";
 import {
   beginCampRound,
   campEncounter,
@@ -237,6 +238,13 @@ export function advance(s: Campaign) {
   if (campDownedEncounter(s)) {
     s.encounterContinuation = { actorId: current(s)?.id ?? "" };
     return;
+  }
+  const mover = current(s);
+  if (mover?.trophyMoveOrigin) {
+    const o = mover.trophyMoveOrigin;
+    if (playerTrophyUnit(mover) && (o.x !== mover.x || o.y !== mover.y))
+      trophyEvent(s, "moves");
+    delete mover.trophyMoveOrigin;
   }
   delete s.committedMove;
   finishActivationSkills(s);

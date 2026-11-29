@@ -56,6 +56,16 @@ export function inventoryIcon(
   };
   if (combined[id])
     return `<span class="item-icon-combined" aria-hidden="true" data-item-icon="${id}">${inventoryIcon(combined[id])}${inventoryIcon(`${broken ? "broken_" : ""}${shield}_shield`)}</span>`;
+  if (id === "druid_staff")
+    return inventoryIcon("healing_focus").replace(
+      'data-item-icon="healing_focus"',
+      'data-item-icon="druid_staff"',
+    );
+  if (id === "sorcerer_staff")
+    return inventoryIcon("spell").replace(
+      'data-item-icon="spell"',
+      'data-item-icon="sorcerer_staff"',
+    );
   const pos = inventoryIconPosition(id);
   const image = pos?.shield
     ? new URL("../assets/ui/inventory-shields.png", import.meta.url).href

@@ -1,3 +1,4 @@
+import { physicalItems, physicalInventory } from "./gear-inventory";
 import { inventoryIcon } from "./item-icons";
 import { unitPortrait } from "../game/portraits";
 import { portraitMarkup } from "./portraits";
@@ -113,6 +114,7 @@ export function classDescription(u: Unit) {
 }
 export type CharacterTab = "inventory" | "stats";
 export function characterItems(u: Unit) {
+  if (u.equipment) return physicalItems(u);
   return [
     ...(u.carriedWeapons ?? []).map((id) => ({
       id,
@@ -197,9 +199,11 @@ export function characterPage(
     );
     return (
       header +
-      `<div class="character-statistics liquid-statistics"><div class="character-primary-stats">${primary.map(([label, value, max, help]) => `<div class="character-primary-stat"><div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="height:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div>${tip(help, esc(label))}</div>`).join("")}</div><div class="character-secondary-stats">${secondary.map(([label, value, , help]) => `<div>${tip(help, esc(label))}<strong class="character-stat-number">${value}</strong></div>`).join("")}</div></div>`
+      `<div class="character-statistics liquid-statistics"><div class="character-primary-stats">${primary.map(([label, value, max, help]) => `<div class="character-primary-stat"><div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="--stat-fill:${Math.max(0, Math.min(100, (value / max) * 100))}%;height:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div>${tip(help, esc(label))}</div>`).join("")}</div><div class="character-secondary-stats">${secondary.map(([label, value, , help]) => `<div>${tip(help, esc(label))}<strong class="character-stat-number">${value}</strong></div>`).join("")}</div></div>`
     );
   }
+  if (u.equipment)
+    return header + physicalInventory(u, itemId, canManage, campaign);
   let details = '<p class="character-empty">Aucun objet transporté.</p>';
   if (chosen) {
     if (chosen.id === "bandages" || chosen.id.startsWith("bandages-"))

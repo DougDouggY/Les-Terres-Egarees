@@ -1,3 +1,4 @@
+import { namedRecruitPaths } from "../data/recruit-paths";
 import { beginChapterTwo } from "./chapter2";
 import { ensurePortraits } from "./portraits";
 import { generateStatistics } from "./progression";
@@ -124,7 +125,7 @@ export function beginForestChapter(s: Campaign) {
       x,
       y,
       "male",
-      cls === "squire" ? ["man_at_arms", "spearman"] : undefined,
+      cls === "squire" ? [...namedRecruitPaths.geraud.choices] : undefined,
     );
     generateStatistics(u, {
       role:

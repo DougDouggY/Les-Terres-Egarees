@@ -1,3 +1,15 @@
+import {
+  trophyEvent,
+  playerTrophyUnit,
+  recordCombatTrophies,
+} from "./trophy-events";
+import {
+  gearCanAttack,
+  gearAttackItem,
+  equippedShield,
+  applyGearWear,
+  type GearWear,
+} from "./gear";
 import { breakCarriedWeapon } from "./equipment";
 import {
   equipmentRulesEnabled,
@@ -29,6 +41,7 @@ export function effectiveAgility(u: Unit) {
   return Math.max(0, u.agility - (activeWeapon(u).agilityPenalty ?? 0));
 }
 export function offensiveReady(u: Unit) {
+  if (u.equipment) return gearCanAttack(u);
   const w = activeWeapon(u);
   return !u.campUnarmed && w.category !== "healing";
 }
@@ -171,6 +184,7 @@ export function forecast(
 }
 export type Strike = {
   applied?: boolean;
+  gearWear?: GearWear[];
   shieldWear?: { before: number; after: number; broken: boolean };
   campWear?: {
     weapon: string;
@@ -216,6 +230,11 @@ function resultBuilder(s: Campaign) {
     groupSerial = 0,
     counterSpent = false,
     counterPlan: Plan | undefined;
+  const projected = new Map(
+    s.units
+      .filter((u) => u.equipment)
+      .map((u) => [u.id, { ...u, equipment: structuredClone(u.equipment) }]),
+  );
   const broken = new Set<string>();
   const wear = new Map<string, number>();
   const shieldWearUses = new Map<string, number>();
@@ -246,9 +265,14 @@ function resultBuilder(s: Campaign) {
     );
     const b = protector ?? requested;
     if (!alive(a) || !alive(b) || broken.has(a.id)) return;
+    const pa = projected.get(a.id) ?? a,
+      pb = projected.get(b.id) ?? b;
+    const physicalWeapon = gearAttackItem(pa, weaponIndex ?? 0);
+    if (pa.equipment && !pa.bearForm && (!physicalWeapon || !gearCanAttack(pa)))
+      return;
     const p = forecast(
-      a,
-      brokenShields.has(b.id) ? { ...b, shieldBroken: true } : b,
+      pa,
+      brokenShields.has(b.id) ? { ...pb, shieldBroken: true } : pb,
       s,
       { counter, charge: !charged.has(a.id) },
     );
@@ -262,7 +286,11 @@ function resultBuilder(s: Campaign) {
     const after = Math.max(0, hp.get(b.id)! - damage);
     hp.set(b.id, after);
     let campWear: Strike["campWear"];
-    if (equipmentRulesEnabled(s) && activeWeapon(a).id !== "claws") {
+    if (
+      !a.equipment &&
+      equipmentRulesEnabled(s) &&
+      activeWeapon(a).id !== "claws"
+    ) {
       const weapon = activeWeapon(a).id,
         k = a.id + ":" + weapon;
       const before = wear.get(k) ?? a.campWeaponUses?.[weapon] ?? 0;
@@ -273,6 +301,7 @@ function resultBuilder(s: Campaign) {
     }
     let shieldWear: Strike["shieldWear"];
     if (
+      !b.equipment &&
       equipmentRulesEnabled(s) &&
       hit &&
       hasShield(b) &&
@@ -284,7 +313,26 @@ function resultBuilder(s: Campaign) {
       if (breaks) brokenShields.add(b.id);
       shieldWear = { before, after: before + 1, broken: breaks };
     }
+    const gearWear: GearWear[] = [];
+    const wearItem = (
+      unit: Unit,
+      item: import("./gear").GearItem | undefined,
+    ) => {
+      if (!item || !equipmentRulesEnabled(s)) return;
+      const event = {
+        unit: unit.id,
+        key: item.key,
+        before: item.uses,
+        after: item.uses + 1,
+        broken: randomEquipmentPercent(s) < campBreakChance(item.uses),
+      };
+      gearWear.push(event);
+      applyGearWear(unit, event);
+    };
+    wearItem(pa, physicalWeapon);
+    if (hit) wearItem(pb, equippedShield(pb));
     result.strikes.push({
+      ...(gearWear.length ? { gearWear } : {}),
       shieldWear,
       campWear,
       attacker: a.id,
@@ -313,7 +361,7 @@ function resultBuilder(s: Campaign) {
       distance(a, b) === 1 &&
       !parryReplies.has(b.id) &&
       alive(b) &&
-      canAttack(b, a)
+      canAttack(pb, pa)
     ) {
       parryReplies.add(b.id);
       // Immediate parry retaliation is independent of the normal defender turn.
@@ -337,7 +385,12 @@ function resultBuilder(s: Campaign) {
         { length: activeWeapon(a).attacks },
         (_, weapon) => ({
           id: serial++,
-          weapon,
+          weapon:
+            a.equipment &&
+            !a.bearForm &&
+            !gearAttackItem(projected.get(a.id) ?? a, 0)
+              ? 1
+              : weapon,
           critical: randomPercent(s) < forecast(a, b, s).crit,
         }),
       ),
@@ -471,6 +524,24 @@ export function applyStrike(s: Campaign, strike: Strike) {
     if (strike.applied) return;
     strike.applied = true;
     const before = u.hp;
+    for (const wear of strike.gearWear ?? []) {
+      const unit = s.units.find((u) => u.id === wear.unit);
+      if (!unit) continue;
+      const item = unit.equipment?.items.find((i) => i.key === wear.key);
+      applyGearWear(unit, wear);
+      if (wear.broken && playerTrophyUnit(unit))
+        trophyEvent(
+          s,
+          item?.id.includes("shield") ? "shield-break" : "weapon-break",
+          1,
+          unit.owner,
+        );
+      if (wear.broken)
+        log(
+          s,
+          `${unit.name} : ${item?.id.includes("shield") ? "le bouclier" : "l’arme"} se brise !`,
+        );
+    }
     if (strike.shieldWear) {
       u.shieldUses = strike.shieldWear.after;
       if (strike.shieldWear.broken) {
@@ -491,7 +562,10 @@ export function applyStrike(s: Campaign, strike: Strike) {
     }
     u.hp = strike.hpAfter;
     if (before > 0 && u.hp <= 0) markCampDowned(s, u);
-    if (before > 0 && u.hp <= 0) rollCampSalvage(s, a, u);
+    if (before > 0 && u.hp <= 0) {
+      rollCampSalvage(s, a, u);
+    }
+    recordCombatTrophies(s, a, u, strike, before);
     notifyEnemyDamage(s, u, before);
   }
 }
@@ -508,6 +582,7 @@ export function applyXp(s: Campaign, b: Battle) {
     while (u.xp >= 100 && u.level < unitClass(u).maxLevel) {
       u.xp -= 100;
       const gains = gainLevel(s, u);
+      if (playerTrophyUnit(u)) trophyEvent(s, "levelups", 1, u.owner);
       b.levelGains[u.id] = Object.fromEntries(
         Object.entries(gains).map(([key, value]) => [
           key,

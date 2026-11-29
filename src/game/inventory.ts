@@ -1,3 +1,4 @@
+import { trophyEvent, playerTrophyUnit } from "./trophy-events";
 import { rules } from "../data/balance";
 import type { Campaign, Unit } from "./types";
 import { log } from "./campaign";
@@ -24,7 +25,13 @@ export function heal(s: Campaign, u: Unit, target: Unit = u) {
   if (!canUseBandage(s, u, target)) throw Error("Aucun soin possible");
   u.potions--;
   const restored = Math.min(rules.bandageHeal, target.maxHp - target.hp);
+  const wasOne = target.hp === 1;
   target.hp += restored;
+  if (playerTrophyUnit(u)) {
+    trophyEvent(s, "bandages", 1, u.owner);
+    if (wasOne) trophyEvent(s, "last-second-heal", 1, u.owner);
+    trophyEvent(s, "healing-hp", restored, u.owner);
+  }
   log(
     s,
     `${u.name} utilise un bandage sur ${target.name} et restaure ${restored} PV.`,

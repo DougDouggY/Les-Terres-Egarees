@@ -48,3 +48,9 @@ export * from "./game/prologue-search";
 export * from "./game/prologue-meeting";
 
 export * from "./game/equipment-balance";
+
+export * from "./game/gear";
+
+export * from "./game/trophy-events";
+
+export * from "./game/gear-condition";

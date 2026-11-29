@@ -1,3 +1,4 @@
+import { setGearHand } from "./gear";
 import { hasShield } from "./progression";
 import type { Campaign, Unit } from "./types";
 import {
@@ -21,6 +22,29 @@ export function requireOwnTurn(s: Campaign, u: Unit) {
 }
 export function equipWeapon(s: Campaign, u: Unit, id: string) {
   requireOwnTurn(s, u);
+  if (u.equipment) {
+    const item = u.equipment.items.find(
+      (i) =>
+        i.key === id ||
+        i.id ===
+          (
+            {
+              axe_shield: "axe",
+              sword_shield: "sword",
+              lance_shield: "lance",
+              twin_axes: "axe",
+              twin_swords: "sword",
+              spell: "sorcerer_staff",
+              healing_focus: "druid_staff",
+            } as Record<string, string>
+          )[id] ||
+        i.id === id,
+    );
+    if (!item) throw Error("Objet non transporté");
+    setGearHand(u, item.key);
+    discoverUnit(s, u, true);
+    return;
+  }
   if (
     !id.startsWith("spare-") &&
     (!u.carriedWeapons?.includes(id) || !compatibleWeapon(u, id))
