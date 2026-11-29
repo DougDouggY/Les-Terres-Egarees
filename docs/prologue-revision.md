@@ -7,7 +7,7 @@
 - La rencontre exige une ligne de vue réelle et une portée de vision suffisante entre deux unités vivantes des factions opposées. La proximité des ruines ne suffit plus. Elle peut survenir ailleurs.
 - Les interlocuteurs sont les unités qui se voient, pas obligatoirement les héros. Leurs identifiants, les trajets et la résolution du sauvetage sont conservés dans la sauvegarde.
 - L’avertissement précède l’arrivée du portrait du Sans-Repos. Le clic déclenche ensuite le sauvetage : sortie de la ruine, trajet case par case, approche du sauveteur, impact lumineux et secousse. Le sauveteur garde sa nouvelle case. Les autres alliés restent en place.
-- Cinq sentinelles de niveau 2–3 sortent successivement des ruines, puis participent au combat. L’ordre déjà joué dans l’initiative est conservé, et la fusion ne les ajoute pas deux fois.
+- Cinq sentinelles de niveau 2–3 sortent successivement des ruines, puis participent au combat. Elles se placent dans le rayon de cinq cases qui bloque la préparation de l’entrée : la défense ne peut pas être ignorée immédiatement. L’ordre déjà joué dans l’initiative est conservé, et la fusion ne les ajoute pas deux fois.
 - Toutes les unités alliées non invoquées peuvent préparer l’entrée de leur équipe depuis la porte ou les trois cases de devant. Il faut toujours sécuriser les abords. Déplacer un autre membre de l’équipe n’annule plus cette préparation.
 - Un déplacement qui découvre un ennemi est engagé ; le clic droit ne peut pas restaurer l’ancienne position. Les déplacements interrompus par un obstacle ou ennemi caché restent également engagés.
 

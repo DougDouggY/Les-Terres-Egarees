@@ -82,7 +82,7 @@ export function spawnSanctuaryGuards(s: Campaign) {
         (c) =>
           c.walk &&
           !at(s, c.x, c.y) &&
-          distance(c, village.entry) <= 6 &&
+          distance(c, village.entry) <= 5 &&
           c.y >= village.entry.y,
       )
       .map((c) => ({ c, route: cinematicRoute(s, village.entry, c) }))

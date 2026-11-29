@@ -81,7 +81,7 @@ test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, 
   assert.ok(
     guards.every(
       (g) =>
-        E.distance(g, E.village.entry) <= 6 && g.level >= 2 && g.level <= 3,
+        E.distance(g, E.village.entry) <= 5 && g.level >= 2 && g.level <= 3,
     ),
   );
   for (const g of guards) {

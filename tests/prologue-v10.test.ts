@@ -171,6 +171,18 @@ test("rencontre : compagnons réellement visibles, trajets adjacents, sauvegarde
   assert.equal(guards.length, 5);
   assert.ok(guards.every((u) => u.level === 2 || u.level === 3));
   assert.equal(new Set(guards.map((u) => E.key(u.x, u.y))).size, 5);
+  assert.ok(guards.every((u) => E.distance(u, E.village.entry) <= 5));
+  E.merge(s);
+  for (const u of s.units)
+    if (u.owner === 0 && !u.id.startsWith("sanctuary-")) u.hp = 0;
+  Object.assign(n, { x: E.village.entry.x, y: E.village.entry.y + 1 });
+  s.common = { round: 1, index: 0, queue: [n.id] };
+  s.active = 1;
+  assert.equal(
+    E.canPrepareEntry(s, n),
+    false,
+    "les sentinelles empêchent de contourner la défense des ruines",
+  );
 });
 test("rencontre : aucune détection à travers une paroi opaque", () => {
   const s = E.createCampaign(["north", "knight"]);
