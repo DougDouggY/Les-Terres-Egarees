@@ -3,6 +3,7 @@
 ## Équipements
 
 - Les armes et les boucliers sont des objets physiques distincts, identifiés individuellement. Un Pillard transporte une hache, une épée et un bouclier rond ; un Homme d’armes transporte une épée et un écu.
+- Les objets équipés sont signalés par un fond coloré translucide et la mention « Équipé », sans en-tête Main 1/Main 2. Une arme utilisable ne peut pas être rangée. Jeter la dernière arme utilisable demande confirmation ; une arme de réserve compatible est équipée automatiquement si disponible. Une unité réellement sans arme reste sans arme.
 - Deux mains équipables. Les armes à deux mains, arcs, arbalètes et bâtons occupent les deux mains, mais une seule place d’inventaire. Une classe à double arme possède deux objets distincts ; les autres classes ne peuvent pas équiper une seconde arme.
 - Un seul bâton de druide (soins) ou de sorcier/sorcière (attaques et soins selon les capacités de la classe). Attaque et soin utilisent le même compteur. Les bâtons sont récupérables, notamment dans les réserves du camp du chapitre II.
 - Usure indépendante pour chaque objet, y compris les armes identiques. Un bouclier brisé ne permet plus de parer. Le dernier bouclier brisé ne peut être jeté avant d’en posséder un autre.
@@ -50,10 +51,10 @@ La réinitialisation demande une confirmation, efface les trophées, dates et co
 - L’adaptateur coopératif actuel ne fournit pas de partenaire humain stable ni de véritables sessions réseau. Les six trophées coopératifs correspondants sont donc préparés, non attribués. La séparation des compteurs par propriétaire est testée, sans prétendre à une session en ligne à deux.
 - Les trophées dépendant de la conclusion, de la sœur de Maëlys, du jeune Viking nommé, de tous les recrutements facultatifs, des villages officiels ou des futures missions ne disposent d’aucun faux déclencheur. Le catalogue détaille les motifs.
 - Le légendaire ne demande que les trophées activés dans cette version. L’ajout futur de trophées ne retire jamais une récompense déjà obtenue.
-- Les illustrations définitives attendent les images du joueur. Les emplacements 256 × 256, les deux illustrations temporaires et les cadres de rareté sont prêts.
+- Les 84 logos sont générés dans six planches transparentes. Les séries Sans-Repos, Royaume et Écorcheurs montrent des accumulations de crânes, casques et haches. Chaque trophée caché présente la silhouette noire de son propre logo et un point d’interrogation. Le manifeste `src/assets/trophies/illustrations.json` décrit chaque case ; les fichiers individuels 256 × 256 restent prioritaires pour un remplacement futur.
 
 ## Vérifications et fichiers
 
 Les tests couvrent les classes et les deux sexes, les mains, les objets identiques, les soins, la casse, les sauvegardes, les promotions, les seuils et accords d’usure, les séries de combat, les carrières de novices, les conditions spéciales, l’attribution aux propriétaires, la persistance, les filtres et le reset. Les tests de navigateur vérifient les interfaces et les deux créations de personnages. Ils ne remplacent pas une aventure complète d’équilibrage.
 
-Principaux ajouts : `src/game/gear.ts`, `gear-condition.ts`, `trophy-events.ts`, `src/data/trophies.ts`, `recruit-paths.ts`, `src/profile/trophies.ts`, `src/ui/gear-inventory.ts`, `trophies.ts`, `trophy-art.ts`, le cadre des jauges et les illustrations temporaires. Intégration dans les équipements, combats, soins, recrutements, promotions, sauvegardes, création et menus existants. Aucun terrain ni dialogue du scénario n’a été modifié.
+Principaux ajouts : `src/game/gear.ts`, `gear-condition.ts`, `trophy-events.ts`, `src/data/trophies.ts`, `recruit-paths.ts`, `src/profile/trophies.ts`, `src/ui/gear-inventory.ts`, `trophies.ts`, `trophy-art.ts`, le cadre des jauges et les six planches de trophées. Intégration dans les équipements, combats, soins, recrutements, promotions, sauvegardes, création et menus existants. Aucun terrain ni dialogue du scénario n’a été modifié.

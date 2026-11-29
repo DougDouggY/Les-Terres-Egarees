@@ -295,3 +295,44 @@ test("évolution : arme choisie du Pillard conservée, arme d’entraînement re
   assert.equal(E.gearHand(u, 0)!.id, "sword");
   assert.ok(u.equipment!.items.some((i) => i.id === "training_sword"));
 });
+
+test("impossible de ranger une arme utilisable, un remplacement reste possible", () => {
+  const { a } = setup();
+  const weapon = E.gearHand(a, 0)!;
+  const before = structuredClone(a.equipment);
+  assert.throws(() => E.stowGear(a, weapon.key), /rester équipée/);
+  assert.deepEqual(a.equipment, before);
+  const sword = a.equipment!.items.find((i) => i.id === "sword")!;
+  E.setGearHand(a, sword.key);
+  assert.equal(E.gearHand(a, 0)!.key, sword.key);
+});
+test("jeter la dernière arme requiert une confirmation explicite, même pour un bâton", () => {
+  for (const cls of ["nordic_blade", "shaman", "hunter"]) {
+    const { a } = setup(cls),
+      weapon = E.gearHand(a, 0)!;
+    const before = structuredClone(a.equipment);
+    assert.equal(E.discardNeedsUnarmedConfirmation(a, weapon.key), true);
+    assert.throws(() => E.discardGear(a, weapon.key), /Confirmez/);
+    assert.deepEqual(a.equipment, before);
+    E.discardGear(a, weapon.key, true);
+    assert.equal(a.campUnarmed, true);
+    assert.equal(E.usableGearWeapons(a).length, 0);
+    assert.equal(a.equipment!.items.length, 0);
+  }
+});
+test("une arme de remplacement disponible est équipée automatiquement après un abandon ou un ancien rangement", () => {
+  const { s, a } = setup();
+  const axe = E.gearHand(a, 0)!,
+    sword = a.equipment!.items.find((i) => i.id === "sword")!;
+  assert.equal(E.discardNeedsUnarmedConfirmation(a, axe.key), false);
+  E.discardGear(a, axe.key);
+  assert.equal(E.gearHand(a, 0)!.key, sword.key);
+  assert.equal(a.campUnarmed, false);
+  a.equipment!.hands = [null, null];
+  E.upgradeCampaignEquipment(s);
+  assert.equal(E.gearHand(a, 0)!.key, sword.key);
+  sword.broken = true;
+  a.equipment!.hands = [null, null];
+  E.upgradeCampaignEquipment(s);
+  assert.equal(E.usableGearWeapons(a).length, 0);
+});

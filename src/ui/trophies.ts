@@ -1,4 +1,4 @@
-import { trophyArt, rarityNames } from "./trophy-art";
+import { trophyIcon, rarityNames } from "./trophy-art";
 import { trophyDefinitions } from "../data/trophies";
 import { TrophyStore } from "../profile/trophies";
 const esc = (s: string) =>
@@ -27,7 +27,7 @@ export function openTrophies(root: HTMLElement, store: TrophyStore) {
         .map((t) => {
           const unlocked = !!p.unlocked[t.id],
             secret = t.hidden && !unlocked;
-          return `<article class="trophy-card ${unlocked ? "unlocked" : "locked"}" data-rarity="${t.rarity}" ${secret ? 'data-secret="true"' : `data-trophy-id="${t.id}"`}><img class="trophy-illustration" src="${trophyArt(t, secret)}" alt="" width="64" height="64" loading="lazy"><div><h3>${esc(secret ? "Trophée caché" : t.title)}</h3>${secret ? "" : `<small class="trophy-rarity">${rarityNames[t.rarity]}${!t.available ? " · À venir" : ""}</small>`}<p>${esc(secret ? "Poursuivez l’aventure pour découvrir ce trophée." : t.description)}</p>${secret ? "" : unlocked ? `<small>Débloqué le ${new Date(p.unlocked[t.id]).toLocaleDateString("fr-FR")}</small>` : `<progress max="${t.target}" value="${Math.min(t.target, p.totals[t.counter] ?? 0)}" aria-label="${esc(t.title)}"></progress><small>${Math.min(t.target, p.totals[t.counter] ?? 0)} / ${t.target}</small>`}</div></article>`;
+          return `<article class="trophy-card ${unlocked ? "unlocked" : "locked"}" data-rarity="${t.rarity}" ${secret ? 'data-secret="true"' : `data-trophy-id="${t.id}"`}>${trophyIcon(t, secret)}<div><h3>${esc(secret ? "Trophée caché" : t.title)}</h3>${secret ? "" : `<small class="trophy-rarity">${rarityNames[t.rarity]}${!t.available ? " · À venir" : ""}</small>`}<p>${esc(secret ? "Poursuivez l’aventure pour découvrir ce trophée." : t.description)}</p>${secret ? "" : unlocked ? `<small>Débloqué le ${new Date(p.unlocked[t.id]).toLocaleDateString("fr-FR")}</small>` : `<progress max="${t.target}" value="${Math.min(t.target, p.totals[t.counter] ?? 0)}" aria-label="${esc(t.title)}"></progress><small>${Math.min(t.target, p.totals[t.counter] ?? 0)} / ${t.target}</small>`}</div></article>`;
         })
         .join(
           "",
@@ -97,7 +97,7 @@ function nextNotification() {
   box.className = "trophy-notice";
   box.dataset.rarity = t.rarity;
   box.setAttribute("role", "status");
-  box.innerHTML = `<img src="${trophyArt(t)}" alt="" width="52" height="52"><span><small>Trophée obtenu · ${rarityNames[t.rarity]}</small><strong>${esc(t.title)}</strong></span>`;
+  box.innerHTML = `${trophyIcon(t, false, 52)}<span><small>Trophée obtenu · ${rarityNames[t.rarity]}</small><strong>${esc(t.title)}</strong></span>`;
   document.body.append(box);
   setTimeout(() => {
     box.remove();

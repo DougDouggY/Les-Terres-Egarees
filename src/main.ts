@@ -3304,8 +3304,47 @@ app.addEventListener("click", async (e) => {
         E.setGearHand(u, key, Number(hand) as 0 | 1);
       } else if (action.startsWith("gear-stow-"))
         E.stowGear(u, action.slice(10));
-      else if (action.startsWith("gear-discard-"))
-        E.discardGear(u, action.slice(13));
+      else if (action.startsWith("gear-discard-")) {
+        const key = action.slice(13);
+        if (E.discardNeedsUnarmedConfirmation(u, key)) {
+          const ownerState = state,
+            modal = document.createElement("div");
+          modal.className = "modal-back gear-discard-confirm";
+          modal.innerHTML = `<section class="modal" role="alertdialog" aria-modal="true" aria-label="Jeter la dernière arme"><h2>Jeter cette arme ?</h2><p>${esc(u.name)} n’aura plus d’arme utilisable. Êtes-vous sûr ?</p><button data-discard-cancel>Annuler</button><button data-discard-confirm>Jeter quand même</button></section>`;
+          modal.querySelector<HTMLButtonElement>(
+            "[data-discard-cancel]",
+          )!.onclick = () => modal.remove();
+          modal.querySelector<HTMLButtonElement>(
+            "[data-discard-confirm]",
+          )!.onclick = () => {
+            try {
+              if (
+                state !== ownerState ||
+                busy ||
+                E.current(state)?.id !== u.id ||
+                !E.controlsOwner(u.owner)
+              )
+                throw Error(
+                  "L’activation a changé. Sélectionnez à nouveau l’unité.",
+                );
+              E.requireOwnTurn(state, u);
+              E.discardGear(u, key, true);
+              modal.remove();
+              aim = null;
+              battleUI();
+            } catch (error) {
+              modal.remove();
+              toast((error as Error).message);
+            }
+          };
+          app.append(modal);
+          modal
+            .querySelector<HTMLButtonElement>("[data-discard-cancel]")!
+            .focus();
+          return;
+        }
+        E.discardGear(u, key);
+      }
       aim = null;
       battleUI();
     } catch (error) {

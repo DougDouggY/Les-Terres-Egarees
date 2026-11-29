@@ -4,6 +4,7 @@ export default defineConfig({
   ...base,
   testMatch: [
     "equipment-trophies.spec.ts",
+    "inventory-logos.spec.ts",
     "equipment-review.spec.ts",
     "interface-review.spec.ts",
     "introduction.spec.ts",

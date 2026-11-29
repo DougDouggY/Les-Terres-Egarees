@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "atlases": {
+    "factions": {
+      "file": "trophy-atlas-factions.png",
+      "columns": 4,
+      "rows": 4
+    },
+    "story": {
+      "file": "trophy-atlas-story.png",
+      "columns": 4,
+      "rows": 4
+    },
+    "progression": {
+      "file": "trophy-atlas-progression.png",
+      "columns": 4,
+      "rows": 4
+    },
+    "evolutions": {
+      "file": "trophy-atlas-evolutions.png",
+      "columns": 4,
+      "rows": 4
+    },
+    "exploration": {
+      "file": "trophy-atlas-exploration.png",
+      "columns": 4,
+      "rows": 4
+    },
+    "legends": {
+      "file": "trophy-atlas-legends.png",
+      "columns": 2,
+      "rows": 2
+    }
+  },
+  "icons": {
+    "kills-sans-10": {
+      "atlas": "factions",
+      "column": 0,
+      "row": 0
+    },
+    "kills-sans-100": {
+      "atlas": "factions",
+      "column": 1,
+      "row": 0
+    },
+    "kills-sans-500": {
+      "atlas": "factions",
+      "column": 2,
+      "row": 0
+    },
+    "kills-sans-1000": {
+      "atlas": "factions",
+      "column": 3,
+      "row": 0
+    },
+    "kills-kingdom-10": {
+      "atlas": "factions",
+      "column": 0,
+      "row": 1
+    },
+    "kills-kingdom-100": {
+      "atlas": "factions",
+      "column": 1,
+      "row": 1
+    },
+    "kills-kingdom-500": {
+      "atlas": "factions",
+      "column": 2,
+      "row": 1
+    },
+    "kills-kingdom-1000": {
+      "atlas": "factions",
+      "column": 3,
+      "row": 1
+    },
+    "kills-ecorcheurs-10": {
+      "atlas": "factions",
+      "column": 0,
+      "row": 2
+    },
+    "kills-ecorcheurs-100": {
+      "atlas": "factions",
+      "column": 1,
+      "row": 2
+    },
+    "kills-ecorcheurs-500": {
+      "atlas": "factions",
+      "column": 2,
+      "row": 2
+    },
+    "kills-ecorcheurs-1000": {
+      "atlas": "factions",
+      "column": 3,
+      "row": 2
+    },
+    "critical": {
+      "atlas": "factions",
+      "column": 0,
+      "row": 3
+    },
+    "triple-dodge": {
+      "atlas": "factions",
+      "column": 1,
+      "row": 3
+    },
+    "triple-parry": {
+      "atlas": "factions",
+      "column": 2,
+      "row": 3
+    },
+    "goliath": {
+      "atlas": "factions",
+      "column": 3,
+      "row": 3
+    },
+    "storm-drakkar": {
+      "atlas": "story",
+      "column": 0,
+      "row": 0
+    },
+    "storm-convoy": {
+      "atlas": "story",
+      "column": 1,
+      "row": 0
+    },
+    "our-home": {
+      "atlas": "story",
+      "column": 2,
+      "row": 0
+    },
+    "story-end": {
+      "atlas": "story",
+      "column": 3,
+      "row": 0
+    },
+    "geraud": {
+      "atlas": "story",
+      "column": 0,
+      "row": 1
+    },
+    "past-blood": {
+      "atlas": "story",
+      "column": 1,
+      "row": 1
+    },
+    "sister": {
+      "atlas": "story",
+      "column": 2,
+      "row": 1
+    },
+    "geraud-legend": {
+      "atlas": "story",
+      "column": 3,
+      "row": 1
+    },
+    "north-heir": {
+      "atlas": "story",
+      "column": 0,
+      "row": 2
+    },
+    "hostile-recruit": {
+      "atlas": "story",
+      "column": 1,
+      "row": 2
+    },
+    "all-recruits": {
+      "atlas": "story",
+      "column": 2,
+      "row": 2
+    },
+    "one-hp": {
+      "atlas": "story",
+      "column": 3,
+      "row": 2
+    },
+    "lucky-hit": {
+      "atlas": "story",
+      "column": 0,
+      "row": 3
+    },
+    "unlucky-miss": {
+      "atlas": "story",
+      "column": 1,
+      "row": 3
+    },
+    "solo-five": {
+      "atlas": "story",
+      "column": 2,
+      "row": 3
+    },
+    "last-second-heal": {
+      "atlas": "story",
+      "column": 3,
+      "row": 3
+    },
+    "iron-defense": {
+      "atlas": "progression",
+      "column": 0,
+      "row": 0
+    },
+    "five-perfect": {
+      "atlas": "progression",
+      "column": 1,
+      "row": 0
+    },
+    "levelups": {
+      "atlas": "progression",
+      "column": 2,
+      "row": 0
+    },
+    "level-ten": {
+      "atlas": "progression",
+      "column": 3,
+      "row": 0
+    },
+    "base-twenty": {
+      "atlas": "progression",
+      "column": 0,
+      "row": 1
+    },
+    "base-promotion": {
+      "atlas": "progression",
+      "column": 1,
+      "row": 1
+    },
+    "novice-promotion": {
+      "atlas": "progression",
+      "column": 2,
+      "row": 1
+    },
+    "advanced-twenty": {
+      "atlas": "progression",
+      "column": 3,
+      "row": 1
+    },
+    "evolution-north_warrior-berserker": {
+      "atlas": "progression",
+      "column": 0,
+      "row": 2
+    },
+    "evolution-north_warrior-ironbreaker": {
+      "atlas": "progression",
+      "column": 1,
+      "row": 2
+    },
+    "evolution-raider-huscarl": {
+      "atlas": "progression",
+      "column": 2,
+      "row": 2
+    },
+    "evolution-raider-clan_healer": {
+      "atlas": "progression",
+      "column": 3,
+      "row": 2
+    },
+    "evolution-nordic_blade-drengr": {
+      "atlas": "progression",
+      "column": 0,
+      "row": 3
+    },
+    "evolution-nordic_blade-honor_guard": {
+      "atlas": "progression",
+      "column": 1,
+      "row": 3
+    },
+    "evolution-hunter-master_hunter": {
+      "atlas": "progression",
+      "column": 2,
+      "row": 3
+    },
+    "evolution-hunter-tracker": {
+      "atlas": "progression",
+      "column": 3,
+      "row": 3
+    },
+    "evolution-shaman-volva": {
+      "atlas": "evolutions",
+      "column": 0,
+      "row": 0
+    },
+    "evolution-shaman-hamrammr": {
+      "atlas": "evolutions",
+      "column": 1,
+      "row": 0
+    },
+    "evolution-man_at_arms-guard_knight": {
+      "atlas": "evolutions",
+      "column": 2,
+      "row": 0
+    },
+    "evolution-man_at_arms-cavalry": {
+      "atlas": "evolutions",
+      "column": 3,
+      "row": 0
+    },
+    "evolution-spearman-royal_guard": {
+      "atlas": "evolutions",
+      "column": 0,
+      "row": 1
+    },
+    "evolution-spearman-mounted_spearman": {
+      "atlas": "evolutions",
+      "column": 1,
+      "row": 1
+    },
+    "evolution-spearman-standard_bearer": {
+      "atlas": "evolutions",
+      "column": 2,
+      "row": 1
+    },
+    "evolution-crossbowman-ranger": {
+      "atlas": "evolutions",
+      "column": 3,
+      "row": 1
+    },
+    "evolution-crossbowman-pavise_crossbowman": {
+      "atlas": "evolutions",
+      "column": 0,
+      "row": 2
+    },
+    "evolution-swordsman-duelist": {
+      "atlas": "evolutions",
+      "column": 1,
+      "row": 2
+    },
+    "evolution-swordsman-executioner": {
+      "atlas": "evolutions",
+      "column": 2,
+      "row": 2
+    },
+    "evolution-sorcerer-necromancer": {
+      "atlas": "evolutions",
+      "column": 3,
+      "row": 2
+    },
+    "evolution-sorcerer-archmage": {
+      "atlas": "evolutions",
+      "column": 0,
+      "row": 3
+    },
+    "evolution-squire-man_at_arms": {
+      "atlas": "evolutions",
+      "column": 1,
+      "row": 3
+    },
+    "evolution-squire-spearman": {
+      "atlas": "evolutions",
+      "column": 2,
+      "row": 3
+    },
+    "all-paths": {
+      "atlas": "evolutions",
+      "column": 3,
+      "row": 3
+    },
+    "wreck": {
+      "atlas": "exploration",
+      "column": 0,
+      "row": 0
+    },
+    "salvage-1": {
+      "atlas": "exploration",
+      "column": 1,
+      "row": 0
+    },
+    "salvage-50": {
+      "atlas": "exploration",
+      "column": 2,
+      "row": 0
+    },
+    "weapon-break": {
+      "atlas": "exploration",
+      "column": 3,
+      "row": 0
+    },
+    "village": {
+      "atlas": "exploration",
+      "column": 0,
+      "row": 1
+    },
+    "scrap-dealer": {
+      "atlas": "exploration",
+      "column": 1,
+      "row": 1
+    },
+    "first-loss": {
+      "atlas": "exploration",
+      "column": 2,
+      "row": 1
+    },
+    "veteran-loss": {
+      "atlas": "exploration",
+      "column": 3,
+      "row": 1
+    },
+    "costly-victory": {
+      "atlas": "exploration",
+      "column": 0,
+      "row": 2
+    },
+    "all-survive": {
+      "atlas": "exploration",
+      "column": 1,
+      "row": 2
+    },
+    "human-sessions": {
+      "atlas": "exploration",
+      "column": 2,
+      "row": 2
+    },
+    "coop-heal": {
+      "atlas": "exploration",
+      "column": 3,
+      "row": 2
+    },
+    "coop-finish": {
+      "atlas": "exploration",
+      "column": 0,
+      "row": 3
+    },
+    "coop-rescue": {
+      "atlas": "exploration",
+      "column": 1,
+      "row": 3
+    },
+    "coop-wins": {
+      "atlas": "exploration",
+      "column": 2,
+      "row": 3
+    },
+    "coop-end": {
+      "atlas": "exploration",
+      "column": 3,
+      "row": 3
+    },
+    "two-destinies": {
+      "atlas": "legends",
+      "column": 0,
+      "row": 0
+    },
+    "prison-burned": {
+      "atlas": "legends",
+      "column": 1,
+      "row": 0
+    },
+    "ally-fallen": {
+      "atlas": "legends",
+      "column": 0,
+      "row": 1
+    },
+    "legend": {
+      "atlas": "legends",
+      "column": 1,
+      "row": 1
+    }
+  }
+}

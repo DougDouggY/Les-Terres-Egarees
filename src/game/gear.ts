@@ -241,10 +241,40 @@ export function setGearHand(u: Unit, key: string, hand: 0 | 1 = 0) {
   }
   syncGear(u);
 }
-export function stowGear(u: Unit, key: string) {
+function clearGearHands(u: Unit, key: string) {
   const g = u.equipment!;
   g.hands = g.hands.map((k) => (k === key ? null : k)) as Gear["hands"];
+}
+export function availableGearWeapons(u: Unit) {
+  return (u.equipment?.items ?? []).filter(
+    (i) =>
+      !i.broken &&
+      !isShieldItem(i.id) &&
+      !!physicalWeapon(i.id) &&
+      gearCompatible(u, i.id),
+  );
+}
+export function ensureGearWeapon(u: Unit) {
+  if (!u.equipment || u.bearForm || usableGearWeapons(u).length) return;
+  const next = availableGearWeapons(u)[0];
+  if (next) setGearHand(u, next.key, 0);
+}
+export function stowGear(u: Unit, key: string) {
+  const item = u.equipment?.items.find((i) => i.key === key);
+  if (!item) throw Error("Objet non transporté");
+  if (!isShieldItem(item.id) && !item.broken)
+    throw Error(
+      "Une arme doit rester équipée. Équipez une autre arme pour la remplacer.",
+    );
+  clearGearHands(u, key);
+  ensureGearWeapon(u);
   syncGear(u);
+}
+export function discardNeedsUnarmedConfirmation(u: Unit, key: string) {
+  const weapons = availableGearWeapons(u);
+  return (
+    weapons.some((i) => i.key === key) && !weapons.some((i) => i.key !== key)
+  );
 }
 export function canDiscardGear(u: Unit, key: string) {
   const g = u.equipment!,
@@ -256,11 +286,14 @@ export function canDiscardGear(u: Unit, key: string) {
       g.items.filter((j) => isShieldItem(j.id)).length > 1)
   );
 }
-export function discardGear(u: Unit, key: string) {
+export function discardGear(u: Unit, key: string, confirmUnarmed = false) {
   if (!canDiscardGear(u, key))
     throw Error("Conservez ce bouclier brisé jusqu’à son remplacement");
-  stowGear(u, key);
+  if (discardNeedsUnarmedConfirmation(u, key) && !confirmUnarmed)
+    throw Error("Confirmez : cette unité n’aura plus d’arme utilisable.");
+  clearGearHands(u, key);
   u.equipment!.items = u.equipment!.items.filter((i) => i.key !== key);
+  ensureGearWeapon(u);
   syncGear(u);
 }
 export function addGearItem(
@@ -454,6 +487,7 @@ export function upgradeCampaignEquipment(s: Campaign) {
   for (const u of s.units) {
     migrateGear(u);
     refreshGearClass(u);
+    ensureGearWeapon(u);
   }
   for (const p of [
     ...(s.equipmentSalvage ?? []),

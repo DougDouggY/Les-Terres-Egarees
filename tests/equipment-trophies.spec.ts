@@ -69,8 +69,19 @@ test("inventaire physique : quatre objets, changement d’arme et deux mains coh
   await expect(rows.filter({ hasText: "Bouclier rond" })).toHaveCount(1);
   await rows.filter({ hasText: "Épée" }).click();
   await page.locator('[data-action^="gear-equip-0:"]').click();
-  await expect(page.locator(".gear-hands")).toContainText("Épée");
-  await expect(page.locator(".gear-hands")).toContainText("Bouclier rond");
+  await expect(page.locator(".gear-hands")).toHaveCount(0);
+  await expect(page.locator(".physical-inventory .equipped-item")).toHaveCount(
+    2,
+  );
+  await expect(
+    page.locator('.physical-inventory [data-item-kind="sword"]'),
+  ).toHaveAttribute("data-equipped", "true");
+  await expect(
+    page.locator('.physical-inventory [data-item-kind="round_shield"]'),
+  ).toHaveAttribute("data-equipped", "true");
+  await expect(
+    page.locator('.physical-inventory [data-item-kind="axe"]'),
+  ).toHaveAttribute("data-equipped", "false");
   await page.screenshot({ path: "artifacts/physical-inventory.png" });
   await page.locator('[data-action="character-tab"]').first().click();
   const meters = page.locator(".character-stat-meter");

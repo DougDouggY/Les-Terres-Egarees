@@ -4,7 +4,7 @@
 
 Les deux voies personnelles de Géraud proviennent du même registre que le scénario. Aucun jeune Viking nommé n’existe encore : aucun identifiant fictif n’est utilisé pour son trophée.
 
-Les illustrations définitives ne sont pas générées. Déposer les fichiers 256 × 256 dans src/assets/trophies, aux noms indiqués ci-dessous. Les images temporaires sont remplacées automatiquement à la prochaine compilation.
+Les 84 logos sont générés et répartis dans six planches transparentes, référencées par src/assets/trophies/illustrations.json. Les trophées cachés utilisent la silhouette noire de leur propre logo avec un point d’interrogation. Un fichier individuel 256 × 256 portant le nom indiqué ci-dessous peut remplacer un logo à la compilation.
 
 | Identifiant | Nom | Condition | Rareté | Caché | Disponibilité | Illustration |
 | --- | --- | --- | --- | --- | --- | --- |
