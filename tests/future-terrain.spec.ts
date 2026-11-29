@@ -17,11 +17,24 @@ for (const mobile of [false, true])
     const board = page.locator('canvas[aria-label="Terrain d’essai"]');
     await expect(board).toHaveAttribute("data-ready", "true");
     await expect(board).toHaveAttribute("data-map", "castle-approach");
+    await expect(board).toHaveAttribute("data-scale", "close");
+    await expect(board).toHaveAttribute("data-width", "42");
+    await expect(board).toHaveAttribute("data-height", "40");
+    await expect(page.getByLabel("Nuit", { exact: true })).toBeChecked();
     await page.screenshot({
       path: `/tmp/future-castle-${mobile ? "mobile" : "desktop"}.png`,
     });
     await page.getByLabel("Terrain", { exact: true }).selectOption("1");
     await expect(board).toHaveAttribute("data-map", "supplies");
+    await expect(board).toHaveAttribute("data-scale", "regional");
+    await expect(board).toHaveAttribute("data-villages", "7");
+    await expect(page.getByLabel("Nuit", { exact: true })).not.toBeChecked();
+    await expect(
+      page.getByRole("link", { name: "Objets PNG", exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: `/tmp/future-supplies-day-${mobile ? "mobile" : "desktop"}.png`,
+    });
     await page.getByLabel("Nuit", { exact: true }).check();
     await page.getByLabel("Grille", { exact: true }).check();
     const z = Number(await board.getAttribute("data-zoom"));

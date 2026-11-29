@@ -1,0 +1,335 @@
+import { buildPlan } from "./plan-maps";
+import type { TerrainDraft } from "./future-terrain-maps";
+import type { MilitaryCamp, MilitaryProp } from "./kingdom-camp-military";
+import type { Cell } from "../game/types";
+export type ChapterFourTerrain = {
+  scale: "close" | "regional";
+  cells: Cell[];
+  villages: {
+    id: string;
+    x: number;
+    y: number;
+    w: 3;
+    h: 3;
+    entrance: [number, number];
+  }[];
+  castleCrop?: { sourceY: number; rows: 10 };
+  outdoor?: MilitaryCamp;
+  cart?: { x: number; y: number; w: number; h: number };
+};
+/** Graphical drafts only. No faction assignment, spawns, inventory or objectives. */
+export function chapterFourTerrains(): TerrainDraft[] {
+  const make = (
+    id: TerrainDraft["id"],
+    title: string,
+    width: number,
+    height: number,
+    scale: ChapterFourTerrain["scale"],
+  ): TerrainDraft => ({
+    id,
+    title,
+    atlas: id === "supplies" ? "wilds" : "castle",
+    width,
+    height,
+    tiles: Array(width * height).fill(0),
+    blocked: Array(width * height).fill(false),
+    start: id === "supplies" ? [4, 34] : [21, 10],
+    destination: id === "supplies" ? [43, 5] : [21, 37],
+    chapterFour: {
+      scale,
+      villages: [],
+      cells: Array.from({ length: width * height }, (_, k): Cell => ({
+        x: k % width,
+        y: Math.floor(k / width),
+        terrain: "grass",
+        tile: 0,
+        cost: 1,
+        walk: true,
+        defense: 0,
+        opaque: false,
+        base: "grass",
+      })),
+    },
+  });
+  const defense = make(
+    "castle-approach",
+    "Chapitre IV · Défense du château · La première nuit",
+    42,
+    40,
+    "close",
+  );
+  const supply = make(
+    "supplies",
+    "Chapitre IV · Expédition de ravitaillement",
+    48,
+    38,
+    "regional",
+  );
+  const put = (
+    m: TerrainDraft,
+    x: number,
+    y: number,
+    terrain: Cell["terrain"],
+    tile: number,
+    blocked = false,
+  ) => {
+    if (x < 0 || y < 0 || x >= m.width || y >= m.height) return;
+    const k = y * m.width + x;
+    Object.assign(m.chapterFour!.cells[k], {
+      terrain,
+      tile,
+      walk: !blocked,
+      cost: terrain === "forest" ? 2 : 1,
+      defense: terrain === "forest" ? 2 : 0,
+      opaque: blocked,
+    });
+    m.tiles[k] = tile;
+    m.blocked[k] = blocked;
+  };
+  const disk = (
+    m: TerrainDraft,
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    terrain: Cell["terrain"],
+    tile: number,
+    blocked = false,
+  ) => {
+    for (let yy = Math.max(0, y - ry); yy <= y + ry; yy++)
+      for (let xx = Math.max(0, x - rx); xx <= x + rx; xx++)
+        if (((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1)
+          put(m, xx, yy, terrain, tile, blocked);
+  };
+  const road = (m: TerrainDraft, points: number[][], width = 1) => {
+    for (let i = 1; i < points.length; i++) {
+      const [ax, ay] = points[i - 1],
+        [bx, by] = points[i];
+      const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+      for (let j = 0; j <= steps; j++)
+        for (let dx = 0; dx < width; dx++) {
+          const x = Math.round(ax + ((bx - ax) * j) / Math.max(1, steps)) + dx,
+            y = Math.round(ay + ((by - ay) * j) / Math.max(1, steps));
+          put(
+            m,
+            x,
+            y,
+            ["water", "stairs"].includes(
+              m.chapterFour!.cells[y * m.width + x]?.terrain,
+            )
+              ? "stairs"
+              : "road",
+            2,
+          );
+        }
+    }
+  };
+  // These are the actual last ten rows, with the same width and alignment.
+  const castle = buildPlan("castle"),
+    sourceY = castle.height - 10;
+  defense.chapterFour!.castleCrop = { sourceY, rows: 10 };
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < castle.width; x++) {
+      const src = castle.cells[(sourceY + y) * castle.width + x];
+      defense.chapterFour!.cells[y * 42 + x] = { ...src, y };
+      defense.blocked[y * 42 + x] = !src.walk;
+    }
+  // Local-scale stream, open approaches, short connected wall fragments.
+  for (let y = 10; y < 40; y++)
+    for (let dx = 0; dx < 2; dx++)
+      put(
+        defense,
+        32 + Math.round(Math.sin(y / 5) * 2) + dx,
+        y,
+        "water",
+        4,
+        true,
+      );
+  road(
+    defense,
+    [
+      [20, 10],
+      [20, 16],
+      [17, 24],
+      [20, 32],
+      [21, 39],
+    ],
+    2,
+  );
+  road(
+    defense,
+    [
+      [6, 39],
+      [8, 30],
+      [11, 22],
+      [20, 16],
+    ],
+    2,
+  );
+  road(
+    defense,
+    [
+      [20, 27],
+      [30, 27],
+      [37, 26],
+      [41, 29],
+    ],
+    2,
+  );
+  const props: MilitaryProp[] = [];
+  for (let y = 11; y < 39; y++)
+    for (let x = 1; x < 41; x++) {
+      const c = defense.chapterFour!.cells[y * 42 + x];
+      const edge = x < 7 || x > 37 || (x < 14 && y > 18 && y < 29);
+      const h = (x * 31 + y * 47 + x * y * 11) % 29;
+      if (
+        c.terrain !== "grass" ||
+        (x > 16 && x < 25) ||
+        !(edge ? h < 9 : h < 2)
+      )
+        continue;
+      const tree = h % 3 !== 0;
+      props.push({
+        id: `defense-${x}-${y}`,
+        type: tree ? "tree" : "bush",
+        x,
+        y,
+        w: 1,
+        h: 1,
+        sprite: tree ? h % 2 : 2,
+        walk: !tree,
+      });
+      if (tree) put(defense, x, y, "tree", 5, true);
+      else put(defense, x, y, "forest", 6);
+    }
+  const walls: MilitaryCamp["walls"] = [];
+  for (const [a, b, y] of [
+    [9, 14, 15],
+    [24, 28, 18],
+    [4, 8, 31],
+    [26, 29, 33],
+  ])
+    for (let x = a; x <= b; x++) {
+      walls.push({ x, y, axis: "horizontal", material: "stone" });
+      put(defense, x, y, "wall", 5, true);
+    }
+  defense.chapterFour!.outdoor = {
+    width: 42,
+    height: 40,
+    cells: defense.chapterFour!.cells,
+    groundCells: defense.chapterFour!.cells.map((c) => ({
+      ...c,
+      terrain:
+        c.terrain === "tree" || c.terrain === "wall" ? "grass" : c.terrain,
+    })),
+    props,
+    walls,
+    buildings: [],
+    start: { x: 21, y: 10 },
+  };
+  // Regional scale: connected masses rather than individual camp-size trees.
+  for (const [x, y, rx, ry] of [
+    [6, 7, 7, 6],
+    [23, 5, 6, 5],
+    [37, 12, 7, 6],
+    [8, 24, 7, 5],
+    [26, 25, 6, 7],
+    [43, 31, 6, 6],
+  ])
+    disk(supply, x, y, rx, ry, "forest", 6);
+  for (const [x, y, rx, ry] of [
+    [3, 16, 5, 5],
+    [18, 2, 5, 3],
+    [31, 18, 5, 5],
+    [42, 2, 6, 4],
+    [18, 34, 5, 4],
+  ])
+    disk(supply, x, y, rx, ry, "rock", 7, true);
+  for (let y = 0; y < 38; y++)
+    for (let dx = 0; dx < 2; dx++)
+      put(
+        supply,
+        23 + Math.round(Math.sin(y / 5) * 3) + dx,
+        y,
+        "water",
+        4,
+        true,
+      );
+  road(
+    supply,
+    [
+      [4, 37],
+      [4, 32],
+      [13, 29],
+      [15, 20],
+      [21, 17],
+      [31, 16],
+      [37, 7],
+      [43, 5],
+    ],
+    2,
+  );
+  road(
+    supply,
+    [
+      [13, 29],
+      [30, 29],
+      [39, 23],
+      [44, 17],
+    ],
+    2,
+  );
+  road(
+    supply,
+    [
+      [15, 20],
+      [12, 11],
+      [8, 8],
+    ],
+    2,
+  );
+  road(
+    supply,
+    [
+      [31, 16],
+      [31, 8],
+      [27, 6],
+    ],
+    2,
+  );
+  const villages: [number, number][] = [
+    [6, 5],
+    [10, 16],
+    [13, 26],
+    [28, 3],
+    [36, 6],
+    [39, 20],
+    [30, 28],
+  ];
+  for (let i = 0; i < villages.length; i++) {
+    const [x, y] = villages[i];
+    supply.chapterFour!.villages.push({
+      id: `village-${i + 1}`,
+      x,
+      y,
+      w: 3,
+      h: 3,
+      entrance: [x + 1, y + 3],
+    });
+    for (let yy = y; yy < y + 3; yy++)
+      for (let xx = x; xx < x + 3; xx++)
+        put(supply, xx, yy, "village", 10, true);
+    road(
+      supply,
+      [
+        [x + 1, y + 3],
+        [x + 1, y + 4],
+      ],
+      2,
+    );
+  }
+  supply.chapterFour!.cart = { x: 4, y: 34, w: 2, h: 2 };
+  for (const m of [defense, supply])
+    for (const [x, y] of [m.start, m.destination]) put(m, x, y, "road", 2);
+  return [defense, supply];
+}

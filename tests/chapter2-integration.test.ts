@@ -612,3 +612,61 @@ test("camp II : sol indépendant sous la végétation, buissons forestiers et ar
     "la carte couvre réellement le cas de végétation sur chemin",
   );
 });
+
+test("chapitre IV : dix rangées exactes du château, échelles distinctes et sept villages accessibles", async () => {
+  const { chapterFourTerrains } =
+    await import("../src/data/chapter-four-terrain");
+  const { buildPlan } = await import("../src/data/plan-maps");
+  const { gridPath } = await import("../src/game/grid-path");
+  const [defense, supplies] = chapterFourTerrains();
+  const castle = buildPlan("castle"),
+    crop = defense.chapterFour!.castleCrop!;
+  assert.equal(defense.width, castle.width);
+  assert.equal(crop.sourceY, castle.height - 10);
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < castle.width; x++) {
+      const source = castle.cells[(crop.sourceY + y) * castle.width + x];
+      assert.deepEqual(defense.chapterFour!.cells[y * defense.width + x], {
+        ...source,
+        y,
+      });
+    }
+  assert.equal(defense.chapterFour!.outdoor!.buildings.length, 0);
+  assert.ok(defense.chapterFour!.outdoor!.props.some((p) => p.type === "tree"));
+  assert.ok(
+    defense.chapterFour!.outdoor!.props.some(
+      (p) => p.type === "bush" && p.walk,
+    ),
+  );
+  assert.equal(supplies.chapterFour!.scale, "regional");
+  assert.equal(supplies.chapterFour!.villages.length, 7);
+  const start = supplies.start[1] * supplies.width + supplies.start[0];
+  const footprint = new Set<number>();
+  for (const village of supplies.chapterFour!.villages) {
+    assert.equal(village.w, 3);
+    assert.equal(village.h, 3);
+    for (let y = village.y; y < village.y + 3; y++)
+      for (let x = village.x; x < village.x + 3; x++) {
+        const k = y * supplies.width + x;
+        assert.ok(!footprint.has(k));
+        footprint.add(k);
+        assert.equal(supplies.blocked[k], true);
+      }
+    const [x, y] = village.entrance;
+    assert.ok(
+      gridPath(
+        supplies.width,
+        supplies.height,
+        start,
+        y * supplies.width + x,
+        (k) =>
+          supplies.blocked[k] ? null : supplies.chapterFour!.cells[k].cost,
+      ),
+      village.id,
+    );
+  }
+  assert.equal(footprint.size, 63);
+  assert.deepEqual(supplies.chapterFour!.cart, { x: 4, y: 34, w: 2, h: 2 });
+  assert.ok(supplies.chapterFour!.cells.some((c) => c.terrain === "stairs"));
+  assert.ok(supplies.chapterFour!.cells.some((c) => c.terrain === "rock"));
+});
