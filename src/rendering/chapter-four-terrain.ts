@@ -1,7 +1,6 @@
-import {
-  regionalWholeSilhouettes,
-  villagePalisade,
-} from "./regional-landmarks";
+import { completeFrame } from "./regional-landmarks";
+import { paintPrologueDraftWoods } from "./prologue-draft-woods";
+import { regionalMountainSilhouettes } from "./regional-landmarks";
 import type { TerrainDraft } from "../data/future-terrain-maps";
 import { chapterFourCastleState } from "../data/chapter-four-terrain";
 import { loadPlanArtwork, PLAN_RENDER_TILE } from "./plan-renderer";
@@ -28,6 +27,7 @@ export const CHAPTER_FOUR_ASSETS = {
   localArchitecture: "assets/kingdom-camp/buildings-layered.png",
   localProps: "assets/kingdom-camp/military-life.png",
   houses: "assets/kingdom-camp/compact-buildings.png",
+  village: "assets/chapter-4/supply-village.png",
 } as const;
 export function chapterFourLayers(
   m: TerrainDraft,
@@ -110,78 +110,29 @@ export function chapterFourLayers(
     wc.globalCompositeOperation = "destination-in";
     wc.drawImage(campMask(data.cells, m.width, m.height, "water"), 0, 0);
     c.drawImage(water, 0, 0);
-    regionalWholeSilhouettes(
-      c,
-      data.cells,
-      regional,
-      images.get("localProps")!,
-      m.width,
-      m.height,
-    );
-    const houses = images.get("houses")!;
-    const crops = [0, 1, 4].map((index) => {
-      const a = document.createElement("canvas");
-      a.width = houses.width / 3;
-      a.height = houses.height / 2;
-      const ac = a.getContext("2d")!;
-      ac.drawImage(
-        houses,
-        (index % 3) * a.width,
-        Math.floor(index / 3) * a.height,
-        a.width,
-        a.height,
-        0,
-        0,
-        a.width,
-        a.height,
-      );
-      const rgba = ac.getImageData(0, 0, a.width, a.height).data;
-      let left = a.width,
-        top = a.height,
-        right = 0,
-        bottom = 0;
-      for (let y = 0; y < a.height; y++)
-        for (let x = 0; x < a.width; x++)
-          if (rgba[(y * a.width + x) * 4 + 3] > 32) {
-            left = Math.min(left, x);
-            top = Math.min(top, y);
-            right = Math.max(right, x + 1);
-            bottom = Math.max(bottom, y + 1);
-          }
-      return { a, left, top, w: right - left, h: bottom - top };
-    });
+    regionalMountainSilhouettes(c, data.cells, regional, m.width, m.height);
+    c.save();
+    c.scale(2, 2);
+    paintPrologueDraftWoods(c, regional, data.cells, m.width);
+    c.restore();
+    const village = completeFrame(images.get("village")!, 0, 1, 1);
     for (const v of data.villages) {
-      // A nine-cell landmark with a lane and three intact village houses.
-      c.save();
-      const x = v.x * 64,
-        y = v.y * 64;
-      c.fillStyle = "#8a794235";
-      c.beginPath();
-      c.ellipse(x + 96, y + 108, 88, 76, 0, 0, Math.PI * 2);
-      c.fill();
-      for (const [i, dx, dy, w, h] of [
-        [0, 19, 38, 80, 76],
-        [1, 99, 45, 74, 72],
-        [2, 53, 98, 82, 72],
-      ]) {
-        const a = crops[i];
-        const scale = Math.min(w / a.w, h / a.h);
-        c.drawImage(
-          a.a,
-          a.left,
-          a.top,
-          a.w,
-          a.h,
-          x + dx + (w - a.w * scale) / 2,
-          y + dy + h - a.h * scale,
-          a.w * scale,
-          a.h * scale,
-        );
-      }
-      c.restore();
-      villagePalisade(c, v.x * 64, v.y * 64, images.get("objects")!);
+      const scale = Math.min(
+        (v.w * 64) / village.width,
+        (v.h * 64) / village.height,
+      );
+      const w = village.width * scale,
+        h = village.height * scale;
+      c.drawImage(
+        village,
+        v.x * 64 + (v.w * 64 - w) / 2,
+        (v.y + v.h) * 64 - h,
+        w,
+        h,
+      );
     }
   }
+
   // One water crossing is a bridge, not grass painted across the river.
   const wilds = images.get("wilds")!;
   for (const cell of data.cells)

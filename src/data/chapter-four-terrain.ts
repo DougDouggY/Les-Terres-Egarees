@@ -345,7 +345,19 @@ export function chapterFourTerrains(): TerrainDraft[] {
       2,
     );
   }
-  supply.chapterFour!.cart = { x: 4, y: 34, w: 2, h: 2 };
+  // Forest is the same traversable terrain as the protected prologue: +2 defense, cost 2.
+  for (const cell of supply.chapterFour!.cells)
+    if (cell.terrain === "forest") {
+      Object.assign(cell, {
+        cost: 2,
+        walk: true,
+        defense: 2,
+        opaque: false,
+        tile: 5,
+      });
+      supply.tiles[cell.y * supply.width + cell.x] = 5;
+      supply.blocked[cell.y * supply.width + cell.x] = false;
+    }
   for (const m of [defense, supply])
     for (const [x, y] of [m.start, m.destination]) put(m, x, y, "road", 2);
   // Retain the approved outside composition, adding eight explored castle rows above it.
@@ -386,6 +398,36 @@ export function chapterFourTerrains(): TerrainDraft[] {
   outdoor.props.forEach((p) => (p.y += extra));
   outdoor.walls.forEach((p) => (p.y += extra));
   outdoor.start.y += extra;
+  // Bring the stream out through the eastern boundary, not to a dead end by the castle.
+  const setDefense = (x: number, y: number, terrain: "grass" | "water") => {
+    const k = y * defense.width + x,
+      water = terrain === "water";
+    Object.assign(defense.chapterFour!.cells[k], {
+      terrain,
+      walk: !water,
+      cost: water ? 99 : 1,
+      defense: 0,
+      opaque: false,
+      tile: water ? 4 : 0,
+    });
+    defense.tiles[k] = water ? 4 : 0;
+    defense.blocked[k] = water;
+  };
+  for (const cell of defense.chapterFour!.cells)
+    if (cell.terrain === "water" && cell.y <= 21)
+      setDefense(cell.x, cell.y, "grass");
+  for (let x = 33; x < defense.width; x++) setDefense(x, 22, "water");
+  for (let x = 32; x < defense.width; x++) setDefense(x, 23, "water");
+  const wallCells = new Set(outdoor.walls.map((w) => `${w.x},${w.y}`));
+  outdoor.props = outdoor.props.filter(
+    (p) =>
+      !wallCells.has(`${p.x},${p.y}`) &&
+      outdoor.cells[p.y * defense.width + p.x].terrain !== "water",
+  );
+  outdoor.groundCells = outdoor.cells.map((c) => ({
+    ...c,
+    terrain: c.terrain === "tree" || c.terrain === "wall" ? "grass" : c.terrain,
+  }));
   return [defense, supply];
 }
 

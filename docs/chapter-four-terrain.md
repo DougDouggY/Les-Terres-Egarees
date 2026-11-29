@@ -13,9 +13,9 @@ Le visuel du chapitre II est accepté par le joueur le 29 novembre 2026. Cette l
 ## Ravitaillement
 
 - Carte régionale de 48 × 38 cases, distincte de l'échelle rapprochée du camp et de la défense.
-- Forêts en massifs, reliefs montagneux, rivière, franchissements et chemins secondaires. Les matériaux sont repris des ressources validées. Les arbres utilisent des silhouettes entières, raccordées à la palette régionale. Les illustrations de montagne sont dessinées intégralement ; leur taille est adaptée près des routes pour ne pas les recouvrir.
-- Sept villages répartis sur le terrain. Chacun occupe exactement 3 × 3 cases, avec une entrée au-dessous du centre ; ce sont des repères à visiter et non des intérieurs accessibles. Le dessin assemble des bâtiments entiers déjà validés à l’intérieur d’une enceinte de bois, avec une entrée visible.
-- Petite charrette dans une couche indépendante de 2 × 2 cases, visible avec « Décor mobile » et exportable via « Objets PNG ». Elle n'est pas incorporée au terrain. Sa position n'est qu'un repère d'aperçu, pas un déploiement définitif.
+- Forêts en massifs, reliefs montagneux, rivière, franchissements et chemins secondaires. Les matériaux sont repris des ressources validées. Les forêts reprennent l’atlas et les canopées du prologue. Elles sont praticables : coût de déplacement 2, défense +2, sans opacité supplémentaire. Les illustrations de montagne sont dessinées intégralement ; leur taille est adaptée près des routes pour ne pas les recouvrir.
+- Sept villages répartis sur le terrain. Chacun occupe exactement 3 × 3 cases, avec une entrée au-dessous du centre ; ce sont des repères à visiter et non des intérieurs accessibles. Un sprite original unique représente le village complet : maisons, cour et enceinte de bois avec porte au sud. Cette même illustration est répétée pour les sept villages ; les anciennes maisons séparées ne sont plus composées dans le rendu actuel.
+- La charrette n’est plus placée sur la carte actuelle. Son illustration transparente reste disponible séparément via « Charrette PNG », pour préparer sa future traction. La version précédente conserve sa position ancienne uniquement pour comparaison.
 
 ## Périmètre et suite
 
@@ -53,3 +53,18 @@ Ces vérifications portent sur les décors et leurs outils de prévisualisation 
 Fichiers complémentaires : `src/rendering/local-outdoor-ground.ts` (matériaux extérieurs partagés), `src/rendering/regional-landmarks.ts` (silhouettes et enceintes), les rendus et règles de toiture du château, et leurs tests.
 
 Vérification de cette révision : **270 tests Node et 12 tests navigateur réussis**. Le contrôle navigateur du château d’origine comprend l’ouverture de la porte principale, la révélation complète puis la réinitialisation des portes et toitures. Les deux versions du ravitaillement sont vérifiées sur ordinateur et téléphone, avec une sauvegarde témoin conservée. Le raccord de 18 rangées, les plafonds explorés, les toits initiaux 280/291/627 et l’absence de rangées d’arbres contigus sont couverts par les tests de données. Les vues d’ensemble du château et du ravitaillement ont été inspectées visuellement. Compilation TypeScript/Vite et contrôle du prototype réussis.
+
+## Village régional, forêt du prologue et rivière
+
+- `public/assets/chapter-4/supply-village.png` : nouveau sprite unique de village palissadé, carré, en vrai RGBA transparent ; les mêmes proportions sont conservées lors de sa pose sur les neuf cases. Ressource créée en prenant les ruines du prologue comme référence graphique et d’échelle.
+- `src/rendering/prologue-draft-woods.ts` reprend le dessin de canopées approuvé avec un tableau de cellules explicite. Le prologue et ses fichiers protégés ne sont pas modifiés. Une comparaison navigateur vérifie que le dessin est identique pour un même plateau et le même atlas.
+- Forêts régionales : cases praticables, coût 2, défense +2, atlas du prologue. Les valeurs de terrain sont disponibles dans l’aperçu.
+- Défense : les cases 916, 875 et 833 sont en herbe. Le cours d’eau tourne vers l’est sur les rangées 22–23 (index zéro) et sort par le bord droit. Le cours aval et son franchissement sont conservés.
+- Suppression de l’arbre de la case 978, et filtrage général des arbres/buissons superposés à un muret ou à l’eau. Le muret reste en place.
+- Plus de position provisoire de charrette dans l’aperçu actuel. Son PNG reste récupérable séparément. La traction n’est pas implémentée dans cette livraison.
+
+Idées conservées pour la suite : une unité adjacente pourrait prendre/poser une charrette non ciblable, avec attaque indisponible pendant la traction ; les coûts et règles d’activation restent à définir. La défense par vagues de Sans-Repos jusqu’au lever du jour est également notée, sans nombre de tours ni vagues fixé ici.
+
+Le remplacement de la pierre du château n’est pas effectué. Il est réalisable en isolant ou recréant les fenêtres, bannières et torches sur fond transparent, puis en les posant sur une pierre plus réaliste. Certains décors étant actuellement intégrés aux tuiles, un remplacement brut de texture ne suffit pas.
+
+Vérifications de cette livraison : **271 tests Node et 12 contrôles navigateur réussis**. Les forêts de l’aperçu et celles du prologue sont comparées pixel pour pixel sur un même plateau. Les tests couvrent les valeurs de terrain forestier, les trois cases remises en herbe, l’absence d’arbres sur les murets ou dans l’eau, la connexion de la rivière au bord droit, la disponibilité du nouveau PNG de village carré avec canal alpha et l’absence de position fixe de la charrette. Le PNG a également été inspecté : RGBA, transparence réelle de 0 à 255. Les vues des deux cartes ont été contrôlées visuellement. Compilation TypeScript/Vite et contrôle du prototype réussis.

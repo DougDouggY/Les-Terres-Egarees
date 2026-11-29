@@ -28,6 +28,27 @@ for (const mobile of [false, true])
     await expect(board).toHaveAttribute("data-map", "supplies");
     await expect(board).toHaveAttribute("data-scale", "regional");
     await expect(board).toHaveAttribute("data-villages", "7");
+    if (!mobile) {
+      const same = await page.evaluate(async () => {
+        const original = await import(String("/src/landscape.ts"));
+        const draft = await import(
+          String("/src/rendering/prologue-draft-woods.ts")
+        );
+        const M = await import(String("/src/game/active-map.ts"));
+        const atlas = new Image();
+        atlas.src = "/assets/regional-tiles.png";
+        await atlas.decode();
+        const a = document.createElement("canvas"),
+          b = document.createElement("canvas");
+        a.width = b.width = M.W * 32;
+        a.height = b.height = M.H * 32;
+        original.paintWoods(a.getContext("2d")!, atlas);
+        draft.paintPrologueDraftWoods(b.getContext("2d")!, atlas, M.map, M.W);
+        return a.toDataURL() === b.toDataURL();
+      });
+      expect(same).toBe(true);
+    }
+
     await expect(board).toHaveAttribute("data-variant", "current");
     await page.getByLabel("Version précédente", { exact: true }).check();
     await expect(board).toHaveAttribute("data-variant", "previous");
@@ -38,7 +59,7 @@ for (const mobile of [false, true])
     await expect(board).toHaveAttribute("data-variant", "current");
     await expect(page.getByLabel("Nuit", { exact: true })).not.toBeChecked();
     await expect(
-      page.getByRole("link", { name: "Objets PNG", exact: true }),
+      page.getByRole("link", { name: "Charrette PNG", exact: true }),
     ).toBeVisible();
     await page.screenshot({
       path: `/tmp/future-supplies-day-${mobile ? "mobile" : "desktop"}.png`,

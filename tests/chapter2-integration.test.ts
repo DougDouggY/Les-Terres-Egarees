@@ -700,7 +700,56 @@ test("chapitre IV : château exploré sur dix-huit rangées, échelles distincte
     );
   }
   assert.equal(footprint.size, 63);
-  assert.deepEqual(supplies.chapterFour!.cart, { x: 4, y: 34, w: 2, h: 2 });
+  assert.equal(supplies.chapterFour!.cart, undefined);
   assert.ok(supplies.chapterFour!.cells.some((c) => c.terrain === "stairs"));
   assert.ok(supplies.chapterFour!.cells.some((c) => c.terrain === "rock"));
+});
+
+test("retours IV : rivière vers l’est, muret dégagé, forêt du prologue et charrette non placée", async () => {
+  const { chapterFourTerrains } =
+    await import("../src/data/chapter-four-terrain");
+  const { gridPath } = await import("../src/game/grid-path");
+  const [defense, supplies] = chapterFourTerrains(),
+    cells = defense.chapterFour!.cells;
+  for (const n of [916, 875, 833]) {
+    assert.equal(cells[n - 1].terrain, "grass");
+    assert.equal(cells[n - 1].walk, true);
+  }
+  assert.equal(cells[977].terrain, "wall");
+  for (const prop of defense.chapterFour!.outdoor!.props) {
+    const cell = cells[prop.y * defense.width + prop.x];
+    assert.notEqual(cell.terrain, "wall");
+    assert.notEqual(cell.terrain, "water");
+  }
+  const eastern = cells.find(
+    (c) => c.x === defense.width - 1 && c.terrain === "water",
+  )!;
+  const southern = cells.find(
+    (c) => c.y === defense.height - 1 && c.terrain === "water",
+  )!;
+  assert.ok(eastern && southern);
+  assert.ok(
+    gridPath(
+      defense.width,
+      defense.height,
+      eastern.y * defense.width + eastern.x,
+      southern.y * defense.width + southern.x,
+      (k) => (["water", "stairs"].includes(cells[k].terrain) ? 1 : null),
+    ),
+  );
+  for (const cell of supplies.chapterFour!.cells.filter(
+    (c) => c.terrain === "forest",
+  )) {
+    assert.equal(cell.walk, true);
+    assert.equal(cell.cost, 2);
+    assert.equal(cell.defense, 2);
+    assert.equal(cell.opaque, false);
+    assert.equal(cell.tile, 5);
+    assert.equal(supplies.blocked[cell.y * supplies.width + cell.x], false);
+  }
+  assert.equal(supplies.chapterFour!.cart, undefined);
+  const fs = await import("node:fs");
+  const image = fs.readFileSync("public/assets/chapter-4/supply-village.png");
+  assert.equal(image.readUInt32BE(16), image.readUInt32BE(20));
+  assert.equal(image[25], 6, "vrai canal alpha");
 });

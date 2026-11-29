@@ -60,36 +60,13 @@ export function completeFrame(
   frames.set(index, out);
   return out;
 }
-export function regionalWholeSilhouettes(
+export function regionalMountainSilhouettes(
   c: CanvasRenderingContext2D,
   cells: Cell[],
   regional: HTMLImageElement,
-  localProps: HTMLImageElement,
   width: number,
   height: number,
 ) {
-  const trees = [0, 1].map((index) => {
-    const original = completeFrame(localProps, index),
-      a = document.createElement("canvas");
-    a.width = original.width;
-    a.height = original.height;
-    const tc = a.getContext("2d")!;
-    tc.drawImage(original, 0, 0);
-    const pixels = tc.getImageData(0, 0, a.width, a.height);
-    // Match the regional woodland greens; retain the original brown trunks.
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const r = pixels.data[i],
-        g = pixels.data[i + 1],
-        b = pixels.data[i + 2];
-      if (pixels.data[i + 3] && g > r * 0.86 && g > b * 1.25) {
-        pixels.data[i] = r * 0.65;
-        pixels.data[i + 1] = g * 0.82;
-        pixels.data[i + 2] = b * 0.72;
-      }
-    }
-    tc.putImageData(pixels, 0, 0);
-    return a;
-  });
   const stamps: {
     im: CanvasImageSource;
     x: number;
@@ -98,25 +75,6 @@ export function regionalWholeSilhouettes(
     h: number;
     foot: number;
   }[] = [];
-  for (const cell of cells)
-    if (cell.terrain === "forest") {
-      for (let i = 0; i < 4; i++) {
-        let n =
-          Math.imul(cell.x + 17, 374761393) ^
-          Math.imul(cell.y + 71, 668265263) ^
-          Math.imul(i + 11, 1274126177);
-        n = Math.imul(n ^ (n >>> 13), 1274126177);
-        n = (n ^ (n >>> 16)) >>> 0;
-        const im = trees[n % 2],
-          h = 48 + (n % 15),
-          w = (h * im.width) / im.height;
-        const dx = (i % 2 ? 44 : 18) + (n % 21) - 10,
-          dy = (i < 2 ? 36 : 62) + ((n >>> 4) % 13) - 6;
-        const x = cell.x * 64 + Math.max(w / 2 + 1, Math.min(63 - w / 2, dx));
-        const foot = Math.min(height * 64 - 1, cell.y * 64 + dy);
-        stamps.push({ im, x: x - w / 2, y: Math.max(1, foot - h), w, h, foot });
-      }
-    }
   // Keep the existing painted mountains. Remove connected grass around the
   // whole illustration, rather than cutting ridgelines with a terrain mask.
   const mountain = document.createElement("canvas");
@@ -190,77 +148,4 @@ export function regionalWholeSilhouettes(
   stamps
     .sort((a, b) => a.foot - b.foot || a.x - b.x)
     .forEach((p) => c.drawImage(p.im, p.x, p.y, p.w, p.h));
-}
-/** Whole nine-cell landmark: timber enclosure, visible gate and intact buildings. */
-export function villagePalisade(
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  objects: HTMLImageElement,
-) {
-  c.save();
-  c.translate(x, y);
-  const stake = (xx: number, base: number, h = 23) => {
-    c.beginPath();
-    c.moveTo(xx, base);
-    c.lineTo(xx, base - h + 5);
-    c.lineTo(xx + 3, base - h);
-    c.lineTo(xx + 6, base - h + 5);
-    c.lineTo(xx + 6, base);
-    c.closePath();
-    const g = c.createLinearGradient(xx, 0, xx + 6, 0);
-    g.addColorStop(0, "#4f3520");
-    g.addColorStop(0.35, "#a98753");
-    g.addColorStop(0.7, "#73512c");
-    g.addColorStop(1, "#382d1d");
-    c.fillStyle = g;
-    c.fill();
-    c.strokeStyle = "#342d1e";
-    c.lineWidth = 0.6;
-    c.stroke();
-    c.strokeStyle = "#d1b27966";
-    c.beginPath();
-    c.moveTo(xx + 2, base - h + 6);
-    c.lineTo(xx + 2, base - 2);
-    c.stroke();
-  };
-  const beam = (xx: number, yy: number, w: number) => {
-    c.fillStyle = "#47351f";
-    c.fillRect(xx, yy, w, 4);
-    c.fillStyle = "#ae8e59";
-    c.fillRect(xx, yy, w, 1);
-  };
-  // Thin side walls stay inside the 3×3 footprint; no rotated horizontal stakes.
-  for (const xx of [6, 180]) {
-    c.fillStyle = "#6a4d2d";
-    c.fillRect(xx, 26, 7, 155);
-    c.fillStyle = "#bc9b61";
-    c.fillRect(xx, 26, 2, 155);
-    for (let yy = 29; yy < 181; yy += 12) {
-      c.fillStyle = "#352d1b";
-      c.fillRect(xx, yy, 7, 2);
-    }
-  }
-  for (let xx = 8; xx < 182; xx += 7) stake(xx, 38, 23);
-  beam(8, 28, 176);
-  for (const [a, b] of [
-    [8, 75],
-    [120, 182],
-  ]) {
-    for (let xx = a; xx < b; xx += 7) stake(xx, 187, 25);
-    beam(a, 177, b - a + 2);
-  }
-  // Existing open timber gate, including its complete lintel and posts.
-  c.drawImage(
-    objects,
-    (objects.width * 3) / 4,
-    objects.height / 4,
-    objects.width / 4,
-    objects.height / 4,
-    75,
-    144,
-    46,
-    46,
-  );
-  c.restore();
 }
