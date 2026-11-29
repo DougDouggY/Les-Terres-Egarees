@@ -116,7 +116,15 @@ export function characterItems(u: Unit) {
   return [
     ...(u.carriedWeapons ?? []).map((id) => ({
       id,
-      name: E.weaponCatalog[id]?.name ?? "Objet inconnu",
+      name:
+        (E.weaponCatalog[id]?.name ?? "Objet inconnu") +
+        (u.shieldBroken && E.weaponCatalog[id]?.visual.includes("shield")
+          ? " · bouclier brisé"
+          : ""),
+    })),
+    ...(u.spareWeapons ?? []).map((item, index) => ({
+      id: `spare-${index}`,
+      name: E.weaponCatalog[item.id]?.name ?? "Arme",
     })),
     ...(u.campTorch ? [{ id: "torch", name: "Torche" }] : []),
     ...Array.from({ length: u.potions }, (_, i) => ({
@@ -177,7 +185,7 @@ export function characterPage(
     if (E.hasShield(u) || u.parryPoints)
       stats.push([
         "PAR",
-        u.parryPoints ?? 0,
+        E.hasShield(u) ? (u.parryPoints ?? 0) : 0,
         E.parryMaximum(u),
         "Parade : augmente les chances de bloquer avec le bouclier.",
       ]);
@@ -199,7 +207,10 @@ export function characterPage(
     else if (chosen.id === "torch")
       details = `<h3>Torche</h3><p>Équipée : augmente la vision de 2 cases dans la brume.</p>${canManage ? `<button class="character-use" data-action="camp-torch">${u.campTorchEquipped ? "Ranger" : "Équiper"}</button>` : ""}`;
     else {
-      const w = E.weaponCatalog[chosen.id];
+      const weaponId = chosen.id.startsWith("spare-")
+        ? (u.spareWeapons?.[Number(chosen.id.slice(6))]?.id ?? chosen.id)
+        : chosen.id;
+      const w = E.weaponCatalog[weaponId];
       const values =
         w.category === "healing"
           ? `<div><span>Soin</span><b>${E.rules.healBase + u.strength} PV</b></div>`
@@ -213,12 +224,12 @@ export function characterPage(
       ]
         .filter(Boolean)
         .join(" ");
-      details = `<h3>${esc(w.name)}</h3><div class="character-item-values">${values}${shield ? `<div><span>Parade</span><b>${u.parryPoints ?? 0}</b></div>` : ""}${w.agilityPenalty ? `<div><span>Agilité</span><b>−${w.agilityPenalty}</b></div>` : ""}</div>${special ? `<p>${special}</p>` : ""}${canManage && chosen.id !== u.activeWeaponId && E.compatibleWeapon(u, chosen.id) && !(w.category === "healing" && E.unitClass(u).weapons.includes("magic")) ? `<button class="character-use" data-action="equip-${esc(chosen.id)}">Prendre en main</button>` : ""}`;
+      details = `<h3>${esc(w.name)}</h3><div class="character-item-values">${values}${shield ? `<div><span>Parade</span><b>${E.hasShield(u) ? (u.parryPoints ?? 0) : 0}</b></div>` : ""}${w.agilityPenalty ? `<div><span>Agilité</span><b>−${w.agilityPenalty}</b></div>` : ""}</div>${special ? `<p>${special}</p>` : ""}${canManage && chosen.id !== u.activeWeaponId && E.compatibleWeapon(u, weaponId) && !(w.category === "healing" && E.unitClass(u).weapons.includes("magic")) ? `<button class="character-use" data-action="equip-${esc(chosen.id)}">Prendre en main</button>` : ""}`;
     }
   }
   return (
     header +
-    `<div class="character-item-list" role="group" aria-label="Objets transportés">${items.map((item) => `<button data-action="character-item-${esc(item.id)}" class="character-item ${chosen?.id === item.id ? "selected" : ""}" aria-pressed="${chosen?.id === item.id}"><span class="item-cursor" aria-hidden="true">${item.id === u.activeWeaponId ? "▸" : "·"}</span>${inventoryIcon(item.id.startsWith("bandages") ? "bandages" : item.id)}<span>${esc(item.name)}</span></button>`).join("")}${Array.from({ length: Math.max(0, E.INVENTORY_CAPACITY - items.length) }, () => `<div class="character-item empty-slot" aria-hidden="true"><span>—</span></div>`).join("")}</div><section class="character-item-details" aria-label="Détails de l’objet" aria-live="polite">${details}</section>`
+    `<div class="character-item-list" role="group" aria-label="Objets transportés">${items.map((item) => `<button data-action="character-item-${esc(item.id)}" class="character-item ${chosen?.id === item.id ? "selected" : ""}" aria-pressed="${chosen?.id === item.id}"><span class="item-cursor" aria-hidden="true">${item.id === u.activeWeaponId ? "▸" : "·"}</span>${inventoryIcon(item.id.startsWith("bandages") ? "bandages" : item.id.startsWith("spare-") ? (u.spareWeapons?.[Number(item.id.slice(6))]?.id ?? item.id) : item.id, E.unitClass(u).faction === "north" ? "round" : "heater", !!u.shieldBroken)}<span>${esc(item.name)}</span></button>`).join("")}${Array.from({ length: Math.max(0, E.INVENTORY_CAPACITY - items.length) }, () => `<div class="character-item empty-slot" aria-hidden="true"><span>—</span></div>`).join("")}</div><section class="character-item-details" aria-label="Détails de l’objet" aria-live="polite">${details}</section>`
   );
 }
 export function characterSheet(

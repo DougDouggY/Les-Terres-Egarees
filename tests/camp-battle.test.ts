@@ -233,10 +233,10 @@ test("camp : équiper une torche augmente la vision, persiste et garde l’arme"
   E.equipCampTorch(s, u);
   assert.equal(E.campVision(u), u.vision);
 });
-test("camp : casse exponentielle, utilisation réelle, sauvegarde et absence de fuite hors chapitre II", () => {
+test("camp : casse exponentielle, utilisation réelle, sauvegarde et application à toute l’aventure", () => {
   assert.ok(E.campBreakChance(0) < 1);
   assert.ok(E.campBreakChance(30) > E.campBreakChance(20));
-  assert.equal(E.campBreakChance(50), 100);
+  assert.equal(E.campBreakChance(70), 100);
   const s = setup();
   scene(s);
   const a = s.units.find((u) => u.owner === 1 && u.classId === "raider")!,
@@ -251,7 +251,7 @@ test("camp : casse exponentielle, utilisation réelle, sauvegarde et absence de 
   b.x = 10;
   b.y = 9;
   a.carriedWeapons = [a.activeWeaponId!];
-  a.campWeaponUses = { [a.activeWeaponId!]: 50 };
+  a.campWeaponUses = { [a.activeWeaponId!]: 70 };
   b.hp = b.maxHp = 100;
   const r = E.resolve(s, a, b);
   assert.equal(r.strikes.filter((t) => t.attacker === a.id).length, 1);
@@ -272,7 +272,7 @@ test("camp : casse exponentielle, utilisation réelle, sauvegarde et absence de 
   x.y = 10;
   y.x = 11;
   y.y = 10;
-  assert.ok(E.resolve(old, x, y).strikes.every((t) => !t.campWear));
+  assert.ok(E.resolve(old, x, y).strikes.every((t) => !!t.campWear));
 });
 test("camp : butin tiré une fois sur inventaire réel, usure conservée et sac limité", () => {
   const s = setup();
@@ -284,11 +284,12 @@ test("camp : butin tiré une fois sur inventaire réel, usure conservée et sac 
   b.campWeaponUses = { sword: 19 };
   b.campTorch = true;
   a.agility = 100;
-  s.seed = 0;
+  s.equipmentSeed = 0;
   E.rollCampSalvage(s, a, b);
   assert.equal(s.campBattle!.salvage.length, 0);
   for (let seed = 1; seed < 10000; seed++) {
-    s.seed = seed;
+    s.equipmentSeed = seed;
+    delete b.equipmentSalvageRolled;
     E.rollCampSalvage(s, a, b);
     if (s.campBattle!.salvage.length) break;
   }
@@ -322,7 +323,7 @@ test("camp : mort réelle offre le butin une seule fois, pas lors d’une applic
     const copy = { seed };
     if (randomPercent(copy) < 5) break;
   }
-  s.seed = seed;
+  s.equipmentSeed = seed;
   const strike: E.Strike = {
     attacker: a.id,
     defender: b.id,
@@ -618,4 +619,13 @@ test("porteur de torche : garde son avance vers la prison et frappe un adversair
   assert.ok(
     E.distance(final, { x: 5, y: 18 }) < E.distance(arson, { x: 5, y: 18 }),
   );
+});
+
+test("camp : sauvegarde accepte l’usure au-delà de l’ancien plafond", () => {
+  const s = setup();
+  scene(s);
+  const u = s.units.find((u) => u.owner === 1)!;
+  u.campWeaponUses = { [u.activeWeaponId!]: 58 };
+  const restored = E.decode(E.encode(s)).units.find((t) => t.id === u.id)!;
+  assert.equal(restored.campWeaponUses![u.activeWeaponId!], 58);
 });

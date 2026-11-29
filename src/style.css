@@ -8167,3 +8167,20 @@ textarea,
     color: #e6cd8d;
   }
 }
+
+/* Individual weapon/shield icons replace the former combined illustrations. */
+.item-icon.item-icon-shield {
+  background-size: 200% 200%;
+}
+.item-icon-combined {
+  display: flex;
+  align-items: center;
+  width: 68px;
+  gap: 2px;
+}
+.item-icon-combined > .item-icon {
+  flex: 0 0 32px;
+}
+.character-item:has(.item-icon-combined) {
+  grid-template-columns: 10px 68px minmax(0, 1fr) auto;
+}

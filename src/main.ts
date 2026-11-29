@@ -944,7 +944,7 @@ function battleUI() {
   document
     .querySelector('[data-action="toggle-fog"]')
     ?.setAttribute("aria-pressed", String(!fogEnabled));
-  if (!busy && (s.campBattle?.visit || s.campBattle?.salvage.length)) {
+  if (!busy && (s.campBattle?.visit || E.salvageQueue(s).length)) {
     showCampLoot();
     return;
   }
@@ -2202,12 +2202,12 @@ function cancel() {
 }
 function showCampLoot() {
   const s = state!,
-    c = s.campBattle!;
-  c.salvage = c.salvage.filter((p) =>
-    s.units.some((u) => u.id === p.actor && u.hp > 0),
-  );
-  const salvage = !c.visit,
-    pending = c.visit ?? c.salvage[0];
+    queue = E.salvageQueue(s);
+  for (let i = queue.length - 1; i >= 0; i--)
+    if (!s.units.some((u) => u.id === queue[i].actor && u.hp > 0))
+      queue.splice(i, 1);
+  const salvage = !s.campBattle?.visit,
+    pending = s.campBattle?.visit ?? queue[0];
   if (!pending) {
     battleUI();
     return;
@@ -2224,7 +2224,7 @@ function showCampLoot() {
   modal.className = "modal-back";
   modal.dataset.campLoot = "true";
   const free = E.campSlots(u);
-  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${(item.id === "torch" && u.campTorch) || u.carriedWeapons?.includes(item.id) ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${item.id === "torch" && u.campTorch ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : (E.weaponCatalog[item.id]?.name ?? item.id))}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
   app.append(modal);
   const confirm = modal.querySelector<HTMLButtonElement>(
     "[data-camp-confirm]",
@@ -2288,14 +2288,13 @@ function finishTurn() {
     battleUI();
     return;
   }
-  if (state.campBattle) {
-    state.campBattle.salvage = state.campBattle.salvage.filter((p) =>
-      state!.units.some((u) => u.id === p.actor && u.hp > 0),
-    );
-    if (state.campBattle.salvage.length) {
-      showCampLoot();
-      return;
-    }
+  const queue = E.salvageQueue(state);
+  for (let i = queue.length - 1; i >= 0; i--)
+    if (!state.units.some((u) => u.id === queue[i].actor && u.hp > 0))
+      queue.splice(i, 1);
+  if (queue.length) {
+    showCampLoot();
+    return;
   }
   aim = null;
   targetingAttack = false;

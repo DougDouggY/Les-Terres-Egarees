@@ -22,6 +22,7 @@ export function hasShield(u: Unit) {
     weaponCatalog[u.activeWeaponId ?? classes[u.classId ?? "raider"].starter[0]]
       ?.visual ?? "";
   return (
+    !u.shieldBroken &&
     !u.fortified &&
     u.classId !== "pavise_crossbowman" &&
     visual.includes("shield")

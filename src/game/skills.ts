@@ -1,3 +1,8 @@
+import {
+  equipmentBreakChance,
+  equipmentRulesEnabled,
+  randomEquipmentPercent,
+} from "./equipment-balance";
 import { insertInitiative } from "./initiative";
 import { rules } from "../data/balance";
 import type { Campaign, Unit } from "./types";
@@ -6,7 +11,7 @@ import { current, log } from "./campaign";
 import { at, allied, alive } from "./queries";
 import { cell, distance } from "./active-map";
 import { los, visibility } from "./vision";
-import { requireOwnTurn } from "./equipment";
+import { breakCarriedWeapon, requireOwnTurn } from "./equipment";
 import {
   hasSkill,
   activeWeapon,
@@ -17,7 +22,7 @@ import {
 } from "./classes";
 import { makeClassUnit } from "./units";
 export function canHealTarget(s: Campaign, u: Unit, t: Unit) {
-  const magic = hasSkill(u, "heal") && !u.bearForm,
+  const magic = hasSkill(u, "heal") && !u.bearForm && !u.campUnarmed,
     bandage = hasSkill(u, "bandage");
   return (
     u.hp > 0 &&
@@ -38,6 +43,21 @@ export function healTarget(s: Campaign, u: Unit, t: Unit) {
     t.maxHp - t.hp,
   );
   t.hp += amount;
+  if (
+    hasSkill(u, "heal") &&
+    !hasSkill(u, "bandage") &&
+    equipmentRulesEnabled(s)
+  ) {
+    const id = activeWeapon(u).id;
+    u.campWeaponUses ??= {};
+    const uses = u.campWeaponUses[id] ?? 0;
+    const broken = randomEquipmentPercent(s) < equipmentBreakChance(uses);
+    u.campWeaponUses[id] = uses + 1;
+    if (broken) {
+      breakCarriedWeapon(u, id);
+      log(s, `${u.name} : le bâton se brise !`);
+    }
+  }
 
   observeSkill(s, u, hasSkill(u, "bandage") ? "bandage" : "heal");
   applyXp(s, {

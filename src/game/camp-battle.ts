@@ -1,6 +1,12 @@
+import {
+  equipmentBreakChance,
+  equipmentRulesEnabled,
+  equipmentSalvageChance,
+  randomEquipmentPercent,
+} from "./equipment-balance";
 import { ecorcheurs } from "../data/ecorcheurs";
 import { canAttack } from "./combat";
-/** Chapter-II trial. All new resource rules are deliberately scoped to this battle. */
+/** Camp events and shared inventory/loot operations. */
 import type { Campaign, Unit } from "./types";
 import type { DialogueLine } from "../data/prologue";
 import { militaryCamp } from "../data/kingdom-camp-military";
@@ -12,11 +18,15 @@ import { forestScene } from "./forest-chapter";
 import { ensurePortraits } from "./portraits";
 import { registerEnemyMission } from "./ai";
 import { gridPath } from "./grid-path";
-import { randomPercent } from "./rng";
 import { compatibleWeapon, syncWeapon } from "./classes";
 import { weaponCatalog } from "../data/weapons";
 const terrain = militaryCamp();
-export type CampItem = { id: string; uses?: number };
+export type CampItem = {
+  id: string;
+  uses?: number;
+  shieldUses?: number;
+  shieldBroken?: boolean;
+};
 export type CampBattle = {
   stage: "battle" | "cleared" | "complete";
   intro?: "arrival" | "pan" | "officer" | "return" | "done";
@@ -72,7 +82,14 @@ export function campInventory(u: Unit): CampItem[] {
     ...(u.carriedWeapons ?? []).map((id) => ({
       id,
       uses: u.campWeaponUses?.[id] ?? 0,
+      ...(weaponCatalog[id]?.visual.includes("shield")
+        ? {
+            shieldUses: u.shieldUses ?? 0,
+            shieldBroken: u.shieldBroken ?? false,
+          }
+        : {}),
     })),
+    ...(u.spareWeapons ?? []).map((item) => ({ ...item })),
     ...Array.from({ length: u.potions }, () => ({ id: "bandages" })),
     ...(u.campTorch ? [{ id: "torch" }] : []),
   ];
@@ -419,6 +436,18 @@ function addItems(u: Unit, items: CampItem[]) {
     else if (item.id === "torch") u.campTorch = true;
     else {
       u.carriedWeapons ??= [];
+      if (
+        weaponCatalog[item.id]?.visual.includes("shield") &&
+        !item.shieldBroken &&
+        (u.shieldBroken || (item.shieldUses ?? 0) < (u.shieldUses ?? 0))
+      ) {
+        u.shieldBroken = false;
+        u.shieldUses = item.shieldUses ?? 0;
+      }
+      if (u.carriedWeapons.includes(item.id)) {
+        (u.spareWeapons ??= []).push({ id: item.id, uses: item.uses ?? 0 });
+        continue;
+      }
       u.carriedWeapons.push(item.id);
       u.campWeaponUses ??= {};
       u.campWeaponUses[item.id] = item.uses ?? 0;
@@ -435,8 +464,9 @@ export function confirmCampLoot(
   indices: number[],
   salvage = false,
 ) {
-  const c = s.campBattle!,
-    pending = salvage ? c.salvage[0] : c.visit;
+  const c = s.campBattle,
+    queue = salvageQueue(s),
+    pending = salvage ? queue[0] : c?.visit;
   if (!pending || s.scene) throw Error("Aucun butin disponible");
   const u = s.units.find((u) => u.id === pending.actor && u.hp > 0);
   if (!u || u.owner === 0) throw Error("Unité indisponible");
@@ -449,28 +479,25 @@ export function confirmCampLoot(
     ) ||
     indices.length > campSlots(u)
   )
-    throw Error("Capacité de cinq objets dépassée");
+    throw Error("Capacité de quatre objets dépassée");
   const chosen = indices.map((i) => pending.items[i]);
-  const weapons = new Set(u.carriedWeapons);
   for (const item of chosen) {
     if (item.id === "torch" && u.campTorch)
       throw Error("Torche déjà transportée");
-    if (weaponCatalog[item.id]) {
-      if (weapons.has(item.id)) throw Error("Cette arme est déjà transportée");
-      weapons.add(item.id);
-    }
   }
   addItems(u, chosen);
   if (salvage) {
-    const enemy = s.units.find((u) => u.id === c.salvage[0].enemy);
+    const enemy = s.units.find((u) => u.id === queue[0].enemy);
     if (enemy) {
       enemy.carriedWeapons = [];
+      enemy.spareWeapons = [];
       enemy.potions = 0;
       enemy.campTorch = false;
     }
-    c.salvage.shift();
+    queue.shift();
     return;
   }
+  if (!c) throw Error("Bâtiment indisponible");
   const building = c.visit!.building;
   c.burned.push(building);
   if (building === "officers" && c.secondBrother === "inside")
@@ -665,24 +692,25 @@ export function recoverCampAllies(s: Campaign) {
   }
   return recovered;
 }
-/** Less than 1% when new; exponential wear, guaranteed by use 51. */
-export const campBreakChance = (uses: number) =>
-  uses >= 50 ? 100 : Math.min(100, 0.15 * Math.pow(1.14, uses));
+/** Compatibility alias for chapter-II saves and existing callers. */
+export const campBreakChance = equipmentBreakChance;
+export function salvageQueue(s: Campaign) {
+  return s.campBattle?.salvage ?? (s.equipmentSalvage ??= []);
+}
 export function rollCampSalvage(s: Campaign, a: Unit, b: Unit) {
   if (
-    !s.campBattle ||
+    !equipmentRulesEnabled(s) ||
     a.owner === 0 ||
     a.campAlly ||
     b.owner !== 0 ||
     !campInventory(b).length
   )
     return;
-  if (randomPercent(s) < Math.min(20, 5 + Math.floor(a.agility * 0.4)))
-    s.campBattle.salvage.push({
-      actor: a.id,
-      enemy: b.id,
-      items: campInventory(b),
-    });
+  // A corpse is rolled once, even when an animation or network event is replayed.
+  if (b.equipmentSalvageRolled) return;
+  b.equipmentSalvageRolled = true;
+  if (randomEquipmentPercent(s) < equipmentSalvageChance(a.agility))
+    salvageQueue(s).push({ actor: a.id, enemy: b.id, items: campInventory(b) });
 }
 
 export function validateCampBattle(s: Campaign) {
@@ -700,8 +728,13 @@ export function validateCampBattle(s: Campaign) {
         i &&
         typeof i.id === "string" &&
         (!!weaponCatalog[i.id] || ["bandages", "torch"].includes(i.id)) &&
+        (i.shieldUses === undefined ||
+          (Number.isInteger(i.shieldUses) &&
+            i.shieldUses >= 0 &&
+            i.shieldUses <= 71)) &&
+        (i.shieldBroken === undefined || typeof i.shieldBroken === "boolean") &&
         (i.uses === undefined ||
-          (Number.isInteger(i.uses) && i.uses >= 0 && i.uses <= 51)),
+          (Number.isInteger(i.uses) && i.uses >= 0 && i.uses <= 71)),
     );
   if (
     s.mapId !== "camp-battle" ||
@@ -781,7 +814,7 @@ export function validateCampBattle(s: Campaign) {
       (u.campWeaponUses &&
         Object.entries(u.campWeaponUses).some(
           ([id, n]) =>
-            !weaponCatalog[id] || !Number.isInteger(n) || n < 0 || n > 51,
+            !weaponCatalog[id] || !Number.isInteger(n) || n < 0 || n > 71,
         ))
     )
       throw Error("Équipement du camp invalide");

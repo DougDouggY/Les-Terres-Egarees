@@ -46,3 +46,5 @@ export * from "./game/camp-battle";
 export * from "./game/prologue-search";
 
 export * from "./game/prologue-meeting";
+
+export * from "./game/equipment-balance";

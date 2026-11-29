@@ -1,9 +1,13 @@
+import { breakCarriedWeapon } from "./equipment";
+import {
+  equipmentRulesEnabled,
+  randomEquipmentPercent,
+} from "./equipment-balance";
 import {
   campBreakChance,
   rollCampSalvage,
   markCampDowned,
 } from "./camp-battle";
-import { syncWeapon, compatibleWeapon } from "./classes";
 import { notifyEnemyDamage } from "./enemy-activation";
 import type { Campaign, Unit } from "./types";
 import { cell, distance } from "./active-map";
@@ -166,6 +170,8 @@ export function forecast(
   };
 }
 export type Strike = {
+  applied?: boolean;
+  shieldWear?: { before: number; after: number; broken: boolean };
   campWear?: {
     weapon: string;
     before: number;
@@ -212,6 +218,8 @@ function resultBuilder(s: Campaign) {
     counterPlan: Plan | undefined;
   const broken = new Set<string>();
   const wear = new Map<string, number>();
+  const shieldWearUses = new Map<string, number>();
+  const brokenShields = new Set<string>();
   const charged = new Set<string>();
   const parryReplies = new Set<string>();
   function alive(u: Unit) {
@@ -238,7 +246,12 @@ function resultBuilder(s: Campaign) {
     );
     const b = protector ?? requested;
     if (!alive(a) || !alive(b) || broken.has(a.id)) return;
-    const p = forecast(a, b, s, { counter, charge: !charged.has(a.id) });
+    const p = forecast(
+      a,
+      brokenShields.has(b.id) ? { ...b, shieldBroken: true } : b,
+      s,
+      { counter, charge: !charged.has(a.id) },
+    );
     charged.add(a.id);
     const hit = randomPercent(s) < p.hit,
       parried = hit && randomPercent(s) < p.parry;
@@ -249,16 +262,30 @@ function resultBuilder(s: Campaign) {
     const after = Math.max(0, hp.get(b.id)! - damage);
     hp.set(b.id, after);
     let campWear: Strike["campWear"];
-    if (s.campBattle?.equipmentTrial) {
+    if (equipmentRulesEnabled(s) && activeWeapon(a).id !== "claws") {
       const weapon = activeWeapon(a).id,
         k = a.id + ":" + weapon;
       const before = wear.get(k) ?? a.campWeaponUses?.[weapon] ?? 0;
-      const breaks = randomPercent(s) < campBreakChance(before);
+      const breaks = randomEquipmentPercent(s) < campBreakChance(before);
       wear.set(k, before + 1);
       campWear = { weapon, before, after: before + 1, broken: breaks };
       if (breaks) broken.add(a.id);
     }
+    let shieldWear: Strike["shieldWear"];
+    if (
+      equipmentRulesEnabled(s) &&
+      hit &&
+      hasShield(b) &&
+      !brokenShields.has(b.id)
+    ) {
+      const before = shieldWearUses.get(b.id) ?? b.shieldUses ?? 0;
+      const breaks = randomEquipmentPercent(s) < campBreakChance(before);
+      shieldWearUses.set(b.id, before + 1);
+      if (breaks) brokenShields.add(b.id);
+      shieldWear = { before, after: before + 1, broken: breaks };
+    }
     result.strikes.push({
+      shieldWear,
       campWear,
       attacker: a.id,
       defender: b.id,
@@ -441,22 +468,24 @@ export function applyStrike(s: Campaign, strike: Strike) {
   const a = s.units.find((u) => u.id === strike.attacker);
   // Defence in depth: even a stale or malformed allied strike cannot inflict damage.
   if (u && a && (a.owner === 0) !== (u.owner === 0)) {
+    if (strike.applied) return;
+    strike.applied = true;
     const before = u.hp;
-    if (s.campBattle && strike.campWear) {
+    if (strike.shieldWear) {
+      u.shieldUses = strike.shieldWear.after;
+      if (strike.shieldWear.broken) {
+        u.shieldBroken = true;
+        log(s, `${u.name} : le bouclier se brise !`);
+      }
+    }
+    if (strike.campWear) {
       const wear = strike.campWear;
       if (wear.applied) return;
       wear.applied = true;
       a.campWeaponUses ??= {};
       a.campWeaponUses[wear.weapon] = wear.after;
       if (wear.broken) {
-        a.carriedWeapons = (a.carriedWeapons ?? []).filter(
-          (id) => id !== wear.weapon,
-        );
-        delete a.campWeaponUses[wear.weapon];
-        const next = a.carriedWeapons.find((id) => compatibleWeapon(a, id));
-        a.campUnarmed = !next;
-        a.activeWeaponId = next;
-        if (next) syncWeapon(a);
+        breakCarriedWeapon(a, wear.weapon);
         log(s, `${a.name} : l’arme se brise !`);
       }
     }

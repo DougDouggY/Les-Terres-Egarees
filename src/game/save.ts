@@ -1,3 +1,4 @@
+import { validateEquipmentState } from "./equipment-balance";
 import { ecorcheurs } from "../data/ecorcheurs";
 import { validateCampBattle } from "./camp-battle";
 import { ensurePortraits } from "./portraits";
@@ -283,6 +284,7 @@ export function decode(raw: string): Campaign {
   return s;
 }
 export function validate(s: Campaign) {
+  validateEquipmentState(s);
   const occupied = new Set<number>(),
     ids = new Set<string>();
   for (const u of s.units) {

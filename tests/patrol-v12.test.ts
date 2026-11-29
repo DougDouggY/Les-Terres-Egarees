@@ -198,9 +198,15 @@ test("V12 boss : pas de poursuite, peut attaquer à portée, déblocage uniqueme
   } as E.Strike;
   E.applyStrike(s, strike);
   assert.equal(boss.enemyAI!.awakened, false);
-  E.applyStrike(s, { ...strike, hit: true, blocked: true });
+  E.applyStrike(s, { ...strike, applied: false, hit: true, blocked: true });
   assert.equal(boss.enemyAI!.awakened, false);
-  E.applyStrike(s, { ...strike, hit: true, damage: 1, hpAfter: boss.hp - 1 });
+  E.applyStrike(s, {
+    ...strike,
+    applied: false,
+    hit: true,
+    damage: 1,
+    hpAfter: boss.hp - 1,
+  });
   assert.equal(boss.enemyAI!.awakened, true);
   boss.hp = boss.maxHp;
   hero.x = 26;

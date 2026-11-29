@@ -44,6 +44,10 @@ export type Unit = {
   campTorchEquipped?: boolean;
   campWeaponUses?: Record<string, number>;
   campUnarmed?: boolean;
+  equipmentSalvageRolled?: boolean;
+  spareWeapons?: { id: string; uses: number }[];
+  shieldUses?: number;
+  shieldBroken?: boolean;
   /** Identity metadata; optional for compatibility with existing saves. */
   hasPersonalName?: boolean;
   factionLabel?: string;
@@ -122,6 +126,12 @@ export type Perspective = {
   intro: number;
 };
 export type Campaign = {
+  equipmentSeed?: number;
+  equipmentSalvage?: {
+    actor: string;
+    enemy: string;
+    items: import("./camp-battle").CampItem[];
+  }[];
   campBattle?: import("./camp-battle").CampBattle;
   portraits?: import("./portraits").PortraitState;
   enemyGroups?: Record<string, import("./enemy-activation").EnemyGroup>;
