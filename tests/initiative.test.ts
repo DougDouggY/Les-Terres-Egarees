@@ -60,7 +60,7 @@ test("rencontre : cycle, acteur actif et préfixe joué restent intacts", () => 
     s.common.queue.slice(0, before.index + 1),
     before.queue.slice(0, before.index + 1),
   );
-  assert.equal(s.units.filter((u) => u.id.startsWith("sanctuary-")).length, 2);
+  assert.equal(s.units.filter((u) => u.id.startsWith("sanctuary-")).length, 5);
 });
 test("ancienne sauvegarde : acteur conservé, tours dépensés conservés, migration unique", () => {
   const { s, a, b, e } = fixture();

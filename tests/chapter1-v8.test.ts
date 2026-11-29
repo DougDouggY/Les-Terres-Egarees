@@ -53,7 +53,7 @@ test("V8 routes : coût .75, cases au-delà de l'ancien rayon et budget réel id
     E.map.filter((c) => c.terrain === "grass").every((c) => c.cost === 1),
   );
 });
-test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, seize avec renforts", () => {
+test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, dix-neuf avec renforts", () => {
   const s = E.createCampaign(["knight", "north"]),
     enemies = s.units.filter((u) => u.owner === 0);
   assert.equal(enemies.length, 8);
@@ -77,10 +77,11 @@ test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, 
     for (const k of E.attackCells(u, E.reachable(s, u).keys())) threat.add(k);
   E.merge(s);
   const guards = s.units.filter((u) => u.id.startsWith("sanctuary-"));
-  assert.equal(guards.length, 2);
+  assert.equal(guards.length, 5);
   assert.ok(
     guards.every(
-      (g) => !threat.has(E.key(g.x, g.y)) && g.strength <= 5 && g.maxHp === 18,
+      (g) =>
+        E.distance(g, E.village.entry) <= 6 && g.level >= 2 && g.level <= 3,
     ),
   );
   for (const g of guards) {
@@ -90,7 +91,7 @@ test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, 
   }
   s.common.round = 3;
   E.advance(s);
-  assert.equal(s.units.filter((u) => u.owner === 0).length, 16);
+  assert.equal(s.units.filter((u) => u.owner === 0).length, 19);
   assert.equal(
     new Set(s.units.filter((u) => u.hp > 0).map((u) => u.id)).size,
     s.units.filter((u) => u.hp > 0).length,

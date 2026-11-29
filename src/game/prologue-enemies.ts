@@ -1,3 +1,5 @@
+import { cinematicRoute } from "./prologue-meeting";
+import { gainLevel } from "./progression";
 import type { Campaign } from "./types";
 import { makeClassUnit } from "./units";
 import { map, key, distance, village } from "./active-map";
@@ -69,43 +71,38 @@ export function freeChapterCell(
     )[0];
 }
 export function spawnSanctuaryGuards(s: Campaign) {
-  const unsafe = new Set<number>();
-  for (const a of s.units.filter((u) => u.owner !== 0 && u.hp > 0)) {
-    const origins = reachable(s, a);
-    origins.set(key(a.x, a.y), { cost: 0, steps: [key(a.x, a.y)] });
-    for (const k of attackCells(a, origins.keys())) unsafe.add(k);
-  }
-  const candidates = map
-    .filter(
-      (c) =>
-        c.walk && distance(c, village.entry) >= 8 && !unsafe.has(key(c.x, c.y)),
-    )
-    .sort(
-      (a, b) =>
-        distance(a, village.entry) - distance(b, village.entry) ||
-        key(a.x, a.y) - key(b.x, b.y),
-    );
   const ids: string[] = [];
-  for (const i of [0, 1] as const) {
-    const c = candidates.find(
-      (c) =>
-        !at(s, c.x, c.y) &&
-        s.units
-          .filter((u) => u.hp > 0 && u.owner !== 0)
-          .every((u) => distance(c, u) > 4),
-    );
-    if (!c) throw Error("Aucune arrivée sûre pour les sentinelles");
-    const guard = chapterEnemy(
-      `sanctuary-${i}`,
-      i === 0 ? 1 : 2,
-      i === 0 ? "sword" : "lance",
-      c.x,
-      c.y,
-    );
+  const routes: { id: string; route: number[] }[] = [];
+  const types: ChapterEnemy[] = ["sword", "lance", "axe", "bow", "sword"];
+  for (let i = 0; i < 5; i++) {
+    const id = `sanctuary-${i}`;
+    if (s.units.some((u) => u.id === id)) continue;
+    const c = map
+      .filter(
+        (c) =>
+          c.walk &&
+          !at(s, c.x, c.y) &&
+          distance(c, village.entry) <= 6 &&
+          c.y >= village.entry.y,
+      )
+      .map((c) => ({ c, route: cinematicRoute(s, village.entry, c) }))
+      .filter((p) => p.route)
+      .sort(
+        (a, b) =>
+          distance(b.c, village.entry) - distance(a.c, village.entry) ||
+          key(a.c.x, a.c.y) - key(b.c.x, b.c.y),
+      )[0];
+    if (!c) continue;
+    const guard = chapterEnemy(id, i % 2 ? 2 : 1, types[i], c.c.x, c.c.y);
+    for (let level = 1; level < (i % 2 ? 3 : 2); level++) gainLevel(s, guard);
+    guard.hp = guard.maxHp;
     guard.arriving = true;
     s.units.push(guard);
-    ids.push(guard.id);
+    ids.push(id);
+    routes.push({ id, route: c.route! });
   }
+  if (s.chapter1?.meeting && routes.length) s.chapter1.meeting.guards = routes;
+
   return ids;
 }
 

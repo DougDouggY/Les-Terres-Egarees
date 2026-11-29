@@ -38,7 +38,7 @@ test("V7 début : trois Vikings et deux Chevaliers, dialogues distincts et initi
   assert.equal(s.scene, "chapter1:prologue");
   finish(s);
   assert.equal(s.scene, "chapter1:arrival-1");
-  assert.match(chapterLines(s, "arrival-1")[0].text, /convoi/);
+  assert.match(chapterLines(s, "arrival-1")[2].text, /convoi/);
   finish(s);
   assert.equal(s.scene, "chapter1:arrival-2");
   assert.match(chapterLines(s, "arrival-2")[0].text, /drakkar/);
@@ -75,26 +75,38 @@ test("V7 découvertes indépendantes : neuf cases de présentation, aucune explo
   assert.ok(chapterBeacon(s, 2));
   assert.deepEqual(s.common, queue);
 });
-test("V7 rencontre : attendre les deux groupes près du sanctuaire, puis préserver les règles de fusion", () => {
+test("V7 rencontre : vision réelle, sauvetage persistant puis fusion sans rejouer les activations", () => {
   const s = arrivals();
-  place(s, 1, 29, 20);
+  const c = E.map.find(
+    (c) =>
+      c.walk &&
+      c.x > 20 &&
+      c.x < 35 &&
+      c.y > 20 &&
+      c.y < 30 &&
+      E.cell(c.x + 2, c.y)?.walk &&
+      E.los(c, { x: c.x + 2, y: c.y }),
+  )!;
+  place(s, 1, c.x, c.y);
+  place(s, 2, c.x + 2, c.y);
   s.active = 1;
-  chapterEncounter(s);
-  finish(s);
-  assert.equal(chapterEncounter(s), true);
-  assert.equal(s.scene, "chapter1:waiting-1");
-  finish(s);
-  assert.equal(chapterEncounter(s), false);
-  place(s, 2, 34, 20);
-  s.active = 2;
-  chapterEncounter(s);
-  finish(s);
+  E.visibility(s);
   assert.ok(chapterEncounter(s));
   assert.equal(s.scene, "chapter1:meeting");
   const before = structuredClone(s.common),
-    units = structuredClone(s.units);
+    others = structuredClone(
+      s.units.filter(
+        (u) => u.owner !== 0 && u.id !== s.chapter1!.meeting!.northId,
+      ),
+    );
   finish(s);
-  assert.deepEqual(s.units, units);
+  assert.equal(s.chapter1!.meeting!.resolved, true);
+  assert.deepEqual(
+    s.units.filter(
+      (u) => u.owner !== 0 && u.id !== s.chapter1!.meeting!.northId,
+    ),
+    others,
+  );
   E.merge(s);
   assert.ok(s.merged);
   assert.deepEqual(
@@ -102,12 +114,14 @@ test("V7 rencontre : attendre les deux groupes près du sanctuaire, puis préser
     before.queue.slice(0, before.index + 1),
   );
   assert.equal(s.common.round, before.round);
-  assert.equal(s.units.filter((u) => u.id.startsWith("sanctuary-")).length, 2);
+  assert.equal(s.units.filter((u) => u.id.startsWith("sanctuary-")).length, 5);
   const n = s.units.length;
   E.merge(s);
   assert.equal(s.units.length, n);
-  assert.equal(chapterEncounter(s), false);
+  chapterEncounter(s);
+  assert.notEqual(s.scene, "chapter1:meeting");
 });
+
 test("V7 victoire : alliance, sorcière puis départ, sans recrutement ni chapitre 2", () => {
   const s = arrivals();
   s.merged = true;

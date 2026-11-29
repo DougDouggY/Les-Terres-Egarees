@@ -232,7 +232,8 @@ test("V8 bataille : vrais pigments, XP centrée et gains successifs avant valeur
       rows.every(
         (row) =>
           Number(row.querySelector("[data-level-value]")!.textContent) ===
-          Number((row as HTMLElement).dataset.after),
+          Number((row as HTMLElement).dataset.after) -
+            Number((row as HTMLElement).dataset.gain),
       ),
     );
   expect(final).toBe(true);

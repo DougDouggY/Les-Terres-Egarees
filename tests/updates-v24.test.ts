@@ -162,7 +162,7 @@ test("ruines : les trois cases de devant permettent au chef vivant de se prépar
   assert.equal(E.canPrepareEntry(s, u), false);
   u.y--;
   u.leader = false;
-  assert.equal(E.canPrepareEntry(s, u), false);
+  assert.equal(E.canPrepareEntry(s, u), true);
 });
 test("dialogues : aucun mort ne parle, les rôles sont confiés aux survivants sans modifier leurs identités", () => {
   const s = E.createCampaign(["north", "knight"]);

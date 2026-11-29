@@ -44,3 +44,5 @@ export * from "./game/chapter2";
 export * from "./game/camp-battle";
 
 export * from "./game/prologue-search";
+
+export * from "./game/prologue-meeting";

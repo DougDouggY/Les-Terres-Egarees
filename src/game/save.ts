@@ -1,7 +1,12 @@
 import { ecorcheurs } from "../data/ecorcheurs";
 import { validateCampBattle } from "./camp-battle";
 import { ensurePortraits } from "./portraits";
-import { chapterScenes, chapterLines, upgradePrologue } from "./prologue";
+import {
+  chapterScenes,
+  chapterLines,
+  upgradePrologue,
+  hydratePrologueMeeting,
+} from "./prologue";
 import { globalInitiative } from "./initiative";
 import { normalizeTeamColors } from "./team-colors";
 import {
@@ -270,6 +275,7 @@ export function decode(raw: string): Campaign {
   }
   validateCampBattle(s);
   upgradePrologue(s);
+  hydratePrologueMeeting(s);
   ensurePortraits(s);
   validate(s);
   globalInitiative(s);

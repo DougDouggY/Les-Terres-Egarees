@@ -1,0 +1,121 @@
+{
+  "samplesPerAccuracy": 10000,
+  "accuracy": [
+    {
+      "displayed": 80,
+      "hits": 15790,
+      "total": 19669,
+      "observed": 80.27861101225278,
+      "missBothPer10000": 390
+    },
+    {
+      "displayed": 84,
+      "hits": 16466,
+      "total": 19703,
+      "observed": 83.57102979241739,
+      "missBothPer10000": 273
+    },
+    {
+      "displayed": 90,
+      "hits": 17718,
+      "total": 19719,
+      "observed": 89.85242659364066,
+      "missBothPer10000": 106
+    },
+    {
+      "displayed": 94,
+      "hits": 18587,
+      "total": 19716,
+      "observed": 94.27368634611483,
+      "missBothPer10000": 36
+    },
+    {
+      "displayed": 95,
+      "hits": 18731,
+      "total": 19707,
+      "observed": 95.0474450702796,
+      "missBothPer10000": 27
+    }
+  ],
+  "comparisons": [
+    {
+      "class": "raider",
+      "hp": 21,
+      "strength": 6,
+      "defense": 6,
+      "agility": 8,
+      "effectiveAgility": 6,
+      "weapon": "Hache et bouclier",
+      "shield": true,
+      "damage": 9,
+      "strikes": 1,
+      "hit": 63
+    },
+    {
+      "class": "nordic_blade",
+      "hp": 18,
+      "strength": 5,
+      "defense": 3,
+      "agility": 11,
+      "effectiveAgility": 11,
+      "weapon": "Épée",
+      "shield": false,
+      "damage": 7,
+      "strikes": 2,
+      "hit": 93
+    },
+    {
+      "class": "north_warrior",
+      "hp": 23,
+      "strength": 7,
+      "defense": 5,
+      "agility": 7,
+      "effectiveAgility": 5,
+      "weapon": "Hache",
+      "shield": false,
+      "damage": 10,
+      "strikes": 1,
+      "hit": 63
+    },
+    {
+      "class": "hunter",
+      "hp": 18,
+      "strength": 5,
+      "defense": 3,
+      "agility": 9,
+      "effectiveAgility": 9,
+      "weapon": "Arc",
+      "shield": false,
+      "damage": 7,
+      "strikes": 2,
+      "hit": 93
+    },
+    {
+      "class": "swordsman",
+      "hp": 18,
+      "strength": 5,
+      "defense": 3,
+      "agility": 11,
+      "effectiveAgility": 11,
+      "weapon": "Épée",
+      "shield": false,
+      "damage": 7,
+      "strikes": 2,
+      "hit": 93
+    },
+    {
+      "class": "man_at_arms",
+      "hp": 22,
+      "strength": 6,
+      "defense": 7,
+      "agility": 7,
+      "effectiveAgility": 7,
+      "weapon": "Épée et bouclier",
+      "shield": true,
+      "damage": 8,
+      "strikes": 1,
+      "hit": 88
+    }
+  ],
+  "note": "Les parades constituent un jet séparé après une touche. Aucune statistique modifiée par cet audit."
+}

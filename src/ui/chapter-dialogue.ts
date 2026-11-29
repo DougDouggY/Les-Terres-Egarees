@@ -1,3 +1,9 @@
+import {
+  routePose,
+  rescueDuration,
+  waveDuration,
+  MEETING_STEP_MS,
+} from "../game/prologue-meeting";
 import { colorForOwner, teamPalette } from "../game/team-colors";
 import { CombatSceneV2 } from "./combat-v2";
 import { combatHud } from "./combat-hud";
@@ -288,7 +294,7 @@ export class ChapterDirector {
     const cast = dialogueCast(this.s, this.lines, p.page);
     const active = cast.find((p) => p.active);
     const right = active?.side === "right";
-    this.root.innerHTML = `<section class="chapter-dialogue fe-dialogue ${l.speaker === "unknown" ? "offscreen-voice" : ""} ${l.speaker === "narrator" ? "narration-only" : right ? "portrait-right" : ""}" role="dialog" aria-modal="true" aria-label="Dialogue narratif" data-story-scene="${p.id}" data-story-line="${p.page}" data-current-speaker="${esc(active?.key ?? l.speaker)}"><div class="chapter-portraits">${cast.map((p) => `<div class="chapter-portrait portrait-${p.side} portrait-${p.depth} ${previousLeft.has(p.key) && p.side === "right" && this.s.chapter1?.pending?.id === "alliance" ? "portrait-crossing" : ""} ${p.active ? "speaking" : "listening"}" data-portrait-unit="${esc(p.key)}" ${p.key === "chapter-ambush" ? 'style="opacity:0;visibility:hidden"' : ""}>${portraitMarkup(p.asset, p.name, p.side === "left", p.teamColor)}</div>`).join("")}</div><div class="chapter-speech"><p class="chapter-text" aria-live="off"></p><footer><small class="dialogue-page-count" aria-hidden="true"></small><button data-story-next aria-label="Afficher toute la réplique">Suite <span aria-hidden="true">▾</span></button></footer></div></section>`;
+    this.root.innerHTML = `<section class="chapter-dialogue fe-dialogue ${l.cue === "rescue" ? "rescue-sequence" : ""} ${l.speaker === "unknown" ? "offscreen-voice" : ""} ${l.speaker === "narrator" ? "narration-only" : right ? "portrait-right" : ""}" role="dialog" aria-modal="true" aria-label="Dialogue narratif" data-story-scene="${p.id}" data-story-line="${p.page}" data-current-speaker="${esc(active?.key ?? l.speaker)}"><div class="chapter-portraits">${cast.map((p) => `<div class="chapter-portrait portrait-${p.side} portrait-${p.depth} ${previousLeft.has(p.key) && p.side === "right" && this.s.chapter1?.pending?.id === "alliance" ? "portrait-crossing" : ""} ${p.active ? "speaking" : "listening"}" data-portrait-unit="${esc(p.key)}" ${p.key === "chapter-ambush" ? 'style="opacity:0;visibility:hidden"' : ""}>${portraitMarkup(p.asset, p.name, p.side === "left", p.teamColor)}</div>`).join("")}</div><div class="chapter-speech"><p class="chapter-text" aria-live="off"></p><footer><small class="dialogue-page-count" aria-hidden="true"></small><button data-story-next aria-label="Afficher toute la réplique">Suite <span aria-hidden="true">▾</span></button></footer></div></section>`;
     this.root
       .querySelector(".chapter-dialogue")!
       .addEventListener("click", (e) => {
@@ -311,6 +317,130 @@ export class ChapterDirector {
         this.next();
       });
     this.root.querySelector("button")?.focus({ preventScroll: true });
+  }
+  private tickMeeting(
+    time: number,
+    elapsed: number,
+    l: DialogueLine,
+    frame: ChapterMapFrame,
+  ) {
+    const m = this.s.chapter1!.meeting!,
+      rescue = l.cue === "rescue",
+      wave = l.cue === "ruins-wave";
+    const enemyMs = (m.enemyRoute.length - 1) * MEETING_STEP_MS;
+    const heroStart = 600 + enemyMs + 350;
+    const impact = heroStart + (m.heroRoute.length - 1) * MEETING_STEP_MS + 250;
+    const enemy = routePose(m.enemyRoute, elapsed - 600);
+    const hero = routePose(m.heroRoute, elapsed - heroStart);
+    for (const u of this.s.units.filter(
+      (u) => u.owner !== 0 && u.hp > 0 && !u.summonedBy,
+    )) {
+      const moving = rescue && u.id === m.northId && hero.moving;
+      const attack =
+        rescue &&
+        u.id === m.northId &&
+        elapsed >= impact - 150 &&
+        elapsed < impact + 350;
+      frame.actors.push({
+        unit: u,
+        x: rescue && u.id === m.northId ? hero.x : u.x,
+        y: rescue && u.id === m.northId ? hero.y : u.y,
+        animation: attack ? "attack" : moving ? "move" : "idle",
+        frame: attack
+          ? Math.floor((elapsed - impact + 150) / 90)
+          : Math.floor(time / 140),
+        flip: u.id === m.northId ? hero.x > enemy.x : false,
+      });
+    }
+    if (rescue) {
+      frame.reveal = [
+        ...temporaryRuinsCells(),
+        ...map
+          .filter((c) => distance(c, enemy) <= 2 || distance(c, hero) <= 2)
+          .map((c) => key(c.x, c.y)),
+      ];
+      const focusBlend = Math.max(
+        0,
+        Math.min(1, (elapsed - 600 - enemyMs) / 350),
+      );
+      const center =
+        elapsed < 600
+          ? { x: village.entry.x + 0.5, y: village.entry.y + 0.5 }
+          : {
+              x: enemy.x + 0.5 + (hero.x - enemy.x) * 0.5 * focusBlend,
+              y: enemy.y + 0.5 + (hero.y - enemy.y) * 0.5 * focusBlend,
+            };
+      const blend = Math.min(1, elapsed / 600),
+        from = this.meetingCenter();
+      frame.center = {
+        x: from.x + (center.x - from.x) * blend,
+        y: from.y + (center.y - from.y) * blend,
+      };
+      if (elapsed < impact + 500)
+        frame.actors.push({
+          unit: m.monster,
+          x: enemy.x,
+          y: enemy.y,
+          animation: enemy.moving ? "move" : "idle",
+          frame: Math.floor(time / 140),
+          flip: true,
+          alpha:
+            elapsed < impact ? 1 : Math.max(0, 1 - (elapsed - impact) / 500),
+        });
+      if (elapsed >= impact && elapsed < impact + 400)
+        frame.flash = {
+          x: enemy.x,
+          y: enemy.y + 0.5,
+          strength: 1 - (elapsed - impact) / 400,
+        };
+      const threat = this.root.querySelector<HTMLElement>(
+        '[data-portrait-unit="chapter-ambush"]',
+      );
+      if (threat) {
+        threat.style.visibility = elapsed < impact + 500 ? "visible" : "hidden";
+        threat.style.opacity = String(
+          elapsed < impact
+            ? Math.min(1, elapsed / 250)
+            : Math.max(0, 1 - (elapsed - impact) / 500),
+        );
+      }
+    }
+    const strength =
+      rescue && elapsed >= impact && elapsed < impact + 350
+        ? 1 - (elapsed - impact) / 350
+        : 0;
+    this.root.parentElement?.classList.toggle(
+      "rescue-impact",
+      strength > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+    this.root.parentElement?.style.setProperty(
+      "--rescue-flash",
+      String(strength * 0.8),
+    );
+    if (wave) {
+      const from = this.meetingCenter(),
+        t = Math.min(1, elapsed / 700);
+      frame.center = {
+        x: from.x + (village.entry.x + 0.5 - from.x) * t,
+        y: from.y + (village.entry.y + 1.5 - from.y) * t,
+      };
+      frame.reveal = temporaryRuinsCells();
+      for (const [i, g] of (m.guards ?? []).entries()) {
+        const start = 700 + i * 650;
+        if (elapsed < start) continue;
+        const u = this.s.units.find((u) => u.id === g.id);
+        if (!u || u.hp <= 0) continue;
+        const p = routePose(g.route, elapsed - start);
+        frame.actors.push({
+          unit: u,
+          x: p.x,
+          y: p.y,
+          animation: p.moving ? "move" : "idle",
+          frame: Math.floor(time / 140),
+          flip: false,
+        });
+      }
+    }
   }
   private syncSplit() {
     const split =
@@ -386,7 +516,7 @@ export class ChapterDirector {
       !this.ready ||
       (scripted
         ? this.patrolElapsed
-        : ["rescue", "witch", "depart"].includes(l.cue ?? "")
+        : ["rescue", "ruins-wave", "witch", "depart"].includes(l.cue ?? "")
           ? this.cueStarted === undefined
             ? 0
             : performance.now() - this.cueStarted
@@ -425,6 +555,10 @@ export class ChapterDirector {
       this.s.forestChapter?.stagingVersion !== 3
     )
       return PATROL_APPROACH_MS;
+    if (this.s.chapter1?.meeting && l.cue === "rescue")
+      return rescueDuration(this.s.chapter1.meeting);
+    if (this.s.chapter1?.meeting && l.cue === "ruins-wave")
+      return waveDuration(this.s.chapter1.meeting);
     return l.cue === "rescue"
       ? 2100
       : l.cue === "depart"
@@ -478,7 +612,7 @@ export class ChapterDirector {
       : automatic
         ? 0
         : Math.max(0, time - this.started);
-    if (["rescue", "witch", "depart"].includes(l.cue ?? "")) {
+    if (["rescue", "ruins-wave", "witch", "depart"].includes(l.cue ?? "")) {
       if (this.ready) {
         this.cueStarted ??= time;
         elapsed = Math.max(0, time - this.cueStarted);
@@ -608,6 +742,20 @@ export class ChapterDirector {
       (this.target === ruinsCenter || (l.cue === "group" && elapsed < 950))
     )
       frame.reveal = temporaryRuinsCells();
+    if (pending.id === "meeting" && this.s.chapter1?.meeting) {
+      this.tickMeeting(time, elapsed, l, frame);
+      this.draw(time, frame);
+      if (
+        l.cue === "rescue" &&
+        this.ready &&
+        elapsed >= rescueDuration(this.s.chapter1.meeting) &&
+        !this.autoplaySent
+      ) {
+        this.autoplaySent = true;
+        this.advance();
+      }
+      return;
+    }
     if (this.staged()) {
       frame.reveal = temporaryRuinsCells();
       const victim = storyUnit(this.s, "knight-chief");

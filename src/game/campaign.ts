@@ -56,8 +56,8 @@ export function createCampaign(
   for (const owner of [1, 2] as const) {
     const faction = factions[owner - 1],
       north = faction === "north",
-      x = north ? 10 : 52,
-      y = north ? 10 : 32;
+      x = north ? 7 : 51,
+      y = north ? 7 : 35;
     const h = heroes?.[owner - 1] ?? {
       faction,
       name: north ? "Eirik" : "Maël",

@@ -181,9 +181,15 @@ export function characterPage(
         E.parryMaximum(u),
         "Parade : augmente les chances de bloquer avec le bouclier.",
       ]);
+    const primary = stats.filter(
+      ([label]) => !["PRÉC", "MVT", "VUE", "PAR"].includes(label),
+    );
+    const secondary = stats.filter(([label]) =>
+      ["PRÉC", "MVT", "VUE", "PAR"].includes(label),
+    );
     return (
       header +
-      `<div class="character-statistics">${stats.map(([label, value, max, help]) => `<div class="character-stat-row">${tip(help, esc(label))}${["PRÉC", "MVT", "VUE", "PAR"].includes(label) ? `<strong class="character-stat-number">${value}</strong>` : `<div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="width:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div>`}</div>`).join("")}</div>`
+      `<div class="character-statistics liquid-statistics"><div class="character-primary-stats">${primary.map(([label, value, max, help]) => `<div class="character-primary-stat"><div class="character-stat-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(max, value)}" aria-valuenow="${value}"><i style="height:${Math.max(0, Math.min(100, (value / max) * 100))}%"></i><b>${value}</b></div>${tip(help, esc(label))}</div>`).join("")}</div><div class="character-secondary-stats">${secondary.map(([label, value, , help]) => `<div>${tip(help, esc(label))}<strong class="character-stat-number">${value}</strong></div>`).join("")}</div></div>`
     );
   }
   let details = '<p class="character-empty">Aucun objet transporté.</p>';

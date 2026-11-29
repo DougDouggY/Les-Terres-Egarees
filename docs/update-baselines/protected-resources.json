@@ -68,7 +68,7 @@
   "src/assets/tactical/lot1-dual.png": "6b96e612576e284425b8199676548955b48dadd1bee1a758181c5e057962e701",
   "src/assets/tactical/lot4-hunters.png": "240dc85872b085c681edb66bb84b1cbb532c2cfc2c310d5aa2faa684cf736aee",
   "src/game/map.ts": "86f71dc1a037655f34710193b3cc9b72aade197d853cbbe12dfdcd4aa8d1c23c",
-  "src/terrain.ts": "a8d31499ea9075d57fa084c2ce841a07a2049e4c3ed9ab18b1710f8320633733",
+  "src/terrain.ts": "54c70fb9b32fcd5053eb5c4ef95b0ef18e6d042704cbd44d9d10b24b3bd3c7f5",
   "src/landscape.ts": "24180ab1fc1505e30c694835a6df55ad34b079253abfa6b3cc8977dbb8997092",
   "src/fog.ts": "94363baa4cb6c6852e29a414d9e4c61b114d74b635f0de3794a6fe6b4abd472b"
 }

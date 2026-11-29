@@ -1,6 +1,7 @@
 /** Dialogue content only. Portrait keys can later point to animated portrait assets. */
 export type Speaker =
   | "north-chief"
+  | "north-companion-2"
   | "north-companion"
   | "knight-chief"
   | "knight-companion"
@@ -28,7 +29,7 @@ export type DialogueLine = {
   allowDowned?: boolean;
   speaker: Speaker;
   text: string;
-  cue?: "ruins" | "group" | "rescue" | "witch" | "depart";
+  cue?: "ruins" | "group" | "rescue" | "ruins-wave" | "witch" | "depart";
   milestone?: "alliance" | "witch-name";
 };
 export type PortraitAsset = { src: string; frames?: number; fps?: number };
@@ -41,35 +42,34 @@ const line = (
 export const arrivalNorth = [
   line(
     "north-chief",
-    "La tempête rouge... Le drakkar est brisé. Qui répond encore ?",
+    "La tempête rouge… Le drakkar est brisé. Qui est encore là ?",
   ),
+  line("north-companion", "Moi, je suis encore là."),
   line(
-    "north-companion",
-    "Ici, chef ! Nous sommes trois. Les autres ont disparu dans la tempête.",
+    "north-companion-2",
+    "Moi aussi… Mais je crois que nous sommes les trois derniers. Les autres ont disparu dans la tempête.",
   ),
   line(
     "north-chief",
-    "Leur sort reste inconnu. Nous chercherons les survivants. Mais je ne reconnais ni cette côte ni cette forêt. Restons ensemble.",
+    "Je ne reconnais pas cette côte. Nous ne sommes pas chez nous. Restons ensemble et trouvons un abri.",
   ),
 ];
 export const arrivalKnight = [
-  line(
-    "knight-chief",
-    "Le convoi... Nous devions l’intercepter sur cette route.",
-  ),
+  line("knight-chief", "Où sont les autres ? Où sont-ils tous passés ?"),
   line(
     "knight-companion",
-    "Il est détruit. Nous ne sommes que deux à répondre. Les autres ont disparu dans la tempête rouge.",
+    "Aucune idée. J’ai perdu tout le monde du regard dans la tempête… dans cette tempête rouge.",
   ),
+  line("knight-chief", "Regardez ce convoi, là-bas. Pourquoi est-il détruit ?"),
   line(
-    "knight-chief",
-    "Je connais cette région. Ce paysage n’est pas normal. Cherchons un abri et les survivants.",
+    "knight-companion",
+    "Aucune idée. Mais ce n’est pas normal. Cherchons un abri et des survivants.",
   ),
 ];
 export const ruinsNorth = [
   line(
     "north-companion",
-    "Chef, regardez là-bas ! À travers la brume... On dirait des ruines.",
+    "Regardez là-bas ! À travers la brume... On dirait des ruines.",
     { cue: "ruins" },
   ),
   line(
@@ -98,10 +98,11 @@ export const ruinsKnight = [
 export const meeting = [
   line("knight-chief", "Qui êtes-vous ? Que faites-vous ici ?"),
   line("north-chief", "J’allais vous poser la même question."),
-  line("north-companion", "Attendez ! Derrière vous !", { cue: "rescue" }),
+  line("north-chief", "Attendez ! Derrière vous !"),
+  line("north-chief", "", { cue: "rescue" }),
   line("knight-chief", "Vous venez de me sauver la vie..."),
   line("north-chief", "Remerciez-moi plus tard. Ils arrivent !"),
-  line("knight-chief", "Aux armes !"),
+  line("knight-chief", "Aux armes !", { cue: "ruins-wave" }),
 ];
 /** One continuous scene: alliance, unknown voice, presentation, departure. */
 export const alliance = [

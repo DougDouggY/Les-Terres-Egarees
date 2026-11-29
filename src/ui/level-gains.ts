@@ -58,10 +58,6 @@ export async function animateLevelGains(root: HTMLElement) {
   }
   await pause(short ? 50 : 950);
   if (!root.isConnected) return;
-  // One final update, only after every gain has been presented. No RNG or gameplay writes.
-  for (const row of rows) {
-    row.querySelector("[data-level-value]")!.textContent = row.dataset.after!;
-    row.querySelector<HTMLElement>(".stat-gain")!.hidden = true;
-  }
+  // Gains remain visible until the player explicitly continues.
   root.dataset.levelFinal = "true";
 }

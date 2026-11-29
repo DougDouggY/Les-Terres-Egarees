@@ -17,6 +17,8 @@ async function fixture(page: Page, wreck = false) {
       s.units.push(
         E.makeClassUnit("review-enemy", 0, 1, "spearman", "Garde", 11, 10),
       );
+    const enemy = s.units.find((u: any) => u.id === "review-enemy");
+    if (enemy) enemy.agility = 0;
     a.x = wreck ? E.arrivalFootprints[0].x : 10;
     a.y = wreck ? E.arrivalFootprints[0].y : 10;
     b.x = 50;
@@ -180,5 +182,15 @@ test("prévision : hauteur accrue et libellés lisibles", async ({ page }) => {
       .first()
       .evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize)),
   ).toBeGreaterThanOrEqual(16);
+  const multiplier = forecast.locator(".forecast-double").first();
+  await expect(multiplier).toHaveText("×2");
+  expect(
+    await multiplier.evaluate((e) =>
+      Number.parseFloat(getComputedStyle(e).fontSize),
+    ),
+  ).toBeGreaterThanOrEqual(18);
+  expect(await multiplier.evaluate((e) => getComputedStyle(e).position)).toBe(
+    "absolute",
+  );
   await page.screenshot({ path: "/tmp/review-forecast.png" });
 });

@@ -1,3 +1,11 @@
+import {
+  visibleMeetingPair,
+  createMeeting,
+  finishMeetingRescue,
+  type MeetingState,
+} from "./prologue-meeting";
+import { spawnSanctuaryGuards } from "./prologue-enemies";
+import { insertInitiative } from "./initiative";
 import { finishCampDialogue } from "./camp-battle";
 import { chapterTwoLines, type ChapterTwoSceneId } from "../data/chapter2";
 import { finishChapterTwoScene } from "./chapter2";
@@ -22,6 +30,7 @@ import {
 } from "../data/prologue";
 export type PrologueProgress = {
   started: boolean;
+  meeting?: MeetingState;
   completed: ChapterSceneId[];
   pending?: {
     id: ChapterSceneId;
@@ -87,6 +96,21 @@ export function storyUnit(s: Campaign, speaker: Speaker): Unit | undefined {
   if (speaker === "geraud")
     return s.units.find((u) => u.id === "geraud" && u.hp > 0);
   if (speaker === "narrator" || speaker === "unknown") return undefined;
+  if (s.chapter1?.pending?.id === "meeting" && s.chapter1.meeting) {
+    const id = speaker.startsWith("north")
+      ? s.chapter1.meeting.northId
+      : s.chapter1.meeting.knightId;
+    if (speaker.startsWith("north") || speaker.startsWith("knight"))
+      return s.units.find((u) => u.id === id && u.hp > 0);
+  }
+  if (speaker === "north-companion-2") {
+    const owner = chapterOwnerForFaction(s, "north");
+    return (
+      s.units.filter(
+        (u) => u.owner === owner && u.hp > 0 && !u.leader && !u.summonedBy,
+      )[1] ?? s.units.find((u) => u.owner === owner && u.hp > 0)
+    );
+  }
   const faction = speaker.startsWith("north") ? "north" : "knight",
     owner = chapterOwnerForFaction(s, faction);
   const group = s.units.filter(
@@ -170,6 +194,25 @@ export function upgradePrologue(s: Campaign) {
     ],
   };
 }
+/** Older saves inside the meeting gain routes once, without moving existing units. */
+export function hydratePrologueMeeting(s: Campaign) {
+  if (s.chapter1?.pending?.id !== "meeting" || s.chapter1.meeting) return;
+  const northOwner = chapterOwnerForFaction(s, "north");
+  const north = s.units.filter(
+    (u) => u.owner === northOwner && u.hp > 0 && !u.summonedBy,
+  );
+  const knights = s.units.filter(
+    (u) => u.owner !== 0 && u.owner !== northOwner && u.hp > 0 && !u.summonedBy,
+  );
+  const pair =
+    visibleMeetingPair(s) ??
+    north
+      .flatMap((n) => knights.map((k) => ({ north: n, knight: k })))
+      .sort(
+        (a, b) => distance(a.north, a.knight) - distance(b.north, b.knight),
+      )[0];
+  if (pair) s.chapter1.meeting = createMeeting(s, pair);
+}
 const distanceToRuins = (u: { x: number; y: number }) =>
   Math.max(village.x - u.x, 0, u.x - (village.x + village.w - 1)) +
   Math.max(village.y - u.y, 0, u.y - (village.y + village.h - 1));
@@ -178,6 +221,18 @@ export function chapterEncounter(s: Campaign) {
   const own = s.units.filter(
     (u) => u.hp > 0 && u.owner === s.active && !u.summonedBy,
   );
+  if (!s.merged && !s.chapter1!.completed.includes("meeting")) {
+    const pair = visibleMeetingPair(s);
+    if (pair) {
+      s.chapter1!.meeting = createMeeting(s, pair);
+      s.chapter1!.alerted = true;
+      const actor = s.units.find(
+        (u) => u.id === globalInitiative(s).queue[globalInitiative(s).index],
+      );
+      if (actor?.owner) s.committedMove = actor.id;
+      return queueChapterScene(s, "meeting");
+    }
+  }
   if (own.some((u) => distanceToRuins(u) <= 4)) s.chapter1!.alerted = true;
   const discovery = ("ruins-" + s.active) as ChapterSceneId;
   if (
@@ -185,21 +240,6 @@ export function chapterEncounter(s: Campaign) {
     own.some((u) => distanceToRuins(u) <= 15)
   )
     return queueChapterScene(s, discovery);
-  if (
-    !s.merged &&
-    [1, 2].every(
-      (owner) =>
-        s.chapter1!.completed.includes(("ruins-" + owner) as ChapterSceneId) &&
-        s.units.some(
-          (u) =>
-            u.owner === owner &&
-            u.hp > 0 &&
-            !u.summonedBy &&
-            distanceToRuins(u) <= 4,
-        ),
-    )
-  )
-    return queueChapterScene(s, "meeting");
   if (!s.merged && own.some((u) => distanceToRuins(u) <= 4))
     return queueChapterScene(s, ("waiting-" + s.active) as ChapterSceneId);
   return false;
@@ -223,11 +263,17 @@ export function advanceChapterLine(
   }
   const lines = chapterLines(s, p.id),
     current = lines[p.page];
+  if (p.id === "meeting" && current?.cue === "rescue") finishMeetingRescue(s);
+  if (p.id === "meeting" && current?.cue === "ruins-wave") {
+    insertInitiative(s, spawnSanctuaryGuards(s));
+  }
   if (current?.milestone === "alliance") s.chapter1!.allied = true;
   if (current?.milestone === "witch-name") s.chapter1!.witchNamed = true;
   if (current?.speaker === "witch") s.chapter1!.guideMet = true;
   p.readBy = [];
   p.page++;
+  if (p.id === "meeting" && lines[p.page]?.cue === "ruins-wave")
+    insertInitiative(s, spawnSanctuaryGuards(s));
   s.scenePage = p.page;
   if (p.page < lines.length) return;
   const id = p.id;
@@ -267,14 +313,9 @@ export function preparedExpeditions(s: Campaign): (1 | 2)[] {
   for (const owner of [1, 2] as const) {
     const id = s.chapter1?.prepared?.[owner];
     const u = s.units.find(
-      (u) =>
-        u.id === id &&
-        u.owner === owner &&
-        u.hp > 0 &&
-        u.leader &&
-        !u.summonedBy,
+      (u) => u.id === id && u.owner === owner && u.hp > 0 && !u.summonedBy,
     );
-    if (u && distance(u, village.entry) <= 1) result.push(owner);
+    if (u && nearRuinsEntrance(u)) result.push(owner);
   }
   return result;
 }
@@ -295,7 +336,6 @@ export function canPrepareEntry(s: Campaign, u: Unit) {
     globalInitiative(s).queue[globalInitiative(s).index] === u.id &&
     u.owner === s.active &&
     u.hp > 0 &&
-    u.leader &&
     !u.summonedBy &&
     nearRuinsEntrance(u) &&
     !preparedExpeditions(s).includes(u.owner as 1 | 2) &&
@@ -306,7 +346,7 @@ export function canPrepareEntry(s: Campaign, u: Unit) {
 }
 export function prepareEntry(s: Campaign, u: Unit) {
   if (!canPrepareEntry(s, u))
-    throw Error("Le chef doit rejoindre l’entrée sécurisée des ruines.");
+    throw Error("Cette unité doit rejoindre l’entrée sécurisée des ruines.");
   s.chapter1!.prepared ??= {};
   s.chapter1!.prepared[u.owner as 1 | 2] = u.id;
   if (preparedExpeditions(s).length === 2) {

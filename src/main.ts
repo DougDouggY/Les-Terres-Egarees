@@ -719,7 +719,6 @@ function contextActions(u: Unit) {
     !s.campBattle &&
     E.chapterEnabled(s) &&
     s.merged &&
-    u.leader &&
     E.nearRuinsEntrance(u)
   ) {
     const prepared = E.preparedExpeditions(s).includes(u.owner as 1 | 2);
@@ -928,7 +927,7 @@ function battleUI() {
   clampCamera(s.active);
   initiativeCleanup?.();
   app.innerHTML = `<main class="battle-screen compact-battle" ${s.unitReview ? `data-unit-review="${s.unitReview.faction}"` : ""}>
-  <div class="mission-objective">${s.unitReview ? `Essai temporaire · ${s.unitReview.faction === "north" ? "Vikings" : "Chevaliers"} · Niveau 1${s.unitReview.finished ? " · Combat terminé" : ""} <span class="unit-review-controls">${button("Recommencer", "review-restart", "", busy)}${button(s.unitReview.faction === "north" ? "Jouer les Chevaliers" : "Jouer les Vikings", "review-swap", "", busy)}</span>` : s.campBattle ? (s.campBattle.stage === "cleared" ? "Camp sécurisé · Rejoignez la porte de la prison" : "Sécurisez le camp · Empêchez l’incendie de la prison") : s.forestChapter ? "Éliminer tous les ennemis" : s.merged ? (E.chapterEnabled(s) ? (E.preparedExpeditions(s).length ? "Tenez l’entrée sécurisée" : "Sécurisez l’entrée · Chefs : préparez-vous à rentrer") : "Repoussez les morts-vivants") : E.chapterEnabled(s) ? (E.chapterBeacon(s, s.active) ? "Rejoignez le sanctuaire en ruines" : "Trouvez un abri") : "Rejoignez le village des Veilleurs"}</div>
+  <div class="mission-objective">${s.unitReview ? `Essai temporaire · ${s.unitReview.faction === "north" ? "Vikings" : "Chevaliers"} · Niveau 1${s.unitReview.finished ? " · Combat terminé" : ""} <span class="unit-review-controls">${button("Recommencer", "review-restart", "", busy)}${button(s.unitReview.faction === "north" ? "Jouer les Chevaliers" : "Jouer les Vikings", "review-swap", "", busy)}</span>` : s.campBattle ? (s.campBattle.stage === "cleared" ? "Camp sécurisé · Rejoignez la porte de la prison" : "Sécurisez le camp · Empêchez l’incendie de la prison") : s.forestChapter ? "Éliminer tous les ennemis" : s.merged ? (E.chapterEnabled(s) ? (E.preparedExpeditions(s).length ? "Tenez l’entrée sécurisée" : "Sécurisez l’entrée · Préparez-vous à rentrer") : "Repoussez les morts-vivants") : E.chapterEnabled(s) ? (E.chapterBeacon(s, s.active) ? "Rejoignez le sanctuaire en ruines" : "Trouvez un abri") : "Rejoignez le village des Veilleurs"}</div>
   ${initiativeMarkup(s)}<div class="battle-layout"><section class="map-section">
   <div class="canvas-wrap ${observer ? "observing" : ""}"><canvas id="map" width="1920" height="1280" aria-label="Carte tactique. Glissez pour explorer, cliquez pour sélectionner ou déplacer." tabindex="0"></canvas>${observer ? '<canvas id="map2" width="1920" height="1280" aria-label="Vue de l’autre expédition en observation"></canvas>' : ""}
   <div id="map-tooltip" class="map-tooltip" hidden></div>
@@ -2186,7 +2185,7 @@ function cancel() {
   }
   previousHealWeapon = undefined;
   aim = null;
-  if (origin && state) {
+  if (origin && state && state.committedMove !== E.current(state)?.id) {
     const u = E.current(state)!;
     Object.assign(u, origin);
     E.visibility(state);
@@ -2318,7 +2317,7 @@ function preview(a: Unit, b: Unit) {
   const color = (u: Unit) =>
     E.teamPalette[E.colorForUnit(state!.teamColors, u)].rgb.join(",");
   const value = (v: string | number, double = 1) =>
-    `<b>${v}${double > 1 ? `<small class="forecast-double">×${double}</small>` : ""}</b>`;
+    `<b><span class="forecast-number">${v}${double > 1 ? `<small class="forecast-double">×${double}</small>` : ""}</span></b>`;
   const weapon = (u: Unit, advantage: number) =>
     `<span class="fe-weapon">${esc(E.weaponName(u))}${advantage ? `<i class="weapon-triangle ${advantage > 0 ? "advantage" : "disadvantage"}" aria-label="${advantage > 0 ? "Avantage" : "Désavantage"} d’arme">${advantage > 0 ? "↑" : "↓"}</i>` : ""}</span>`;
   modal.innerHTML = `<section class="modal forecast compact-forecast fe-forecast" aria-label="Prévision de combat" style="--forecast-left:${color(a)};--forecast-right:${color(b)}"><div class="fe-names"><header><strong>${esc(a.name)}</strong>${weapon(a, p.advantage)}</header><header><strong>${esc(b.name)}</strong>${weapon(b, q.advantage)}</header></div><div class="fe-stat-grid">${value(`${a.hp}/${a.maxHp}`)}<span>PV</span>${value(`${b.hp}/${b.maxHp}`)}${value(p.damage, p.strikes)}<span title="Dégâts">Dég.</span>${value(p.counter ? q.damage : "—", p.counter ? q.strikes : 1)}${value(`${p.hit}%`)}<span title="Précision">Préc.</span>${value(p.counter ? `${q.hit}%` : "—")}${value(`${p.crit}%`)}<span title="Critique">Crit.</span>${value(p.counter ? `${q.crit}%` : "—")}</div><div class="modal-actions">${button("Annuler", "close-modal")}${button("Attaquer", "confirm-attack-" + b.id, "primary")}</div></section>`;
@@ -2621,6 +2620,13 @@ async function enemyTurn() {
     cinematic();
     return;
   }
+  if (state !== s) return;
+  busy = true;
+  await new Promise((r) =>
+    setTimeout(r, 450 / Math.max(1, Math.min(speed, 2))),
+  );
+  if (state !== s) return;
+  busy = false;
   const target = s.units.find((t) => t.id === plan.target);
   if (target && E.canAttack(u, target)) await fight(u, target);
   else finishTurn();

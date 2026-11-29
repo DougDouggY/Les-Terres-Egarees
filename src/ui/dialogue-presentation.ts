@@ -126,9 +126,9 @@ export function dialogueCast(
       key = victim?.portraitIdentity ?? victim?.id;
     const v = cast.find((p) => p.key === key);
     if (v) {
+      v.side = "right";
       for (const p of cast)
-        if (p.side === v.side && p.key !== v.key)
-          p.side = v.side === "left" ? "right" : "left";
+        if (p.side === v.side && p.key !== v.key) p.side = "left";
       for (const side of ["left", "right"] as const) {
         const group = cast.filter((p) => p.side === side);
         for (const p of group) p.depth = p.active || p === v ? "front" : "back";

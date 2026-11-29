@@ -13,13 +13,31 @@ export function move(s: Campaign, u: Unit, x: number, y: number) {
   if (!p || p.cost > effectiveMove(u)) throw Error("Déplacement impossible");
   if (u.x !== x || u.y !== y) {
     u.fortified = false;
-    if (s.chapter1?.prepared && u.owner !== 0)
+    if (
+      s.chapter1?.prepared &&
+      u.owner !== 0 &&
+      s.chapter1.prepared[u.owner] === u.id
+    )
       delete s.chapter1.prepared[u.owner];
     u.movedDistance = p.steps.length - 1;
   }
+  const oldVisible = new Set(s.players[u.owner === 2 ? 1 : 0].visible);
+  const changed = u.x !== x || u.y !== y;
   u.x = x;
   u.y = y;
   visibility(s);
+  if (
+    changed &&
+    u.owner !== 0 &&
+    s.units.some(
+      (t) =>
+        t.hp > 0 &&
+        t.owner === 0 &&
+        !oldVisible.has(key(t.x, t.y)) &&
+        s.players[u.owner - 1].visible.includes(key(t.x, t.y)),
+    )
+  )
+    s.committedMove = u.id;
   return p;
 }
 

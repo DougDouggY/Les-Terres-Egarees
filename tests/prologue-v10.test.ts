@@ -42,7 +42,7 @@ test("V10 titre : événement commun sauvegardé, puis arrivées des deux points
   const back = E.decode(E.encode(s));
   E.advanceChapterLine(back, 2, { id: "prologue", page: 0 });
   assert.equal(back.scene, "chapter1:arrival-1");
-  assert.match(E.chapterLines(back, "arrival-1")[0].text, /convoi/);
+  assert.match(E.chapterLines(back, "arrival-1")[2].text, /convoi/);
   assert.deepEqual(back.common, queue);
 });
 test("V10 portée : uniquement les ennemis visibles et aucune influence des unités masquées", () => {
@@ -100,4 +100,144 @@ test("Guerrière du Nord : attente animée sur sa pose unique, pieds stables et 
   assert.equal(tacticalIdleSway("north_warrior", "female", "attack", 1, 1), 0);
   assert.notEqual(tacticalIdleSway("north_warrior", "male", "idle", 1, 1), 0);
   assert.equal(tacticalIdleSway("north_warrior", "female", "idle", 1, 2), 0);
+});
+
+test("prologue révisé : départ près des épaves, voix distinctes et aucun chef auto-proclamé", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  for (const [owner, f] of [
+    [1, E.arrivalFootprints[0]],
+    [2, E.arrivalFootprints[1]],
+  ] as const)
+    for (const u of s.units.filter((u) => u.owner === owner)) {
+      assert.ok(E.cell(u.x, u.y)?.walk);
+      assert.ok(E.distance(u, f) <= 4);
+    }
+  s.chapter1!.started = true;
+  const lines = E.chapterLines(s, "arrival-1");
+  assert.ok(!lines.some((l) => /chef/i.test(l.text)));
+  assert.notEqual(
+    E.storyUnit(s, "north-companion")!.id,
+    E.storyUnit(s, "north-companion-2")!.id,
+  );
+});
+test("rencontre : compagnons réellement visibles, trajets adjacents, sauvegarde et double validation coopérative", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  s.chapter1!.started = true;
+  const n = s.units.find((u) => u.id === "p1b")!,
+    k = s.units.find((u) => u.id === "p2b")!;
+  const c = E.map.find(
+    (c) =>
+      c.walk &&
+      c.x > 20 &&
+      c.x < 35 &&
+      c.y > 20 &&
+      c.y < 30 &&
+      E.cell(c.x + 2, c.y)?.walk &&
+      E.los(c, { x: c.x + 2, y: c.y }),
+  )!;
+  Object.assign(n, { x: c.x, y: c.y });
+  Object.assign(k, { x: c.x + 2, y: c.y });
+  const stationary = structuredClone(
+    s.units.filter((u) => u.owner !== 0 && u.id !== n.id),
+  );
+  E.visibility(s);
+  assert.ok(E.chapterEncounter(s));
+  assert.equal(s.chapter1!.meeting!.northId, n.id);
+  assert.equal(s.chapter1!.meeting!.knightId, k.id);
+  const m = s.chapter1!.meeting!;
+  for (const route of [m.enemyRoute, m.heroRoute])
+    for (let i = 1; i < route.length; i++)
+      assert.equal(E.distance(E.map[route[i - 1]], E.map[route[i]]), 1);
+  while (
+    E.chapterLines(s, "meeting")[s.chapter1!.pending!.page].cue !== "rescue"
+  )
+    E.advanceChapterLine(s);
+  const restored = E.decode(E.encode(s));
+  assert.deepEqual(restored.chapter1!.meeting, m);
+  const p = s.chapter1!.pending!;
+  const expected = { id: p.id, page: p.page };
+  E.advanceChapterLine(s, 1, expected);
+  assert.ok(!m.resolved);
+  E.advanceChapterLine(s, 2, expected);
+  assert.equal(m.resolved, true);
+  assert.equal(n.x, E.map[m.heroRoute.at(-1)!].x);
+  assert.equal(n.y, E.map[m.heroRoute.at(-1)!].y);
+  assert.deepEqual(
+    s.units.filter((u) => u.owner !== 0 && u.id !== n.id),
+    stationary,
+  );
+  while (s.chapter1!.pending) E.advanceChapterLine(s);
+  const guards = s.units.filter((u) => u.id.startsWith("sanctuary-"));
+  assert.equal(guards.length, 5);
+  assert.ok(guards.every((u) => u.level === 2 || u.level === 3));
+  assert.equal(new Set(guards.map((u) => E.key(u.x, u.y))).size, 5);
+});
+test("rencontre : aucune détection à travers une paroi opaque", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  s.chapter1!.started = true;
+  const a = s.units.find((u) => u.id === "p1a")!,
+    b = s.units.find((u) => u.id === "p2a")!;
+  s.units = [a, b];
+  const c = E.map.find(
+    (c) =>
+      c.x > 1 &&
+      c.x < E.W - 2 &&
+      c.opaque &&
+      E.cell(c.x - 1, c.y)?.walk &&
+      E.cell(c.x + 1, c.y)?.walk,
+  )!;
+  assert.ok(c);
+  Object.assign(a, { x: c.x - 1, y: c.y });
+  Object.assign(b, { x: c.x + 1, y: c.y });
+  E.visibility(s);
+  assert.equal(E.visibleMeetingPair(s), undefined);
+  assert.equal(E.chapterEncounter(s) && s.scene === "chapter1:meeting", false);
+});
+
+test("ancienne sauvegarde en rencontre : trajets ajoutés sans déplacement, puis stables au second chargement", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  s.chapter1 = {
+    started: true,
+    completed: ["prologue", "arrival-1", "arrival-2"],
+    pending: { id: "meeting", owner: 1, page: 2 },
+  };
+  s.scene = "chapter1:meeting";
+  s.scenePage = 2;
+  const positions = s.units.map((u) => [u.id, u.x, u.y]);
+  const loaded = E.decode(E.encode(s));
+  assert.ok(loaded.chapter1!.meeting);
+  assert.deepEqual(
+    loaded.units.map((u) => [u.id, u.x, u.y]),
+    positions,
+  );
+  assert.deepEqual(
+    E.decode(E.encode(loaded)).chapter1!.meeting,
+    loaded.chapter1!.meeting,
+  );
+});
+
+test("brume : découvrir un ennemi engage le déplacement et interdit un second mouvement", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  const a = s.units.find((u) => u.id === "p1a")!,
+    b = s.units.find((u) => u.owner === 0)!;
+  s.units = [a, b];
+  s.common = { round: 1, index: 0, queue: [a.id, b.id] };
+  s.active = 1;
+  const c = E.map.find(
+    (c) =>
+      c.walk &&
+      c.x > 10 &&
+      c.x < E.W - 5 &&
+      [1, 2, 3, 4].every((dx) => E.cell(c.x + dx, c.y)?.walk) &&
+      E.los(c, { x: c.x + 4, y: c.y }),
+  )!;
+  assert.ok(c);
+  Object.assign(a, { x: c.x, y: c.y, vision: 1, move: 5 });
+  Object.assign(b, { x: c.x + 3, y: c.y });
+  E.visibility(s);
+  assert.ok(!s.players[0].visible.includes(E.key(b.x, b.y)));
+  E.move(s, a, c.x + 2, c.y);
+  assert.equal(s.committedMove, a.id);
+  assert.ok(s.players[0].visible.includes(E.key(b.x, b.y)));
+  assert.throws(() => E.move(s, a, c.x + 1, c.y), /déjà engagé/);
 });
