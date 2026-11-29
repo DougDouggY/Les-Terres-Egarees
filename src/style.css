@@ -8323,9 +8323,10 @@ textarea,
   }
 }
 .trophy-collection {
-  width: min(1100px, 95vw);
-  max-width: 1100px;
-  max-height: 90vh;
+  width: min(1760px, 96vw);
+  max-width: 1760px;
+  height: 94vh;
+  max-height: 94vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -8352,7 +8353,9 @@ textarea,
 .trophy-grid {
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-content: start;
+  flex: 1;
   gap: 12px;
   min-height: 0;
   padding: 8px 3px;
@@ -8585,4 +8588,21 @@ textarea,
 }
 .physical-inventory .character-item:not(.equipped-item) {
   background: transparent;
+}
+
+/* Larger collection illustrations; compact achievement notifications stay unchanged. */
+.trophy-collection .trophy-card {
+  gap: 20px;
+  padding: 20px;
+  align-items: center;
+  min-width: 0;
+}
+.trophy-collection .trophy-card > div { min-width: 0; }
+.trophy-collection .trophy-card h3 { font-size: 20px; }
+.trophy-collection .trophy-card p { font-size: 14px; }
+.trophy-collection .trophy-card small { font-size: 12px; }
+@media (max-width: 600px) {
+  .trophy-collection .trophy-card { padding: 12px; gap: 14px; }
+  .trophy-collection .trophy-art { width: 104px; height: 104px; }
+  .trophy-collection .trophy-card h3 { font-size: 18px; }
 }
