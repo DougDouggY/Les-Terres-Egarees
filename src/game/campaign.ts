@@ -243,7 +243,7 @@ export function advance(s: Campaign) {
   if (mover?.trophyMoveOrigin) {
     const o = mover.trophyMoveOrigin;
     if (playerTrophyUnit(mover) && (o.x !== mover.x || o.y !== mover.y))
-      trophyEvent(s, "moves");
+      trophyEvent(s, "moves", 1, mover.owner);
     delete mover.trophyMoveOrigin;
   }
   delete s.committedMove;

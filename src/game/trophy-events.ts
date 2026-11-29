@@ -98,16 +98,6 @@ export function observeStoryTrophies(s: Campaign) {
       (u) => u.id === ecorcheurs.chief.id && u.campAlly && u.campDowned,
     ),
   );
-  for (const owner of [1, 2] as const)
-    trophyOnce(
-      s,
-      `wreck-${owner}`,
-      s.events.includes(
-        `wreck-searched-${owner === s.factions.indexOf("north") + 1 ? 1 : 2}`,
-      ),
-      owner,
-      "wreck",
-    );
   for (const u of s.units.filter(playerTrophyUnit)) {
     trophyOnce(s, `level-ten-${u.id}`, u.level >= 10, u.owner, "level-ten");
     trophyOnce(
@@ -178,7 +168,7 @@ export function recordCombatTrophies(
   before: number,
 ) {
   if (!s.trophyJournal || !trophiesEligible(s)) return;
-  if (playerTrophyUnit(a)) {
+  if (a.owner !== 0 && !a.campAlly) {
     if (t.hit && t.critical && !t.parried)
       trophyEvent(s, "critical", 1, a.owner);
     if (t.hit && t.forecast && t.forecast.hit <= 10)
@@ -186,7 +176,7 @@ export function recordCombatTrophies(
     if (!t.hit && t.forecast && t.forecast.hit >= 95)
       trophyEvent(s, "unlucky-miss", 1, a.owner);
   }
-  if (playerTrophyUnit(b)) {
+  if (b.owner !== 0 && !b.campAlly) {
     const c = (b.trophyCombatSeries ??= { dodge: 0, parry: 0 });
     c.dodge = !t.hit ? c.dodge + 1 : 0;
     c.parry = t.parried ? c.parry + 1 : 0;
@@ -208,7 +198,13 @@ export function recordCombatTrophies(
     x.deaths++;
     j.winStreak = 0;
   }
-  if (before > 0 && b.hp <= 0 && b.owner === 0 && playerTrophyUnit(a)) {
+  if (
+    before > 0 &&
+    b.hp <= 0 &&
+    b.owner === 0 &&
+    a.owner !== 0 &&
+    !a.campAlly
+  ) {
     const c = classes[b.classId ?? "skeleton"],
       faction = c?.faction;
     if (faction === "enemy") trophyEvent(s, "kills-sans", 1, a.owner);

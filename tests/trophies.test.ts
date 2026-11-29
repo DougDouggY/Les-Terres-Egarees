@@ -70,10 +70,10 @@ test("essais exclus, événements narratifs une fois et journal conservé au cha
   }
   const s = E.createCampaign(["north", "knight"]);
   E.beginTrophyJournal(s, "joueurs");
-  s.events.push("wreck-searched-1");
+  s.chapter1 = { started: true, completed: [], complete: true };
   E.observeStoryTrophies(s);
   E.observeStoryTrophies(s);
-  assert.equal(s.trophyJournal!.counters.wreck, 1);
+  assert.equal(s.trophyJournal!.counters["storm-drakkar"], 1);
   assert.deepEqual(E.decode(E.encode(s)).trophyJournal, s.trophyJournal);
 });
 test("une mort réelle compte une fois ; aucune progression sur simulation non appliquée", () => {
@@ -409,4 +409,68 @@ test("anciens fichiers sans journal : empreinte stable, sans dépendre du hasard
   assert.equal(E.legacyTrophyRunId(s), id);
   s.units.find((u) => u.id === "p1a")!.name = "Autre nom";
   assert.notEqual(E.legacyTrophyRunId(s), id);
+});
+
+test("fouille : récompense au vrai fouilleur, même à l’épave de l’autre faction", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  E.beginTrophyJournal(s, "wreck-owner");
+  s.phase = "battle";
+  s.scene = null;
+  const u = s.units.find((u) => u.owner === 1)!,
+    site = E.arrivalFootprints.find((f) => f.sector === 2)!;
+  u.x = site.x;
+  u.y = site.y;
+  u.potions = 0;
+  s.common = { round: 1, index: 0, queue: [u.id] };
+  s.active = 1;
+  E.searchWreck(s, u);
+  E.observeStoryTrophies(s);
+  assert.equal(s.trophyJournal!.owners![1]!.wreck, 1);
+  assert.equal(s.trophyJournal!.owners![2]?.wreck, undefined);
+  assert.equal(s.trophyJournal!.counters.wreck, 1);
+  assert.throws(() => E.searchWreck(s, u));
+  assert.equal(s.trophyJournal!.counters.wreck, 1);
+});
+
+test("les alliés autonomes ne comptent pas, une invocation contrôlée compte pour son propriétaire", () => {
+  const s = E.createCampaign(["north", "knight"]);
+  E.beginTrophyJournal(s, "controlled");
+  const a = s.units.find((u) => u.owner === 1)!,
+    b = s.units.find((u) => u.owner === 0)!;
+  a.campAlly = true;
+  E.applyStrike(s, {
+    attacker: a.id,
+    defender: b.id,
+    damage: b.hp,
+    hpAfter: 0,
+    hit: true,
+    critical: true,
+    blocked: false,
+  });
+  assert.equal(s.trophyJournal!.counters["kills-sans"], undefined);
+  a.campAlly = false;
+  a.summonedBy = "caster";
+  const foe = s.units.find((u) => u.owner === 0 && u !== b)!;
+  E.applyStrike(s, {
+    attacker: a.id,
+    defender: foe.id,
+    damage: foe.hp,
+    hpAfter: 0,
+    hit: true,
+    critical: true,
+    blocked: false,
+  });
+  assert.equal(s.trophyJournal!.owners![1]!["kills-sans"], 1);
+  assert.equal(s.trophyJournal!.owners![2]?.["kills-sans"], undefined);
+  const enemy = s.units.find((u) => u.owner === 0 && u.hp > 0)!;
+  E.applyStrike(s, {
+    attacker: enemy.id,
+    defender: a.id,
+    damage: a.hp,
+    hpAfter: 0,
+    hit: true,
+    critical: false,
+    blocked: false,
+  });
+  assert.equal(s.trophyJournal!.counters["first-loss"], undefined);
 });

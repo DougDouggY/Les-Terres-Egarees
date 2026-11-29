@@ -1,3 +1,4 @@
+import { trophyEvent } from "./trophy-events";
 import { campSlots } from "./camp-battle";
 import type { Campaign, Unit, Cell } from "./types";
 import { arrivalFootprints, currentMapId } from "./active-map";
@@ -36,6 +37,7 @@ export function searchWreck(s: Campaign, u: Unit) {
   const f = site(u)!;
   s.events.push(`wreck-searched-${f.sector}`);
   u.potions++;
+  trophyEvent(s, "wreck", 1, u.owner);
   s.committedMove = u.id;
   return "Vous trouvez un bandage encore utilisable.";
 }
