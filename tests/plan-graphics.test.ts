@@ -306,7 +306,10 @@ test("repères utilisateur : pourtour, toits 21/1018, plafonds et fenêtres", as
         castleRoofCovered(s, n - 1),
         castleHiddenBorder(castlePlan, n - 1)
           ? (await import("../src/data/plan-maps")).roofVisible(s, n - 1)
-          : false,
+          : (await import("../src/data/plan-maps")).roofVisible(s, n - 1) &&
+              !(await import("../src/data/plan-maps"))
+                .neighbors(s.map, n - 1)
+                .some((k) => s.revealed.has(k)),
         `plafond ${n} après ${id}`,
       );
     for (const n of [21, 1018])
@@ -319,6 +322,7 @@ test("repères utilisateur : pourtour, toits 21/1018, plafonds et fenêtres", as
       if (
         castleExteriorWall(castlePlan, k) &&
         ![21, 1018].includes(k + 1) &&
+        !CASTLE_COPING_CELLS.includes(k + 1) &&
         !castleHiddenBorder(castlePlan, k)
       )
         assert.equal(castleRoofCovered(s, k), false, `périmètre ${k + 1}`);

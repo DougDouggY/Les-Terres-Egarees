@@ -19,7 +19,7 @@ for (const mobile of [false, true])
     await expect(board).toHaveAttribute("data-map", "castle-approach");
     await expect(board).toHaveAttribute("data-scale", "close");
     await expect(board).toHaveAttribute("data-width", "42");
-    await expect(board).toHaveAttribute("data-height", "40");
+    await expect(board).toHaveAttribute("data-height", "48");
     await expect(page.getByLabel("Nuit", { exact: true })).toBeChecked();
     await page.screenshot({
       path: `/tmp/future-castle-${mobile ? "mobile" : "desktop"}.png`,
@@ -28,6 +28,14 @@ for (const mobile of [false, true])
     await expect(board).toHaveAttribute("data-map", "supplies");
     await expect(board).toHaveAttribute("data-scale", "regional");
     await expect(board).toHaveAttribute("data-villages", "7");
+    await expect(board).toHaveAttribute("data-variant", "current");
+    await page.getByLabel("Version précédente", { exact: true }).check();
+    await expect(board).toHaveAttribute("data-variant", "previous");
+    await page.screenshot({
+      path: `/tmp/future-supplies-previous-${mobile ? "mobile" : "desktop"}.png`,
+    });
+    await page.getByLabel("Version précédente", { exact: true }).uncheck();
+    await expect(board).toHaveAttribute("data-variant", "current");
     await expect(page.getByLabel("Nuit", { exact: true })).not.toBeChecked();
     await expect(
       page.getByRole("link", { name: "Objets PNG", exact: true }),
@@ -69,6 +77,29 @@ for (const mobile of [false, true])
         .getByRole("button", { name: "Explorer le château validé" })
         .click();
       await expect(page.locator("#study-canvas")).toBeVisible();
+      await expect(page.locator("#study-canvas")).toHaveAttribute(
+        "data-ready",
+        "true",
+      );
+      await page
+        .getByRole("button", { name: "Clé — Porte principale", exact: true })
+        .click();
+      await expect(page.locator(".study-status")).toContainText(
+        "Porte principale ouverte",
+      );
+      await page
+        .getByRole("button", { name: "Tout révéler (aperçu)", exact: true })
+        .click();
+      for (const row of await page.locator(".study-door-row").all())
+        await expect(row).toContainText("ouverte");
+      await page.screenshot({ path: "/tmp/ch4-original-castle-open.png" });
+      await page
+        .getByRole("button", { name: "Réinitialiser", exact: true })
+        .click();
+      await expect(page.locator(".study-door-row").first()).toContainText(
+        "fermée",
+      );
+
       await page
         .getByRole("button", { name: "Retour aux tests", exact: true })
         .click();

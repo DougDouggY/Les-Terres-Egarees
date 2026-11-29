@@ -1,3 +1,4 @@
+import { castleOutdoorGround } from "./local-outdoor-ground";
 import {
   wallJunction,
   exposedCornerCap,
@@ -211,6 +212,14 @@ export function renderPlanBase(s: PlanState, images?: PlanArtwork) {
   if (!images) return a;
   const c = a.getContext("2d")!;
   c.imageSmoothingEnabled = false;
+  if (map.id === "castle")
+    c.drawImage(
+      castleOutdoorGround(map, images.regional),
+      0,
+      0,
+      a.width,
+      a.height,
+    );
   const { stamp, wallH, wallV, water, deck, fill } = painter(c, images);
   const decks = map.objects.filter(
     (o) => o.type === "deck1" || o.type === "deck2",
@@ -253,6 +262,7 @@ export function renderPlanBase(s: PlanState, images?: PlanArtwork) {
           }
         } else fill(deck, xx, yy);
       } else if (t === "grass" || t === "path") {
+        if (map.id === "castle") continue;
         const sw = images.regional.width / 8,
           sh = images.regional.height / 4,
           index = t === "grass" ? 0 : 2;

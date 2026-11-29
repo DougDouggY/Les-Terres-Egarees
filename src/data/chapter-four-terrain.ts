@@ -1,4 +1,5 @@
-import { buildPlan } from "./plan-maps";
+import { buildPlan, createPlanState } from "./plan-maps";
+import { buildCastleExperimentPlan } from "../rendering/castle-experiment-layout";
 import type { TerrainDraft } from "./future-terrain-maps";
 import type { MilitaryCamp, MilitaryProp } from "./kingdom-camp-military";
 import type { Cell } from "../game/types";
@@ -13,7 +14,7 @@ export type ChapterFourTerrain = {
     h: 3;
     entrance: [number, number];
   }[];
-  castleCrop?: { sourceY: number; rows: 10 };
+  castleCrop?: { sourceY: number; rows: number };
   outdoor?: MilitaryCamp;
   cart?: { x: number; y: number; w: number; h: number };
 };
@@ -124,7 +125,7 @@ export function chapterFourTerrains(): TerrainDraft[] {
         }
     }
   };
-  // These are the actual last ten rows, with the same width and alignment.
+  // Seed the approved exterior coordinates; the explored castle band is expanded below.
   const castle = buildPlan("castle"),
     sourceY = castle.height - 10;
   defense.chapterFour!.castleCrop = { sourceY, rows: 10 };
@@ -177,18 +178,32 @@ export function chapterFourTerrains(): TerrainDraft[] {
     2,
   );
   const props: MilitaryProp[] = [];
+  const seenTrees = new Set<string>();
+  const hash = (x: number, y: number) => {
+    let n = Math.imul(x + 71, 374761393) ^ Math.imul(y + 37, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return (n ^ (n >>> 16)) >>> 0;
+  };
+  // Staggered groves with gaps, not a modulo-aligned row or column.
   for (let y = 11; y < 39; y++)
     for (let x = 1; x < 41; x++) {
-      const c = defense.chapterFour!.cells[y * 42 + x];
-      const edge = x < 7 || x > 37 || (x < 14 && y > 18 && y < 29);
-      const h = (x * 31 + y * 47 + x * y * 11) % 29;
+      const cell = defense.chapterFour!.cells[y * 42 + x];
+      const n = hash(x, y);
+      const grove =
+        ((x - 6) / 7) ** 2 + ((y - 21) / 12) ** 2 < 1 ||
+        ((x - 37) / 5) ** 2 + ((y - 30) / 10) ** 2 < 1;
       if (
-        c.terrain !== "grass" ||
+        cell.terrain !== "grass" ||
         (x > 16 && x < 25) ||
-        !(edge ? h < 9 : h < 2)
+        n % 100 >= (grove ? 32 : 7)
       )
         continue;
-      const tree = h % 3 !== 0;
+      const tree = n % 4 !== 0;
+      if (
+        tree &&
+        (seenTrees.has(`${x},${y - 1}`) || seenTrees.has(`${x - 1},${y}`))
+      )
+        continue;
       props.push({
         id: `defense-${x}-${y}`,
         type: tree ? "tree" : "bush",
@@ -196,11 +211,13 @@ export function chapterFourTerrains(): TerrainDraft[] {
         y,
         w: 1,
         h: 1,
-        sprite: tree ? h % 2 : 2,
+        sprite: tree ? n % 2 : 2,
         walk: !tree,
       });
-      if (tree) put(defense, x, y, "tree", 5, true);
-      else put(defense, x, y, "forest", 6);
+      if (tree) {
+        seenTrees.add(`${x},${y}`);
+        put(defense, x, y, "tree", 5, true);
+      } else put(defense, x, y, "forest", 6);
     }
   const walls: MilitaryCamp["walls"] = [];
   for (const [a, b, y] of [
@@ -331,5 +348,50 @@ export function chapterFourTerrains(): TerrainDraft[] {
   supply.chapterFour!.cart = { x: 4, y: 34, w: 2, h: 2 };
   for (const m of [defense, supply])
     for (const [x, y] of [m.start, m.destination]) put(m, x, y, "road", 2);
+  // Retain the approved outside composition, adding eight explored castle rows above it.
+  const explored = chapterFourCastleState(),
+    extra = 8,
+    rows = 18,
+    source = explored.map.height - rows;
+  const oldCells = defense.chapterFour!.cells,
+    oldTiles = defense.tiles;
+  defense.height += extra;
+  defense.chapterFour!.castleCrop = { sourceY: source, rows };
+  defense.chapterFour!.cells = Array.from(
+    { length: defense.width * defense.height },
+    (_, k) => {
+      const x = k % defense.width,
+        y = Math.floor(k / defense.width);
+      if (y >= rows) return { ...oldCells[(y - extra) * defense.width + x], y };
+      const src = explored.map.cells[(source + y) * defense.width + x];
+      return { ...src, y };
+    },
+  );
+  defense.tiles = defense.chapterFour!.cells.map((_, k) =>
+    k < rows * defense.width ? 0 : oldTiles[k - extra * defense.width],
+  );
+  defense.blocked = defense.chapterFour!.cells.map((c) => !c.walk);
+  defense.start = [20, 4];
+  defense.destination = [
+    defense.destination[0],
+    defense.destination[1] + extra,
+  ];
+  const outdoor = defense.chapterFour!.outdoor!;
+  outdoor.height = defense.height;
+  outdoor.cells = defense.chapterFour!.cells;
+  outdoor.groundCells = outdoor.cells.map((c) => ({
+    ...c,
+    terrain: c.terrain === "tree" || c.terrain === "wall" ? "grass" : c.terrain,
+  }));
+  outdoor.props.forEach((p) => (p.y += extra));
+  outdoor.walls.forEach((p) => (p.y += extra));
+  outdoor.start.y += extra;
   return [defense, supply];
+}
+
+export function chapterFourCastleState() {
+  const state = createPlanState(buildCastleExperimentPlan());
+  state.map.doors.forEach((d) => state.opened.add(d.id));
+  state.map.building.forEach((k) => state.revealed.add(k));
+  return state;
 }

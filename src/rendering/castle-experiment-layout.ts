@@ -2,6 +2,7 @@ import {
   doorAt,
   roofVisible,
   buildPlan,
+  neighbors,
   type PlanState,
 } from "../data/plan-maps";
 import type { PlanMap, PlanObject } from "../data/plan-maps";
@@ -129,7 +130,8 @@ export function castleRoofCovered(s: PlanState, k: number): boolean {
     return false;
   if (castleHiddenBorder(s.map, k)) return true;
   if (CASTLE_ROOF_CELLS.includes(k + 1)) return true;
-  if (CASTLE_COPING_CELLS.includes(k + 1)) return false;
+  if (CASTLE_COPING_CELLS.includes(k + 1))
+    return !neighbors(s.map, k).some((n) => s.revealed.has(n));
   return !castleExteriorWall(s.map, k);
 }
 export function buildCastleExperimentPlan(): PlanMap {

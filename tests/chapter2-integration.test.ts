@@ -613,17 +613,34 @@ test("camp II : sol indépendant sous la végétation, buissons forestiers et ar
   );
 });
 
-test("chapitre IV : dix rangées exactes du château, échelles distinctes et sept villages accessibles", async () => {
+test("chapitre IV : château exploré sur dix-huit rangées, échelles distinctes et sept villages accessibles", async () => {
   const { chapterFourTerrains } =
     await import("../src/data/chapter-four-terrain");
-  const { buildPlan } = await import("../src/data/plan-maps");
+  const { buildCastleExperimentPlan, castleRoofCovered } =
+    await import("../src/rendering/castle-experiment-layout");
+  const { chapterFourCastleState } =
+    await import("../src/data/chapter-four-terrain");
   const { gridPath } = await import("../src/game/grid-path");
   const [defense, supplies] = chapterFourTerrains();
-  const castle = buildPlan("castle"),
+  const castle = buildCastleExperimentPlan(),
     crop = defense.chapterFour!.castleCrop!;
   assert.equal(defense.width, castle.width);
-  assert.equal(crop.sourceY, castle.height - 10);
-  for (let y = 0; y < 10; y++)
+  assert.equal(crop.rows, 18);
+  assert.equal(crop.sourceY, castle.height - 18);
+  const { createPlanState } = await import("../src/data/plan-maps");
+  const originalClosed = createPlanState(buildCastleExperimentPlan());
+  for (const n of [280, 291, 627])
+    assert.equal(castleRoofCovered(originalClosed, n - 1), true);
+  const explored = chapterFourCastleState();
+  for (const k of explored.map.building)
+    assert.equal(castleRoofCovered(explored, k), false);
+  assert.equal(
+    defense.chapterFour!.cells[
+      defense.start[1] * defense.width + defense.start[0]
+    ].walk,
+    true,
+  );
+  for (let y = 0; y < 18; y++)
     for (let x = 0; x < castle.width; x++) {
       const source = castle.cells[(crop.sourceY + y) * castle.width + x];
       assert.deepEqual(defense.chapterFour!.cells[y * defense.width + x], {
@@ -638,6 +655,23 @@ test("chapitre IV : dix rangées exactes du château, échelles distinctes et se
       (p) => p.type === "bush" && p.walk,
     ),
   );
+  const trees = new Set(
+    defense
+      .chapterFour!.outdoor!.props.filter((p) => p.type === "tree")
+      .map((p) => `${p.x},${p.y}`),
+  );
+  for (const p of defense.chapterFour!.outdoor!.props.filter(
+    (p) => p.type === "tree",
+  )) {
+    assert.ok(
+      !(trees.has(`${p.x},${p.y + 1}`) && trees.has(`${p.x},${p.y + 2}`)),
+      "pas de colonne continue d’arbres",
+    );
+    assert.ok(
+      !(trees.has(`${p.x + 1},${p.y}`) && trees.has(`${p.x + 2},${p.y}`)),
+      "pas de rangée continue d’arbres",
+    );
+  }
   assert.equal(supplies.chapterFour!.scale, "regional");
   assert.equal(supplies.chapterFour!.villages.length, 7);
   const start = supplies.start[1] * supplies.width + supplies.start[0];

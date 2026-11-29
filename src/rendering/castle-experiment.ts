@@ -1,3 +1,4 @@
+import { castleOutdoorGround } from "./local-outdoor-ground";
 import type { PlanState, PlanObject } from "../data/plan-maps";
 import { doorAvailable, roofVisible } from "../data/plan-maps";
 import {
@@ -222,31 +223,10 @@ export function renderCastleExperiment(
   const { stamp, floor, face, door } = tools(c, art, old),
     map = s.map,
     tall = castleTallWalls(map);
-  // Fresh terrain underlay: never inherit the previous facade or staircase pixels.
-  for (let y = 0; y < map.height; y++)
-    for (let x = 0; x < map.width; x++) {
-      if (map.building.has(y * map.width + x)) floor(s, x, y);
-      else {
-        const t = map.tiles[y * map.width + x],
-          sw = old.regional.width / 8,
-          sh = old.regional.height / 4;
-        c.save();
-        c.translate(x * P + (x % 2 ? P : 0), y * P + (y % 2 ? P : 0));
-        c.scale(x % 2 ? -1 : 1, y % 2 ? -1 : 1);
-        c.drawImage(
-          old.regional,
-          (t === "path" ? 2 : 0) * sw,
-          0,
-          sw,
-          sh,
-          0,
-          0,
-          P,
-          P,
-        );
-        c.restore();
-      }
-    }
+  // Exterior materials match the close-scale camp and the defense extension.
+  c.drawImage(castleOutdoorGround(map, old.regional), 0, 0, a.width, a.height);
+  for (const k of map.building)
+    floor(s, k % map.width, Math.floor(k / map.width));
   for (const k of map.building) {
     if (map.tiles[k] !== "wall") continue;
     const x = k % map.width,

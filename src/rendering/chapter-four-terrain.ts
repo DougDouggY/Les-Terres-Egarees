@@ -1,10 +1,13 @@
+import {
+  regionalWholeSilhouettes,
+  villagePalisade,
+} from "./regional-landmarks";
 import type { TerrainDraft } from "../data/future-terrain-maps";
-import { buildPlan, createPlanState } from "../data/plan-maps";
+import { chapterFourCastleState } from "../data/chapter-four-terrain";
 import { loadPlanArtwork, PLAN_RENDER_TILE } from "./plan-renderer";
 import {
   loadCastleExperiment,
   renderCastleExperiment,
-  renderCastleExperimentRoof,
 } from "./castle-experiment";
 import { MilitaryCampRenderer } from "../ui/kingdom-camp-military-renderer";
 let castle: HTMLCanvasElement | undefined;
@@ -13,11 +16,8 @@ let loading: Promise<void> | undefined;
 export function prepareChapterFourCastle() {
   return (loading ??= Promise.all([loadPlanArtwork(), loadCastleExperiment()])
     .then(([old, art]) => {
-      const state = createPlanState(buildPlan("castle"));
+      const state = chapterFourCastleState();
       castle = renderCastleExperiment(state, old, art);
-      castle
-        .getContext("2d")!
-        .drawImage(renderCastleExperimentRoof(state, old, art), 0, 0);
     })
     .catch((error) => {
       loading = undefined;
@@ -110,30 +110,14 @@ export function chapterFourLayers(
     wc.globalCompositeOperation = "destination-in";
     wc.drawImage(campMask(data.cells, m.width, m.height, "water"), 0, 0);
     c.drawImage(water, 0, 0);
-    // Large continuous materials avoid a checkerboard of miniature forest tiles.
-    for (const [terrain, index] of [
-      ["forest", 6],
-      ["rock", 7],
-    ] as const) {
-      const texture = document.createElement("canvas");
-      texture.width = texture.height = 512;
-      const tc = texture.getContext("2d")!;
-      for (let y = 0; y < 2; y++)
-        for (let x = 0; x < 2; x++) {
-          tc.save();
-          tc.translate(terrain === "forest" && x ? 512 : x * 256, y * 256);
-          tc.scale(terrain === "forest" && x ? -1 : 1, 1);
-          tc.drawImage(regional, index * 128, 0, 128, 128, 0, 0, 256, 256);
-          tc.restore();
-        }
-      const patch = create(),
-        pc = patch.getContext("2d")!;
-      pc.fillStyle = pc.createPattern(texture, "repeat")!;
-      pc.fillRect(0, 0, patch.width, patch.height);
-      pc.globalCompositeOperation = "destination-in";
-      pc.drawImage(campMask(data.cells, m.width, m.height, terrain), 0, 0);
-      c.drawImage(patch, 0, 0);
-    }
+    regionalWholeSilhouettes(
+      c,
+      data.cells,
+      regional,
+      images.get("localProps")!,
+      m.width,
+      m.height,
+    );
     const houses = images.get("houses")!;
     const crops = [0, 1, 4].map((index) => {
       const a = document.createElement("canvas");
@@ -176,9 +160,9 @@ export function chapterFourLayers(
       c.ellipse(x + 96, y + 108, 88, 76, 0, 0, Math.PI * 2);
       c.fill();
       for (const [i, dx, dy, w, h] of [
-        [0, 5, 8, 102, 95],
-        [1, 96, 25, 90, 91],
-        [2, 39, 99, 108, 88],
+        [0, 19, 38, 80, 76],
+        [1, 99, 45, 74, 72],
+        [2, 53, 98, 82, 72],
       ]) {
         const a = crops[i];
         const scale = Math.min(w / a.w, h / a.h);
@@ -195,6 +179,7 @@ export function chapterFourLayers(
         );
       }
       c.restore();
+      villagePalisade(c, v.x * 64, v.y * 64, images.get("objects")!);
     }
   }
   // One water crossing is a bridge, not grass painted across the river.
@@ -208,11 +193,11 @@ export function chapterFourLayers(
       0,
       data.castleCrop.sourceY * PLAN_RENDER_TILE,
       m.width * PLAN_RENDER_TILE,
-      10 * PLAN_RENDER_TILE,
+      data.castleCrop.rows * PLAN_RENDER_TILE,
       0,
       0,
       m.width * 64,
-      10 * 64,
+      data.castleCrop.rows * 64,
     );
   if (data.cart) {
     const p = data.cart,
