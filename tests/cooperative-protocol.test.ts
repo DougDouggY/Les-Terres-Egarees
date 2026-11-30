@@ -1,0 +1,112 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  CooperativeSession,
+  campaignFingerprint,
+  turnAuthority,
+} from "../src/network/cooperative-session";
+import { createCampaign, current } from "../src/game/campaign";
+import type { Campaign } from "../src/game/types";
+function fixture(owner: 1 | 2 = 2) {
+  let s = createCampaign(["north", "knight"]);
+  s.scene = null;
+  s.phase = "battle";
+  s.initiativeVersion = 2;
+  s.common = { round: 1, index: 0, queue: [`p${owner}a`, "p1b"] };
+  const sent: unknown[] = [],
+    story: unknown[] = [];
+  let stable = true;
+  const session = new CooperativeSession({
+    get: () => s,
+    stable: () => stable,
+    apply: (raw) => {
+      s = JSON.parse(raw);
+    },
+    story: (...c) => story.push(c),
+    status: () => {},
+  });
+  const wire = session as any;
+  wire.room = {
+    connected: true,
+    send: (m: unknown) => sent.push(m),
+    close: () => {},
+  };
+  wire.initialized = true;
+  wire.authority = owner;
+  wire.last = campaignFingerprint(s);
+  return {
+    session,
+    wire,
+    sent,
+    story,
+    get: () => s,
+    stable: (v: boolean) => (stable = v),
+  };
+}
+test("coop : caméras et perspective ne constituent pas une action partagée", () => {
+  const f = fixture(),
+    s = f.get(),
+    before = campaignFingerprint(s);
+  s.active = 2;
+  s.players[1].camera.x += 3;
+  assert.equal(campaignFingerprint(s), before);
+  assert.equal(turnAuthority(s), 2);
+});
+test("coop : une proposition du joueur 2 est acquittée une seule fois, les révisions obsolètes sont resynchronisées", () => {
+  const f = fixture(),
+    s = structuredClone(f.get());
+  s.common.index = 1;
+  f.wire.receive({ kind: "submit", base: 0, raw: JSON.stringify(s) });
+  assert.equal(f.session.revision, 1);
+  assert.equal(current(f.get())?.id, "p1b");
+  assert.deepEqual(f.sent[0], { kind: "ack", revision: 1 });
+  f.wire.receive({ kind: "submit", base: 0, raw: JSON.stringify(s) });
+  assert.equal(f.session.revision, 1);
+  assert.equal((f.sent[1] as any).kind, "snapshot");
+});
+test("coop : l’invité ne peut pas écrire pendant l’activation de l’hôte ni pendant une action inachevée", () => {
+  for (const owner of [1, 2] as const) {
+    const f = fixture(owner),
+      raw = JSON.stringify({ ...f.get(), seed: 999 });
+    if (owner === 2) f.stable(false);
+    f.wire.receive({ kind: "submit", base: 0, raw });
+    assert.notEqual(f.get().seed, 999);
+    assert.equal(f.session.revision, 0);
+  }
+});
+test("coop : commandes de dialogue obsolètes ou réservées à l’autre lecteur ignorées", () => {
+  const f = fixture();
+  f.get().scene = "chapter1:arrival-1";
+  f.get().chapter1!.pending = { id: "arrival-1", owner: 1, page: 0 };
+  f.wire.receive({
+    kind: "story",
+    command: { kind: "next", id: "arrival-1", page: 0 },
+  });
+  f.get().chapter1!.pending = { id: "c2-cave", owner: 1, page: 2 };
+  f.wire.receive({
+    kind: "story",
+    command: { kind: "next", id: "c2-cave", page: 1 },
+  });
+  assert.equal(f.story.length, 0);
+  f.wire.receive({
+    kind: "story",
+    command: { kind: "next", id: "c2-cave", page: 2 },
+  });
+  assert.equal(f.story.length, 1);
+});
+
+test("coop : choix de butin et succession du joueur 2 lui réservent la décision", () => {
+  const f = fixture(1),
+    s = f.get();
+  s.equipmentSalvage = [{ actor: "p2a", enemy: "foe", items: [] }];
+  assert.equal(turnAuthority(s), 2);
+  delete s.equipmentSalvage;
+  s.units.find((u) => u.id === "p2a")!.hp = 0;
+  assert.equal(turnAuthority(s), 2);
+});
+test("coop : les alliés automatiques restent sous l’autorité de l’hôte", () => {
+  const s = fixture(2).get();
+  s.common.queue[0] = "p2b";
+  current(s)!.campAlly = true;
+  assert.equal(turnAuthority(s), 1);
+});

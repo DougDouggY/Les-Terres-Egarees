@@ -8606,3 +8606,23 @@ textarea,
   .trophy-collection .trophy-art { width: 104px; height: 104px; }
   .trophy-collection .trophy-card h3 { font-size: 18px; }
 }
+
+.coop-banner {
+  position: fixed; z-index: 1500; bottom: 8px; left: 50%; transform: translateX(-50%);
+  max-width: 90vw; padding: 7px 16px; border: 1px solid #cfb576; border-radius: 5px;
+  background: #102522ed; color: #e5d6ad; font-size: 12px; cursor: pointer;
+}
+.coop-banner[data-connected="false"] { border-color: #db9b64; color: #ffcc9c; }
+.coop-code { display: block; font: 600 clamp(24px, 4vw, 42px) monospace; letter-spacing: .15em; color: #e7cd8e; margin: 22px 0; user-select: text; }
+.coop-dialog .modal { max-height: 90vh; overflow: auto; }
+.coop-dialog label { display: grid; gap: 8px; margin: 16px 0; }
+.coop-lobby section { max-width: 700px; }
+.remote-combat { z-index: 1600; padding: 0; }
+.remote-combat .combat-screen { width: 100vw; height: 100vh; }
+.remote-combat-status { position: absolute; bottom: 8px; left: 20px; color: #ead9ac; font-size: 12px; }
+@media (min-width: 900px) {
+  body:has(.title-screen) .release-update {
+    left: auto;
+    width: min(520px, 44vw);
+  }
+}

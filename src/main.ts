@@ -1,3 +1,4 @@
+import { CooperativeSession } from "./network/cooperative-session";
 import { TrophyStore } from "./profile/trophies";
 import { openTrophies, notifyTrophies } from "./ui/trophies";
 const trophyStore = new TrophyStore(localStorage);
@@ -65,6 +66,7 @@ import "@fontsource/manrope/latin-700.css";
 import "./style.css";
 import * as E from "./engine";
 import type { Campaign, Unit, Faction, Kind, Battle } from "./engine";
+import type { ChapterSceneId } from "./data/prologue";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 let state: Campaign | null = null,
   screen = "title",
@@ -249,6 +251,12 @@ function syncTrophies(s: Campaign) {
 }
 
 function title() {
+  if (network.active) {
+    network.close();
+    E.setSessionView({ mode: "local" });
+    removeNetworkBanner();
+  }
+  onlineCreation = false;
   configureReviewFog(false);
   introductionScene?.dispose();
   introductionScene = undefined;
@@ -263,11 +271,11 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
-  app.innerHTML = `<main class="mode-screen"><button data-action="title">← Retour</button><section><h1>Nouvelle partie</h1><button class="primary" data-action="solo">Jouer solo</button><p>Vous contrôlez les deux équipes.</p><button disabled>Jouer avec un ami</button><small>Salons avec code — à venir</small></section></main>`;
+  app.innerHTML = `<main class="mode-screen"><button data-action="title">← Retour</button><section><h1>Nouvelle partie</h1><button class="primary" data-action="solo">Jouer solo</button><p>Vous contrôlez les deux équipes.</p><button data-action="coop-menu">Jouer avec un ami</button><small>Créer ou rejoindre un salon avec code</small></section></main>`;
 }
 function options() {
   const modal = document.createElement("div");
@@ -337,6 +345,11 @@ function startConfiguredCampaign() {
   aim = null;
   origin = null;
   moved = false;
+  if (onlineCreation) {
+    onlineCreation = false;
+    startOnlineHost();
+    return;
+  }
   battleUI();
 }
 function configure() {
@@ -490,6 +503,10 @@ function showPrologueTitle(s: Campaign) {
       s.chapter1?.pending?.id !== titleId
     )
       return;
+    if (network.active) {
+      network.story({ kind: "next", id: titleId, page: 0 });
+      return;
+    }
     E.advanceChapterLine(s, view.mode === "coop" ? view.owner : undefined, {
       id: titleId,
       page: 0,
@@ -539,6 +556,64 @@ async function prepareCampDisplay(s: Campaign) {
     preparingCampDisplays.delete(s);
   }
 }
+function advanceNetworkChapter(
+  reader?: 1 | 2,
+  expected?: { id: ChapterSceneId; page: number },
+) {
+  const s = state;
+  if (
+    !s?.chapter1?.pending ||
+    (expected &&
+      (expected.id !== s.chapter1.pending.id ||
+        expected.page !== s.chapter1.pending.page))
+  )
+    return;
+  const oldPage = s.chapter1!.pending!.page;
+  const finished = E.advanceChapterLine(
+    s,
+    reader,
+    expected ?? { id: s.chapter1!.pending!.id, page: oldPage },
+  );
+  if (!finished && s.chapter1?.pending?.page === oldPage) {
+    chapterDirector?.refresh();
+    return;
+  }
+  if (!finished) {
+    chapterDirector?.refresh();
+    return;
+  }
+  chapterDirector?.dispose();
+  chapterDirector = undefined;
+  chapterFrame = null;
+  busy = false;
+  if (finished === "meeting") E.merge(s);
+  if (finished === "c2-camp-return")
+    focusToken = `${s.active}:${E.current(s)?.id}:${E.front(s).round}`;
+  if (finished === "c1-recruit") {
+    delete s.forestChapter!.talkActorId;
+    origin = null;
+    finishTurn();
+    return;
+  }
+  // A group may discover the ruins only after both parties have already arrived.
+  if (finished.startsWith("ruins-") || finished.startsWith("waiting-"))
+    E.encounter(s);
+  if (s.scene) {
+    cinematic();
+    return;
+  }
+  moved = s.committedMove === E.current(s)?.id;
+  selected = E.current(s)?.owner === s.active ? E.current(s)!.id : null;
+  if (s.encounterContinuation) {
+    const pending = s.encounterContinuation;
+    delete s.encounterContinuation;
+    const actor = E.current(s),
+      target = s.units.find((u) => u.id === pending.targetId);
+    if (actor?.id === pending.actorId && target && E.canAttack(actor, target))
+      void fight(actor, target);
+    else finishTurn();
+  } else battleUI();
+}
 function chapterCinematic() {
   chapterDirector?.dispose();
   chapterDirector = undefined;
@@ -581,57 +656,18 @@ function chapterCinematic() {
     '<main class="chapter-screen"><canvas id="story-map" aria-label="Mise en scène sur la carte tactique"></canvas><div id="chapter-overlay"></div><button class="story-save" data-action="story-save">Sauvegarder</button></main>';
   chapterDirector = new ChapterDirector(
     app.querySelector("#chapter-overlay")!,
-    s,
+    network.active && !network.host ? structuredClone(s) : s,
     () => {
-      const oldPage = s.chapter1!.pending!.page;
-      const view = E.sessionView();
-      const finished = E.advanceChapterLine(
-        s,
-        view.mode === "coop" ? view.owner : undefined,
-        { id: s.chapter1!.pending!.id, page: oldPage },
-      );
-      if (!finished && s.chapter1?.pending?.page === oldPage) {
-        return;
-      }
-      if (!finished) {
-        chapterDirector!.refresh();
-        return;
-      }
-      chapterDirector?.dispose();
-      chapterDirector = undefined;
-      chapterFrame = null;
-      busy = false;
-      if (finished === "meeting") E.merge(s);
-      if (finished === "c2-camp-return")
-        focusToken = `${s.active}:${E.current(s)?.id}:${E.front(s).round}`;
-      if (finished === "c1-recruit") {
-        delete s.forestChapter!.talkActorId;
-        origin = null;
-        finishTurn();
-        return;
-      }
-      // A group may discover the ruins only after both parties have already arrived.
-      if (finished.startsWith("ruins-") || finished.startsWith("waiting-"))
-        E.encounter(s);
-      if (s.scene) {
-        cinematic();
-        return;
-      }
-      moved = s.committedMove === E.current(s)?.id;
-      selected = E.current(s)?.owner === s.active ? E.current(s)!.id : null;
-      if (s.encounterContinuation) {
-        const pending = s.encounterContinuation;
-        delete s.encounterContinuation;
-        const actor = E.current(s),
-          target = s.units.find((u) => u.id === pending.targetId);
-        if (
-          actor?.id === pending.actorId &&
-          target &&
-          E.canAttack(actor, target)
-        )
-          void fight(actor, target);
-        else finishTurn();
-      } else battleUI();
+      const p = state?.chapter1?.pending;
+      if (!p) return;
+      if (network.active)
+        network.story({ kind: "next", id: p.id, page: p.page });
+      else
+        advanceNetworkChapter(
+          E.sessionView().mode === "coop"
+            ? (E.sessionView() as { owner: 1 | 2 }).owner
+            : undefined,
+        );
     },
     (time, frame) => {
       chapterFrame = frame;
@@ -645,6 +681,10 @@ function chapterCinematic() {
       : undefined,
     (owner, choice) => {
       if (!E.controlsOwner(owner)) return;
+      if (network.active) {
+        network.story({ kind: "vote", choice });
+        return;
+      }
       const resolved = E.votePatrol(s, owner, choice);
       if (resolved) cinematic();
       else chapterDirector!.refresh();
@@ -653,6 +693,10 @@ function chapterCinematic() {
       const view = E.sessionView();
       if (owner === undefined ? view.mode !== "local" : !E.controlsOwner(owner))
         return;
+      if (network.active) {
+        network.story({ kind: "confirm", choice, revision });
+        return;
+      }
       const done = E.confirmPatrol(s, owner, { choice, revision });
       if (done) cinematic();
       else chapterDirector!.refresh();
@@ -908,6 +952,10 @@ function warmUpcomingCombat() {
 function battleUI() {
   if (!state) return;
   const s = state;
+  if (network.active) {
+    state.active = network.owner;
+    network.flush();
+  }
   E.upgradeCampaignEquipment(s);
   syncTrophies(s);
   if (s.campBattle && s.phase === "battle" && !preparedCampDisplays.has(s)) {
@@ -1004,16 +1052,22 @@ function showLeaderChoice() {
   app.append(modal);
   return true;
 }
-/** Entry point for a future authenticated Cloudflare transport; no network session is created here. */
+/** Apply a validated peer snapshot without replacing this player's camera. */
 export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
+  const camera = state?.players[owner - 1].camera;
   chapterDirector?.dispose();
   chapterDirector = undefined;
   chapterFrame = null;
+  prologueToken++;
   E.setSessionView({ mode: "coop", owner });
-  state = E.decode(E.encode(snapshot));
+  state = E.decode(JSON.stringify(snapshot));
   state.active = owner;
+  E.visibility(state);
+  if (camera) state.players[owner - 1].camera = camera;
   selected = null;
   origin = null;
+  aim = null;
+  targetingAttack = false;
   moved = state.committedMove === E.current(state)?.id;
   busy = false;
   observer = false;
@@ -2051,6 +2105,7 @@ async function animateMove(u: Unit, x: number, y: number) {
 async function clickCell(x: number, y: number) {
   if (
     !state ||
+    (network.active && !network.canPlay) ||
     busy ||
     pendingReward ||
     state.scene ||
@@ -2381,6 +2436,28 @@ async function fight(a: Unit, b: Unit, area?: { x: number; y: number }) {
   const result = area
     ? E.resolveArea(state!, a, area)
     : E.resolve(state!, a, b);
+  const participants = [
+    a,
+    b,
+    ...state!.units.filter(
+      (u) =>
+        u.id !== a.id &&
+        u.id !== b.id &&
+        result.strikes.some((t) => t.attacker === u.id || t.defender === u.id),
+    ),
+  ];
+  if (
+    network.active &&
+    participants.every((u) => E.seen(state!, network.host ? 2 : 1, u))
+  )
+    network.presentation({
+      type: "combat",
+      participants: structuredClone(participants),
+      result,
+      backdrop: battleArtIndex(a),
+      speed,
+      colors: state!.teamColors,
+    });
   if (
     !E.seen(state!, state!.active, a) ||
     !E.seen(state!, state!.active, b) ||
@@ -2408,16 +2485,6 @@ async function fight(a: Unit, b: Unit, area?: { x: number; y: number }) {
   }
   initiativeCleanup?.();
   initiativeCleanup = undefined;
-  const participants = [
-    a,
-    b,
-    ...state!.units.filter(
-      (u) =>
-        u.id !== a.id &&
-        u.id !== b.id &&
-        result.strikes.some((t) => t.attacker === u.id || t.defender === u.id),
-    ),
-  ];
   const scene = new CombatSceneV2(
     participants,
     result.strikes,
@@ -2629,7 +2696,14 @@ function renderCombat(time: number) {
 }
 
 async function enemyTurn() {
-  if (!state || busy || state.scene || state.unitReview?.finished) return;
+  if (
+    !state ||
+    busy ||
+    state.scene ||
+    state.unitReview?.finished ||
+    (network.active && (!network.host || !network.connected))
+  )
+    return;
   const s = state,
     u = E.current(s);
   if (!u || !E.isAutomaticUnit(u)) return;
@@ -2740,13 +2814,35 @@ function pause() {
   const modal = document.createElement("div");
   if (document.querySelector(".pause-menu")) return;
   modal.className = "modal-back pause-menu";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Trophées", "trophies")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Coopération · 2 joueurs", "coop-menu", "", busy || !!origin)}${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Trophées", "trophies")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
   app.append(modal);
 }
 app.addEventListener("click", async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!el || el.hasAttribute("disabled")) return;
   const action = el.dataset.action!;
+  if (action.startsWith("coop-")) {
+    handleCoopAction(action);
+    return;
+  }
+  if (
+    network.active &&
+    !network.canPlay &&
+    /^(wait$|prepare-entry$|confirm-|skill-|gear-|equip-|quick-weapon-|heal$|promote-|continue-chapter|camp-battle-start|choose-leader-)/.test(
+      action,
+    )
+  ) {
+    toast("En attente de la synchronisation avec votre partenaire.");
+    return;
+  }
+  if (
+    network.active &&
+    !network.host &&
+    /^(continue-chapter|camp-battle-start)/.test(action)
+  ) {
+    toast("L’hôte poursuit vers le chapitre suivant.");
+    return;
+  }
   if (action === "trophies") {
     if (state) syncTrophies(state);
     openTrophies(app, trophyStore);
@@ -3664,6 +3760,246 @@ const releaseUpdates = installReleaseUpdates({
   base: import.meta.env.BASE_URL,
   canReload: () => screen === "title" && !state,
 });
+let onlineCreation = false;
+let networkText = "";
+export function cooperativeSessionStatus() {
+  return {
+    owner: network.owner,
+    connected: network.connected,
+    revision: network.revision,
+    pending: network.pending,
+    snapshot: state ? structuredClone(state) : null,
+  };
+}
+function removeNetworkBanner() {
+  document.querySelector(".coop-banner")?.remove();
+}
+function updateNetworkBanner() {
+  if (!network.active) {
+    removeNetworkBanner();
+    return;
+  }
+  let banner = document.querySelector<HTMLElement>(".coop-banner");
+  if (!banner) {
+    banner = document.createElement("aside");
+    banner.className = "coop-banner";
+    banner.setAttribute("role", "status");
+    document.body.append(banner);
+    banner.onclick = () => openCoopMenu();
+  }
+  banner.dataset.connected = String(network.connected);
+  banner.textContent = `Coop · Joueur ${network.owner} · ${network.room?.code} · ${networkText}`;
+  const feedback = document.querySelector<HTMLElement>("[data-coop-status]");
+  if (feedback) feedback.textContent = networkText;
+}
+type RemoteCombat = {
+  type: "combat";
+  participants: Unit[];
+  result: Battle;
+  backdrop: number;
+  speed: number;
+  colors: Campaign["teamColors"];
+};
+let spectatorSequence = Promise.resolve();
+async function presentRemoteCombat(event: unknown) {
+  const e = event as RemoteCombat;
+  if (
+    !e ||
+    e.type !== "combat" ||
+    !Array.isArray(e.participants) ||
+    e.participants.length < 2 ||
+    e.participants.length > 12 ||
+    !Array.isArray(e.result?.strikes) ||
+    e.result.strikes.length > 30
+  )
+    return;
+  const scene = new CombatSceneV2(e.participants, e.result.strikes, e.colors);
+  const index = Math.max(0, Math.min(3, Math.floor(e.backdrop)));
+  const layer = document.createElement("div");
+  layer.className = "remote-combat modal-back";
+  layer.innerHTML = `<main class="combat-screen"><section class="duel-stage game-duel" style="--battle-art:url('${assetBase}assets/battle-${index}.png')"><div class="combat-hud">${gameCombatHud(e.participants[0], e.participants[1], e.result)}</div><canvas width="960" height="600" aria-label="Combat de votre partenaire"></canvas><p class="remote-combat-status">Combat partagé · Votre partenaire joue</p></section></main>`;
+  document.body.append(layer);
+  try {
+    await Promise.all([scene.prepare(), preloadBattleArt(index)]);
+    scene.groundedStage = true;
+    const canvas = layer.querySelector("canvas")!,
+      ctx = canvas.getContext("2d")!;
+    const started = performance.now(),
+      rate = Math.max(1, Math.min(5, e.speed));
+    await new Promise<void>((resolve) => {
+      let finished = false;
+      const frame = (now: number) => {
+        if (!layer.isConnected || !network.active) {
+          resolve();
+          return;
+        }
+        canvas.width = Math.max(
+          960,
+          Math.round(
+            (600 * canvas.clientWidth) / Math.max(1, canvas.clientHeight),
+          ),
+        );
+        scene.presentationWidth = canvas.width;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        scene.draw(
+          ctx,
+          Math.max(0, (now - started) * rate),
+          (i) => {
+            const strike = e.result.strikes[i],
+              defender = e.participants.find((u) => u.id === strike.defender);
+            audio();
+            if (defender && strike.hit)
+              defender.hp = Math.max(0, defender.hp - strike.damage);
+            layer.querySelector(".combat-hud")!.innerHTML = gameCombatHud(
+              e.participants[0],
+              e.participants[1],
+              e.result,
+            );
+          },
+          () => {
+            finished = true;
+            setTimeout(resolve, 700);
+          },
+        );
+        if (!finished) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  } finally {
+    layer.remove();
+  }
+}
+const network = new CooperativeSession({
+  get: () => state,
+  presentation: (event) => {
+    spectatorSequence = spectatorSequence
+      .then(() => presentRemoteCombat(event))
+      .catch(() => {
+        document.querySelector(".remote-combat")?.remove();
+      });
+  },
+  stable: () => !origin && !pendingReward && !busy,
+  apply: (raw, owner) => applyCooperativeSnapshot(E.decode(raw), owner),
+  story: (owner, command) => {
+    if (!state?.chapter1?.pending) return;
+    if (command.kind === "next")
+      advanceNetworkChapter(owner, {
+        id: command.id as ChapterSceneId,
+        page: command.page,
+      });
+    else {
+      const done =
+        command.kind === "vote"
+          ? E.votePatrol(state, owner, command.choice)
+          : E.confirmPatrol(state, owner, command);
+      if (done) cinematic();
+      else chapterDirector?.refresh();
+    }
+  },
+  status: (text, connected) => {
+    networkText = text;
+    updateNetworkBanner();
+    if (connected && network.host && screen === "online-wait") battleUI();
+  },
+});
+function startOnlineHost() {
+  if (!state || origin || pendingReward) {
+    toast("Terminez votre action avant d’ouvrir le salon.");
+    return;
+  }
+  E.setSessionView({ mode: "coop", owner: 1 });
+  state.active = 1;
+  chapterDirector?.dispose();
+  chapterDirector = undefined;
+  prologueToken++;
+  screen = "online-wait";
+  busy = false;
+  const code = network.start(true);
+  app.innerHTML = `<main class="mode-screen coop-lobby"><section><h1>Votre salon coopératif</h1><p>Vous jouez l’équipe 1. Votre partenaire jouera l’équipe 2.</p><p>Dans l’autre onglet ou sur l’autre PC, ouvrez Coopération puis Rejoindre.</p><strong class="coop-code">${code}</strong><p data-coop-status>En attente du joueur 2…</p>${button("Copier le code", "coop-copy", "primary")}${button("Quitter le salon", "coop-leave")}</section></main>`;
+  updateNetworkBanner();
+}
+function openCoopMenu() {
+  document.querySelector(".coop-dialog")?.remove();
+  const modal = document.createElement("div");
+  modal.className = "modal-back coop-dialog";
+  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Coopération à deux · Essai</h2>${network.active ? `<p>Joueur ${network.owner} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<p>Deux onglets du même navigateur ou deux PC. L’hôte prépare les deux équipes, puis chacun contrôle la sienne.</p>${button("Créer une nouvelle partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="14" autocomplete="off" spellcheck="false" placeholder="10 lettres ou chiffres"></label>${button("Rejoindre", "coop-join", "primary")}<p>Pour deux PC, une connexion Internet est nécessaire. Certains réseaux stricts peuvent bloquer la liaison directe.</p>`}${button("Fermer", "close-modal")}</section>`;
+  app.append(modal);
+}
+function handleCoopAction(action: string) {
+  if (action === "coop-menu") {
+    openCoopMenu();
+    return;
+  }
+  if (action === "coop-copy") {
+    void navigator.clipboard?.writeText(network.room?.code ?? "").then(
+      () => toast("Code copié."),
+      () => toast("Copiez le code affiché dans le salon."),
+    );
+    return;
+  }
+  if (action === "coop-leave") {
+    network.close();
+    E.setSessionView({ mode: "local" });
+    removeNetworkBanner();
+    title();
+    return;
+  }
+  if (network.active) return;
+  if (action === "coop-new") {
+    document.querySelector(".coop-dialog")?.remove();
+    E.setSessionView({ mode: "local" });
+    onlineCreation = true;
+    creationFlow = E.newCreationFlow();
+    configure();
+    return;
+  }
+  if (action === "coop-current") {
+    document.querySelector(".coop-dialog")?.remove();
+    startOnlineHost();
+    return;
+  }
+  if (action === "coop-load") {
+    document.querySelector(".coop-dialog")?.remove();
+    openSaveManager(null, (loaded) => {
+      state = loaded;
+      startOnlineHost();
+    });
+    return;
+  }
+  if (action === "coop-join") {
+    const code =
+      document.querySelector<HTMLInputElement>("#coop-code")?.value ?? "";
+    try {
+      network.start(false, code);
+      E.setSessionView({ mode: "coop", owner: 2 });
+      document.querySelector(".coop-dialog")?.remove();
+      screen = "online-wait";
+      state = null;
+      busy = false;
+      app.innerHTML = `<main class="mode-screen coop-lobby"><section><h1>Connexion au salon</h1><strong class="coop-code">${network.room?.code}</strong><p data-coop-status>Recherche de l’hôte…</p>${button("Annuler", "coop-leave")}</section></main>`;
+      updateNetworkBanner();
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  }
+}
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!network.active || network.canPlay) return;
+    if (
+      (e.target as HTMLElement).closest(
+        "[data-camp-confirm],[data-discard-confirm],[data-story-next],[data-patrol-choice],[data-patrol-confirm]",
+      )
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toast("En attente de votre partenaire.");
+    }
+  },
+  true,
+);
+window.addEventListener("beforeunload", () => network.close());
 title();
 
 let creatorResizeFrame = 0;
