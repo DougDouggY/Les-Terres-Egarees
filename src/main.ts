@@ -275,6 +275,7 @@ function title() {
   onlineCreation = false;
   onlineLobby = undefined;
   ownCreatorStarted = false;
+  ownDepartureStarted = false;
   configureReviewFog(false);
   introductionScene?.dispose();
   introductionScene = undefined;
@@ -360,6 +361,7 @@ function startConfiguredCampaign() {
       state.playerNames = onlineLobby.names as [string, string];
       onlineLobby = undefined;
       ownCreatorStarted = false;
+      ownDepartureStarted = false;
       network.beginCampaign();
     }
   } catch (error) {
@@ -398,7 +400,10 @@ function finishConfiguredParty(index: 0 | 1) {
     creationFlow.partyReady.every(Boolean)
   ) {
     creationFlow.step = 3;
-    startConfiguredCampaign();
+    screen = "departure";
+    showDeparture(app, heroDrafts[0].faction, () =>
+      showDeparture(app, heroDrafts[1].faction, startConfiguredCampaign),
+    );
   } else configure();
 }
 function configure() {
@@ -436,10 +441,7 @@ function configure() {
           creationFlow.activeScene = undefined;
           creationFlow.faceStage[index] = "confirmed";
           creationFlow.heroReady[index] = true;
-          screen = "departure";
-          showDeparture(app, heroDrafts[index].faction, () =>
-            finishConfiguredParty(index),
-          );
+          finishConfiguredParty(index);
         },
       },
     );
@@ -1106,6 +1108,7 @@ export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
   introductionScene = undefined;
   onlineLobby = undefined;
   ownCreatorStarted = false;
+  ownDepartureStarted = false;
   const camera = state?.players[owner - 1].camera;
   chapterDirector?.dispose();
   chapterDirector = undefined;
@@ -3820,6 +3823,7 @@ const releaseUpdates = installReleaseUpdates({
 let onlineCreation = false;
 let onlineLobby: LobbyState | undefined;
 let ownCreatorStarted = false;
+let ownDepartureStarted = false;
 let onlinePlayerName = "";
 function creationColors() {
   return onlineLobby?.colors ?? readTeamPreferences();
@@ -3953,12 +3957,35 @@ function receiveLobbyPacket(sender: 1 | 2, value: unknown) {
 }
 function renderOwnCreationWait() {
   if (!onlineLobby || state) return;
+  if (
+    onlineLobby.stage === "departure" &&
+    !onlineLobby.departed[network.owner - 1]
+  )
+    return;
   screen = "online-party-wait";
-  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>Votre groupe est prêt</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} prépare son groupe.</p><p>Le prologue commencera lorsque vous serez tous les deux prêts.</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
+  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>${onlineLobby.stage === "departure" ? "Votre traversée est terminée" : "Votre groupe est prêt"}</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} ${onlineLobby.stage === "departure" ? "termine son introduction." : "prépare son groupe."}</p><p>${onlineLobby.stage === "departure" ? "Le prologue commencera lorsque les deux introductions seront terminées." : "Les cinématiques commenceront lorsque les deux groupes seront prêts."}</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
 }
 function renderOnlineLobby() {
   const lobby = onlineLobby;
   if (!lobby) return;
+  if (lobby.stage === "departure") {
+    if (lobby.departed[network.owner - 1]) {
+      renderOwnCreationWait();
+      return;
+    }
+    if (!ownDepartureStarted) {
+      ownDepartureStarted = true;
+      screen = "departure";
+      showDeparture(app, lobby.choices[network.owner - 1]!, () => {
+        sendLobbyIntent({
+          kind: "departure-complete",
+          assignment: lobby.assignment,
+        });
+        renderOwnCreationWait();
+      });
+    }
+    return;
+  }
   if (lobby.stage === "starting") {
     if (network.host) {
       heroDrafts = lobby.parties.map((p) => p!.hero) as [
@@ -4246,6 +4273,7 @@ function handleCoopAction(action: string) {
       onlineCreation = false;
       onlineLobby = newLobby(name, readTeamPreferences());
       ownCreatorStarted = false;
+      ownDepartureStarted = false;
       screen = "online-lobby";
       busy = false;
       E.setSessionView({ mode: "coop", owner: 1 });
@@ -4271,6 +4299,7 @@ function handleCoopAction(action: string) {
         document.querySelector<HTMLInputElement>("#coop-code")?.value ?? "";
       onlineLobby = undefined;
       ownCreatorStarted = false;
+      ownDepartureStarted = false;
       state = null;
       screen = "online-wait";
       busy = false;

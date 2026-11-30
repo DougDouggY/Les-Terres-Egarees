@@ -143,7 +143,13 @@ test("salon : chaque groupe est conservé séparément et la partie attend les d
   assert.equal(s.stage, "creation");
   assert.equal(s.parties[0], null);
   s = apply(s, 1, { kind: "party", assignment: s.assignment, party: a });
+  assert.equal(s.stage, "departure");
+  const parties = structuredClone(s.parties);
+  s = apply(s, 1, { kind: "departure-complete", assignment: s.assignment });
+  assert.equal(s.stage, "departure");
+  s = apply(s, 2, { kind: "departure-complete", assignment: s.assignment });
   assert.equal(s.stage, "starting");
+  assert.deepEqual(s.parties, parties);
   assert.deepEqual(
     s.parties.map((p) => p!.hero.name),
     ["Eirik", "Maël"],
@@ -174,4 +180,11 @@ test("salon : nouveaux codes de quatre lettres et anciens codes encore acceptés
   assert.equal(make("ABCDEF1234").code, "ABCDEF1234");
   assert.throws(() => make("1234"));
   assert.throws(() => make("ABC"));
+});
+
+test("salon : on ne peut pas terminer une cinématique avant les deux groupes prêts", () => {
+  const s = confirmed();
+  assert.throws(() =>
+    apply(s, 1, { kind: "departure-complete", assignment: s.assignment }),
+  );
 });

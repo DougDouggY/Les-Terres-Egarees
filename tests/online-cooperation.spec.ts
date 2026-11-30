@@ -285,3 +285,39 @@ test("combat partagé : animation chez le partenaire, PV et XP appliqués une se
     await context.close();
   }
 });
+
+test("arrière-plan : un onglet gelé plus de trente secondes reste dans le salon Cloudflare", async ({
+  browser,
+}) => {
+  const ca = await browser.newContext(),
+    cb = await browser.newContext(),
+    a = await ca.newPage(),
+    b = await cb.newPage();
+  let cdp: Awaited<ReturnType<typeof cb.newCDPSession>> | undefined;
+  try {
+    const code = await prepareHost(a, false, true);
+    await join(b, code, true);
+    await expect.poll(async () => !!(await status(b)).snapshot).toBe(true);
+    cdp = await cb.newCDPSession(b);
+    await cdp.send("Page.setWebLifecycleState", { state: "frozen" });
+    await a.waitForTimeout(35000);
+    await expect.poll(async () => (await status(a)).connected).toBe(true);
+    await cdp.send("Page.setWebLifecycleState", { state: "active" });
+    await b.bringToFront();
+    await expect.poll(async () => (await status(b)).connected).toBe(true);
+    await waitUnit(a, "p1a");
+    await expect
+      .poll(async () => (await status(b)).snapshot.common.index)
+      .toBe(1);
+    await waitUnit(b, "p2a");
+    await expect
+      .poll(async () => (await status(a)).snapshot.common.index)
+      .toBe(2);
+  } finally {
+    await cdp
+      ?.send("Page.setWebLifecycleState", { state: "active" })
+      .catch(() => {});
+    await ca.close();
+    await cb.close();
+  }
+});

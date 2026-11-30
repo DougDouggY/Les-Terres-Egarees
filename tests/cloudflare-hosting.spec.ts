@@ -1,4 +1,4 @@
-import { completeIntroduction } from "./introduction-flow";
+import { completeIntroduction, completeDeparture } from "./introduction-flow";
 import { test, expect, type Page } from "@playwright/test";
 import { createCampaign } from "../src/game/campaign";
 import { beginPrologue } from "../src/game/prologue";
@@ -213,12 +213,23 @@ test("Worker complet : salon court, estrade et pions animaux sans ressources man
     await b.locator("[data-lobby-next]").click();
     await a.locator("[data-lobby-confirm]").click();
     await b.locator("[data-lobby-confirm]").click();
-    await completeIntroduction(a, 0, "north", "V02", ["bryn", "runa"]);
-    await expect(a.locator(".own-creation-wait")).toBeVisible();
-    await expect(a.locator(".own-wait-exit")).toContainText(
+    await completeIntroduction(b, 1, "knight", "C01", ["gaspard"]);
+    await expect(b.locator(".own-creation-wait")).toBeVisible();
+    await expect(b.locator(".own-wait-exit")).toContainText(
       "Quitter la partie",
     );
-    await completeIntroduction(b, 1, "knight", "C01", ["gaspard"]);
+    await expect(a.locator(".departure-scene")).toHaveCount(0);
+    // The host completing last starts the scene synchronously and must not overwrite it with waiting.
+    await completeIntroduction(a, 0, "north", "V02", ["bryn", "runa"]);
+
+    for (const p of [a, b])
+      await expect(p.locator(".departure-scene")).toHaveAttribute(
+        "data-departure-page",
+        "0",
+      );
+    await completeDeparture(a, "north");
+    await completeDeparture(b, "knight");
+
     for (const p of [a, b])
       await expect(p.locator(".prologue-title")).toBeVisible();
     expect(errors).toEqual([]);

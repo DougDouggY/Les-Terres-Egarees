@@ -108,6 +108,15 @@ export class GameRoom {
         typeof e.message?.kind !== "string"
       )
         return;
+      if (e.message.kind === "ping" && e.message.relayHeartbeat === true) {
+        const peerPresent = this.state.getWebSockets().some((peer) => {
+          if (peer === socket) return false;
+          const other = peer.deserializeAttachment() as Seat;
+          return other.room === seat.room && other.owner !== seat.owner;
+        });
+        socket.send(JSON.stringify({ kind: "relay-pong", peerPresent }));
+        return;
+      }
       for (const peer of this.state.getWebSockets()) {
         if (peer === socket) continue;
         const other = peer.deserializeAttachment() as Seat;

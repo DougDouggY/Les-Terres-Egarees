@@ -16,12 +16,13 @@ export type LobbyState = {
   version: 1;
   revision: number;
   assignment: number;
-  stage: "factions" | "confirm" | "creation" | "starting";
+  stage: "factions" | "confirm" | "creation" | "departure" | "starting";
   names: [string, string | null];
   choices: [Faction | null, Faction | null];
   ready: [boolean, boolean];
   confirmed: [boolean, boolean];
   parties: [PartySetup | null, PartySetup | null];
+  departed: [boolean, boolean];
   colors: TeamColors;
   pawnDrags?: [PawnDrag | null, PawnDrag | null];
 };
@@ -32,7 +33,8 @@ export type LobbyIntent =
   | { kind: "back" }
   | { kind: "pawn-drag"; position: PawnDrag | null }
   | { kind: "color"; color: TeamColor }
-  | { kind: "party"; assignment: number; party: PartySetup };
+  | { kind: "party"; assignment: number; party: PartySetup }
+  | { kind: "departure-complete"; assignment: number };
 export function playerName(value: unknown): string {
   if (typeof value !== "string") throw Error("Indiquez votre nom de joueur.");
   const name = value.trim().replace(/[\u0000-\u001f\u007f]/g, "");
@@ -54,6 +56,7 @@ export function newLobby(
     ready: [false, false],
     confirmed: [false, false],
     parties: [null, null],
+    departed: [false, false],
     colors: normalizeTeamColors(colors),
     pawnDrags: [null, null],
   };
@@ -205,7 +208,13 @@ export function applyLobbyIntent(
         throw Error("La création de cette équipe n’est plus disponible.");
       if (s.parties[i]) return previous;
       s.parties[i] = validateParty(s, i, intent.party);
-      if (s.parties.every(Boolean)) s.stage = "starting";
+      if (s.parties.every(Boolean)) s.stage = "departure";
+    } else if (intent.kind === "departure-complete") {
+      if (s.stage !== "departure" || intent.assignment !== s.assignment)
+        throw Error("Le départ n’est pas encore disponible.");
+      if (s.departed[i]) return previous;
+      s.departed[i] = true;
+      if (s.departed.every(Boolean)) s.stage = "starting";
     } else throw Error("Commande du salon inconnue.");
   }
   s.revision++;

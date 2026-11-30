@@ -4,56 +4,48 @@ import sea from "../assets/ui/departure/north-sea.png";
 import northStorm from "../assets/ui/departure/north-storm.png";
 import wreck from "../assets/ui/departure/north-wreck.png";
 import preparation from "../assets/ui/departure/knight-preparation.png";
-import forest from "../assets/ui/departure/knight-forest.png";
 import convoy from "../assets/ui/departure/knight-convoy.png";
 import knightStorm from "../assets/ui/departure/knight-storm.png";
+import chaos from "../assets/ui/departure/knight-chaos.png";
 const stories = {
   north: [
     {
       image: boarding,
-      title: "Le départ",
-      text: "Les derniers préparatifs sont terminés. Votre groupe embarque pour la traversée vers l’ouest.",
+      text: "Les préparatifs achevés, votre groupe embarque pour la traversée vers l’ouest.",
     },
     {
       image: sea,
-      title: "Au large",
-      text: "Le drakkar quitte les côtes familières. Devant vous, la mer s’étend jusqu’à l’horizon.",
+      text: "Les côtes familières s’éloignent. Devant vous, la mer s’étend jusqu’à l’horizon.",
     },
     {
       image: northStorm,
-      title: "La tempête rouge",
-      text: "Le ciel s’assombrit d’une lueur écarlate. Le vent se déchaîne et les vagues frappent la coque.",
+      text: "Au cœur d’une nuit, une tempête éclate. D’une couleur rouge surnaturelle, elle n’a rien de celles que vous connaissez.",
     },
     {
       image: wreck,
-      title: "Le naufrage",
       text: "Une vague emporte le drakkar. Dans la tourmente rouge, vous perdez vos compagnons de vue.",
     },
   ],
   knight: [
     {
       image: preparation,
-      title: "Les préparatifs",
       text: "Votre groupe vérifie ses armes et son équipement. Le convoi ne devrait plus tarder.",
     },
     {
-      image: forest,
-      title: "À travers les bois",
-      text: "Vous progressez à couvert entre les arbres, vers la route où doit passer le convoi.",
-    },
-    {
       image: convoy,
-      title: "L’embuscade",
-      text: "À travers les branches, les premiers chariots apparaissent. Votre groupe se tient prêt à agir.",
+      text: "Vous progressez à couvert entre les arbres. À travers les branches, les premiers chariots apparaissent ; votre groupe se prépare à l’embuscade.",
     },
     {
       image: knightStorm,
-      title: "La tempête rouge",
-      text: "Soudain, une tempête écarlate engloutit la forêt. Dans le fracas du vent, la route et les chariots disparaissent à vos yeux.",
+      text: "Avant que vous n’ayez pu agir, le ciel s’embrase. Une tempête rouge s’abat sur la route et le convoi.",
+    },
+    {
+      image: chaos,
+      text: "Éclairs, branches et débris se mêlent au vent. Dans ce chaos, vous ne distinguez bientôt plus que quelques silhouettes… puis plus rien.",
     },
   ],
 } as const;
-/** Local, independent reading before submitting this player's completed party. */
+/** Faction-specific reading after the shared departure barrier. */
 export function showDeparture(
   root: HTMLElement,
   faction: Faction,
@@ -78,7 +70,7 @@ export function showDeparture(
   };
   const render = () => {
     const frame = frames[page];
-    root.innerHTML = `<main class="departure-scene" tabindex="-1" data-departure-faction="${faction}" data-departure-page="${page}" aria-label="${faction === "north" ? "La traversée des Vikings" : "Le départ des Chevaliers"}"><figure><img src="${frame.image}" alt="${frame.text}" decoding="async"></figure><section class="departure-caption"><span class="departure-progress">${page + 1} / ${frames.length}</span><h1>${frame.title}</h1><p>${frame.text}</p><nav><button data-departure-back ${page === 0 ? "disabled" : ""}>Précédent</button><button class="primary" data-departure-next>${page === frames.length - 1 ? "Terminer l’introduction" : "Continuer"}</button></nav></section></main>`;
+    root.innerHTML = `<main class="departure-scene" tabindex="-1" data-departure-faction="${faction}" data-departure-page="${page}" aria-label="${faction === "north" ? "La traversée des Vikings" : "Le départ des Chevaliers"}"><figure><img src="${frame.image}" alt="${frame.text}" decoding="async"></figure><section class="departure-caption"><p>${frame.text}</p><nav><button data-departure-back ${page === 0 ? "disabled" : ""}>Précédent</button><button class="primary" data-departure-next>${page === frames.length - 1 ? "Terminer" : "Suite ▾"}</button></nav></section></main>`;
     root
       .querySelector("[data-departure-next]")!
       .addEventListener("click", next);

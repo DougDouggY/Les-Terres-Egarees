@@ -110,3 +110,31 @@ test("coop : les alliés automatiques restent sous l’autorité de l’hôte", 
   current(s)!.campAlly = true;
   assert.equal(turnAuthority(s), 1);
 });
+
+import { PeerLiveness } from "../src/network/peer-liveness";
+test("liaison : une minute sans message ne ferme pas un onglet en arrière-plan", () => {
+  const w = new PeerLiveness(0);
+  for (let t = 2000; t <= 90000; t += 2000) assert.equal(w.tick(t), "wait");
+  w.observe(90000);
+  assert.equal(w.tick(92000), "wait");
+});
+test("liaison : reprise après suspension locale demande une réponse plutôt que déconnecter", () => {
+  const w = new PeerLiveness(0);
+  assert.equal(w.tick(240000), "probe");
+  assert.equal(w.tick(242000), "wait");
+  w.observe(242000);
+  assert.equal(w.tick(244000), "wait");
+});
+test("liaison : un partenaire muet est coupé après le délai et la sonde de confirmation", () => {
+  const w = new PeerLiveness(0);
+  for (let t = 2000; t < 180000; t += 2000) assert.equal(w.tick(t), "wait");
+  assert.equal(w.tick(180000), "probe");
+  for (let t = 182000; t < 200000; t += 2000) assert.equal(w.tick(t), "wait");
+  assert.equal(w.tick(200000), "lost");
+});
+test("liaison : une réponse à la sonde annule la coupure", () => {
+  const w = new PeerLiveness(0);
+  for (let t = 2000; t <= 180000; t += 2000) w.tick(t);
+  w.observe(190000);
+  assert.equal(w.tick(192000), "wait");
+});

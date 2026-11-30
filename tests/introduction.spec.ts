@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeIntroduction } from "./introduction-flow";
+import { completeIntroduction, completeDeparture } from "./introduction-flow";
 test("départs inversés et téléphone : décors complets, héros visibles, aucune révélation avant validation", async ({
   page,
 }) => {
@@ -15,6 +15,8 @@ test("départs inversés et téléphone : décors complets, héros visibles, auc
   await page.locator("#hero-gender-1").selectOption("female");
   await completeIntroduction(page, 0, "knight", "C10", ["ysilde"]);
   await completeIntroduction(page, 1, "north", "V02", ["bryn", "runa"]);
+  await completeDeparture(page, "knight");
+  await completeDeparture(page, "north");
   const { saveIntroduction } = await import("./introduction-flow");
   const saved = await saveIntroduction(page);
   expect(saved.factions).toEqual(["knight", "north"]);
@@ -42,6 +44,8 @@ test("ordinateur : création pleine largeur, deux introductions et bandage uniqu
   await completeIntroduction(page, 0, "north", "V02", ["bryn", "runa"]);
   await page.locator("#hero-gender-2").selectOption("female");
   await completeIntroduction(page, 1, "knight", "C10", ["ysilde"]);
+  await completeDeparture(page, "north");
+  await completeDeparture(page, "knight");
   const { saveIntroduction } = await import("./introduction-flow");
   const saved = await saveIntroduction(page);
   for (const owner of [1, 2])

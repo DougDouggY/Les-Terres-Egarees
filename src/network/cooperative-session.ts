@@ -168,7 +168,7 @@ export class CooperativeSession {
             "Versions différentes : actualisez les deux jeux avant de rejoindre.",
             false,
           );
-          this.room?.close();
+          this.room?.close("version");
           return;
         }
         if (
@@ -249,7 +249,7 @@ export class CooperativeSession {
         "La synchronisation a été interrompue. Quittez le salon puis reprenez la dernière sauvegarde de l’hôte.",
         false,
       );
-      this.room?.close();
+      this.room?.close("sync-error");
     } finally {
       this.applying = false;
     }

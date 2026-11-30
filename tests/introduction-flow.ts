@@ -78,6 +78,12 @@ export async function completeIntroduction(
     faction === "north" ? "right" : "left",
   );
   const panel = scene.locator(".intro-recruit-panel");
+  for (const candidate of await panel.locator("[data-intro-candidate]").all()) {
+    await expect(candidate.locator("strong")).not.toBeEmpty();
+    await expect(candidate.locator("small")).toHaveText(/\((Homme|Femme)\)/);
+    await expect(candidate.locator(".candidate-weapon")).not.toBeEmpty();
+  }
+
   await expect(panel.locator("img,canvas")).toHaveCount(0);
   await expect(scene.locator(".intro-recruit-portraits img")).toHaveCount(0);
   await expect(panel.locator("[data-intro-confirm-party]")).toBeDisabled();
@@ -118,7 +124,16 @@ export async function completeIntroduction(
     await scene.locator("[data-intro-next]").click();
   }
   await expect(scene).toHaveCount(0);
-  const departure = page.locator(".departure-scene");
+  return { owner, face, ids, portraits };
+}
+
+export async function completeDeparture(
+  page: Page,
+  faction: "north" | "knight",
+) {
+  const departure = page.locator(
+    `.departure-scene[data-departure-faction="${faction}"]`,
+  );
   await expect(departure).toHaveAttribute("data-departure-faction", faction);
   for (let i = 0; i < 4; i++) {
     await expect(departure).toHaveAttribute("data-departure-page", String(i));
@@ -133,12 +148,30 @@ export async function completeIntroduction(
           ),
       )
       .toBe(true);
+    await expect
+      .poll(() =>
+        departure
+          .locator("figure img")
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBeGreaterThan(0.99);
+    const imageBox = await departure.locator("figure").boundingBox();
+    expect(imageBox!.x).toBe(0);
+    expect(imageBox!.y).toBe(0);
+    expect(imageBox!.width).toBe(page.viewportSize()!.width);
+    expect(imageBox!.height).toBe(page.viewportSize()!.height);
+    await expect(departure.locator("h1")).toHaveCount(0);
+    const captionBox = await departure
+      .locator(".departure-caption")
+      .boundingBox();
+    expect(captionBox!.y + captionBox!.height).toBeLessThanOrEqual(
+      page.viewportSize()!.height,
+    );
     if (i === 2)
       await page.screenshot({ path: `artifacts/departure-${faction}.png` });
     await departure.locator("[data-departure-next]").click();
   }
   await expect(departure).toHaveCount(0);
-  return { owner, face, ids, portraits };
 }
 
 export async function saveIntroduction(page: Page) {

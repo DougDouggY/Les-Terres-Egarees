@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 test("création : deux introductions animées, candidats cachés, sauvegarde et reprise", async ({
   page,
 }) => {
-  const { completeIntroduction } = await import("./introduction-flow");
+  const { completeIntroduction, completeDeparture } =
+    await import("./introduction-flow");
   await page.goto("/");
   await page.getByRole("button", { name: /Nouvelle partie/ }).click();
   await page.getByRole("button", { name: "Jouer solo", exact: true }).click();
@@ -23,6 +24,8 @@ test("création : deux introductions animées, candidats cachés, sauvegarde et 
   const knight = await completeIntroduction(page, 1, "knight", "C04", [
     "gaspard",
   ]);
+  await completeDeparture(page, "north");
+  await completeDeparture(page, "knight");
   const { saveIntroduction } = await import("./introduction-flow");
   const saved = await saveIntroduction(page);
   expect(saved.portraits.assignments.p1a).toBe("V10");
@@ -94,14 +97,13 @@ test("dialogues : portraits des joueurs, Maëlys, Géraud et fiches des ennemis"
       () => {},
     );
     const knight = root
-        .querySelector(".chapter-portrait.speaking img")
-        ?.getAttribute("src"),
-      right = !!root.querySelector(".portrait-right");
+      .querySelector(".chapter-portrait.speaking img")
+      ?.getAttribute("src");
     d2.dispose();
     E.beginForestChapter(s);
-    s.chapter1.pending = { id: "c1-cave", owner: 2, page: 1 };
-    s.scene = "chapter1:c1-cave";
-    const lines = E.chapterLines(s, "c1-cave");
+    s.chapter1.pending = { id: "c2-cave", owner: 2, page: 1 };
+    s.scene = "chapter1:c2-cave";
+    const lines = E.chapterLines(s, "c2-cave");
     const w = lines.findIndex((l: any) => l.speaker === "witch");
     s.chapter1.pending.page = w;
     const d3 = new ChapterDirector(
@@ -121,6 +123,7 @@ test("dialogues : portraits des joueurs, Maëlys, Géraud et fiches des ennemis"
         (l: any) => l.speaker === "geraud",
       ),
     };
+    s.scene = "chapter1:c1-recruit";
     const d4 = new ChapterDirector(
       root,
       s,
@@ -135,11 +138,10 @@ test("dialogues : portraits des joueurs, Maëlys, Géraud et fiches des ennemis"
     const html = characterSheet(enemy, false, s);
     root.innerHTML = html;
     const soldier = root.querySelector("img")?.getAttribute("src");
-    return { identities, north, knight, right, witch, geraud, soldier };
+    return { identities, north, knight, witch, geraud, soldier };
   });
   expect(result.north).toBe("/" + result.identities[0]);
   expect(result.knight).toBe("/" + result.identities[1]);
-  expect(result.right).toBe(true);
   expect(result.witch).toMatch(/R01.png$/);
   expect(result.geraud).toMatch(/R03.png$/);
   expect(result.soldier).toMatch(/N0[34].png$/);

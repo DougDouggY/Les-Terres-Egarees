@@ -118,3 +118,56 @@ test("hébergement : le diagnostic de santé est JSON, sans cache et identifie l
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.equal((await response.json()).transport, "websocket");
 });
+
+test("relais : le serveur confirme une connexion de transport même si l’onglet du pair est suspendu", async () => {
+  const { GameRoom } = await import(String("../worker/index.ts"));
+  const hostMessages: string[] = [],
+    guestMessages: string[] = [];
+  const seat = {
+    owner: 1,
+    room: "ABCD",
+    member: "host",
+    window: Date.now(),
+    count: 0,
+  };
+  const host = {
+    deserializeAttachment: () => seat,
+    serializeAttachment: () => {},
+    send: (m: string) => hostMessages.push(m),
+    close: () => {},
+  };
+  const guest = {
+    deserializeAttachment: () => ({ ...seat, owner: 2, member: "guest" }),
+    send: (m: string) => guestMessages.push(m),
+  };
+  for (const present of [true, false]) {
+    const room = new GameRoom({
+      getWebSockets: () => (present ? [host, guest] : [host]),
+    });
+    room.webSocketMessage(
+      host,
+      JSON.stringify({
+        protocol: 1,
+        room: "ABCD",
+        sender: "host",
+        message: { kind: "ping", relayHeartbeat: true },
+      }),
+    );
+    assert.deepEqual(JSON.parse(hostMessages.at(-1)!), {
+      kind: "relay-pong",
+      peerPresent: present,
+    });
+  }
+  assert.equal(guestMessages.length, 0);
+  const room = new GameRoom({ getWebSockets: () => [host, guest] });
+  room.webSocketMessage(
+    host,
+    JSON.stringify({
+      protocol: 1,
+      room: "ABCD",
+      sender: "host",
+      message: { kind: "ping" },
+    }),
+  );
+  assert.equal(JSON.parse(guestMessages[0]).message.kind, "ping");
+});

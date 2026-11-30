@@ -8794,3 +8794,16 @@ body:has(.shared-faction-lobby) .coop-banner {display:none;}
 body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-creation-wait) .coop-banner[data-connected="true"] {display:none;}
 /* Match the top plane to the figures' visible feet rather than the label baseline. */
 .pawn-plinth {bottom:3px;}
+/* The wooden tray stays at the bottom; no copy follows a selected piece. */
+.shared-faction-lobby>footer.lobby-dais {bottom:0;}
+.shared-faction-lobby .pawn-slot.neutral-pawn {bottom:calc(clamp(135px,17vw,175px) - 50px);}
+.chosen-north .lobby-pawn>span:not(.pawn-model),.chosen-knight .lobby-pawn>span:not(.pawn-model) {transform:none;}
+/* Full-screen artwork, with the narration laid over its lower edge. */
+.departure-scene {display:block;position:relative;height:100dvh;background:#080e0c;}
+.departure-scene figure {position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:hidden;}
+.departure-scene figure img {width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;}
+.departure-scene .departure-caption {position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(980px,92vw);margin:0;padding:19px 24px 14px;background:linear-gradient(#14231ced,#0b1713ed);border:2px solid #aa9564;border-radius:4px;box-shadow:0 0 0 3px #162018c9,0 6px 24px #000b;text-align:left;}
+.departure-scene .departure-caption p {font-size:clamp(17px,1.4vw,23px);line-height:1.5;margin:0 0 13px;max-width:none;}
+.departure-caption nav {justify-content:space-between;}
+.departure-caption nav button {padding:8px 17px;font-size:13px;}
+@media(max-height:650px){.departure-scene .departure-caption{bottom:12px;padding:12px 17px}.departure-scene .departure-caption p{font-size:16px;margin-bottom:8px}}

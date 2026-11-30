@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { completeIntroduction } from "./introduction-flow";
+import { completeIntroduction, completeDeparture } from "./introduction-flow";
 async function status(p: Page) {
   return p.evaluate(async () =>
     (await import(String("/src/main.ts"))).cooperativeSessionStatus(),
@@ -128,9 +128,7 @@ test("salon partagé : noms, deux pions, conflit, double accord et écran propre
             { intervals: [30, 60, 100] },
           )
           .toBeGreaterThan(0.8);
-        await expect(
-          p.locator(".pawn-slot.chosen-knight .pawn-plinth"),
-        ).toBeVisible();
+        await expect(p.locator(".pawn-plinth")).toHaveCount(0);
       }),
     );
     await a.screenshot({ path: "artifacts/coop-faction-cheer.png" });
@@ -254,6 +252,7 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
     await expect(a.locator("#hero-name-1")).toHaveValue("Élise");
     await completeIntroduction(a, 0, "knight", "C01", ["gaspard"]);
     await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(a.locator(".departure-scene")).toHaveCount(0);
     await expect(
       a.locator('.own-creation-wait [data-action="coop-menu"]'),
     ).toHaveCount(0);
@@ -274,6 +273,19 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
     await expect(b.locator("#hero-name-2")).toBeVisible();
     await b.locator("#hero-name-2").fill("Ragnar");
     await completeIntroduction(b, 1, "north", "V02", ["bryn", "runa"]);
+    for (const p of [a, b])
+      await expect(p.locator(".departure-scene")).toHaveAttribute(
+        "data-departure-page",
+        "0",
+      );
+    await completeDeparture(a, "knight");
+    await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(b.locator(".departure-scene")).toHaveAttribute(
+      "data-departure-page",
+      "0",
+    );
+    await completeDeparture(b, "north");
+
     for (const p of [a, b])
       await expect.poll(async () => !!(await status(p)).snapshot).toBe(true);
     const sa = (await status(a)).snapshot,
