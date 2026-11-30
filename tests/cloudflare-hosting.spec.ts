@@ -198,6 +198,11 @@ test("Worker complet : nouveau salon et trois variantes graphiques sans ressourc
       for (const p of [a, b])
         await expect(p.locator("[data-lobby-next]")).toBeEnabled();
     }
+    for (const f of ["north", "knight"]) {
+      await expect(
+        a.locator(`.faction-${f} .faction-group-art g`),
+      ).toHaveAttribute("clip-path", `url(#faction-art-${f})`);
+    }
     await a.screenshot({ path: "artifacts/cloudflare-faction-selection.png" });
     expect(errors).toEqual([]);
   } finally {
