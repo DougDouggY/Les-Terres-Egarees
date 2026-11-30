@@ -54,3 +54,11 @@ Le loup et l’ours identifient les deux joueurs, indépendamment de leurs facti
 Les illustrations occupent chaque moitié sans bord flou et sans déformation ; le recadrage est aligné en haut pour préserver les têtes. La pose anime la figurine avec une rotation, une chute brève et de la poussière. Les mouvements et le retour sont partagés entre les écrans. Les préférences de réduction des animations restent respectées.
 
 Les nouveaux codes comportent quatre lettres majuscules. Le client et le Worker acceptent encore les anciens codes de dix caractères pour les salons déjà ouverts. Un code occupé ne permet jamais de remplacer son hôte ou son partenaire. Le Worker Cloudflare doit être redéployé avec la mise à jour des routes de quatre lettres.
+
+## Départs illustrés et attente du partenaire
+
+Après le choix des compagnons, chaque joueur lit quatre images de départ à son rythme : embarquement, mer, tempête et naufrage pour les Vikings ; préparatifs, forêt, convoi et tempête pour les Chevaliers. La fonction `showDeparture` utilise huit ressources séparées dans `src/assets/ui/departure/` et ne valide le groupe auprès du salon qu’après la dernière image. Le prologue et sa présentation existante commencent après les deux validations ; les héros, compagnons et couleurs restent ceux de la création.
+
+L’écran « Votre groupe est prêt » conserve le pseudonyme. Son seul bouton est « Quitter la partie », placé en bas de l’écran avec une confirmation et un choix « Rester ».
+
+Lors du choix d’une faction, une seconde illustration montre une courte acclamation avant le retour au repos. Son horloge reste la même lorsqu’un paquet de disponibilité reconstruit l’interface ; la pose de l’autre faction reste indépendante. L’estrade et les petits appuis en bois partagent la même ressource, avec des ombres de contact sous les figurines et une lumière assombrie pour s’intégrer au décor.

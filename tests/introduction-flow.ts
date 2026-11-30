@@ -118,6 +118,26 @@ export async function completeIntroduction(
     await scene.locator("[data-intro-next]").click();
   }
   await expect(scene).toHaveCount(0);
+  const departure = page.locator(".departure-scene");
+  await expect(departure).toHaveAttribute("data-departure-faction", faction);
+  for (let i = 0; i < 4; i++) {
+    await expect(departure).toHaveAttribute("data-departure-page", String(i));
+    await expect
+      .poll(() =>
+        departure
+          .locator("figure img")
+          .evaluate(
+            (el) =>
+              (el as HTMLImageElement).complete &&
+              (el as HTMLImageElement).naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+    if (i === 2)
+      await page.screenshot({ path: `artifacts/departure-${faction}.png` });
+    await departure.locator("[data-departure-next]").click();
+  }
+  await expect(departure).toHaveCount(0);
   return { owner, face, ids, portraits };
 }
 

@@ -4,6 +4,7 @@ import {
   type LobbyIntent,
 } from "../network/lobby";
 import art from "../assets/ui/cooperative-factions.png";
+import cheerArt from "../assets/ui/cooperative-factions-cheer.png";
 import wolf from "../assets/ui/lobby-pawns/wolf.png";
 import bear from "../assets/ui/lobby-pawns/bear.png";
 import dais from "../assets/ui/lobby-dais.png";
@@ -26,6 +27,52 @@ const landings = new WeakMap<
   { code: string; choices: LobbyState["choices"]; started: [number, number] }
 >();
 const latest = new WeakMap<HTMLElement, LobbyState>();
+const reactionDuration = 1600;
+const reactions = new WeakMap<
+  HTMLElement,
+  {
+    code: string;
+    choices: LobbyState["choices"];
+    started: { north: number; knight: number };
+  }
+>();
+function factionReactions(root: HTMLElement, s: LobbyState, code: string) {
+  const previous = reactions.get(root);
+  const started =
+    previous?.code === code
+      ? { ...previous.started }
+      : { north: -Infinity, knight: -Infinity };
+  if (previous?.code === code)
+    for (const i of [0, 1] as const) {
+      const faction = s.choices[i];
+      if (faction && faction !== previous.choices[i])
+        started[faction] = performance.now();
+    }
+  reactions.set(root, { code, choices: [...s.choices], started });
+  return started;
+}
+function showReactions(
+  root: HTMLElement,
+  started: { north: number; knight: number },
+) {
+  for (const f of ["north", "knight"] as const) {
+    const el = root.querySelector<SVGElement>(`.faction-${f} .faction-cheer`);
+    if (!el) continue;
+    const elapsed = performance.now() - started[f];
+    const active = elapsed < reactionDuration;
+    if (!active) el.classList.remove("is-cheering");
+    else if (el.dataset.reactionStart !== String(started[f])) {
+      if (el.classList.contains("is-cheering")) {
+        el.classList.remove("is-cheering");
+        el.getBoundingClientRect();
+      }
+      el.dataset.reactionStart = String(started[f]);
+      el.style.setProperty("--cheer-delay", `-${Math.max(0, elapsed)}ms`);
+      el.classList.add("is-cheering");
+    }
+  }
+}
+
 let draggingRoot: HTMLElement | undefined;
 let deferredRender: (() => void) | undefined;
 function piece(seat: 1 | 2) {
@@ -39,12 +86,14 @@ export function renderCooperativeLobby(
   connected: boolean,
   send: (i: LobbyIntent) => void,
 ) {
+  const cheers = factionReactions(root, s, code);
   const prior = latest.get(root);
   const peerBefore = root
     .querySelector<HTMLElement>(`[data-pawn="${3 - owner}"]`)
     ?.getBoundingClientRect();
   latest.set(root, s);
   if (draggingRoot === root && root.querySelector(".dragging-pawn")) {
+    showReactions(root, cheers);
     deferredRender = () =>
       renderCooperativeLobby(root, s, owner, code, connected, send);
     // Keep the partner's live position visible even during simultaneous dragging.
@@ -80,9 +129,10 @@ export function renderCooperativeLobby(
     const f = s.choices[seat - 1],
       p = s.pawnDrags?.[seat - 1],
       remote = seat !== owner && p;
-    return `<div class="pawn-slot ${f ? `chosen-${f}` : "neutral-pawn"}" data-slot="${seat}"><button class="lobby-pawn pawn-${seat} variant-animals${landing(seat) ? " pawn-landing" : ""}${remote ? " remote-drag" : ""}" style="--pawn-landing-delay:-${Number.isFinite(started[seat - 1]) ? Math.max(0, now - started[seat - 1]) : 0}ms;${remote ? `left:${p.x * 100}vw;top:${p.y * 100}vh;` : ""}" data-pawn="${seat}" ${seat !== owner ? 'aria-disabled="true"' : ""} aria-label="${seat === 1 ? "Loup" : "Ours"} de ${esc(s.names[seat - 1] ?? "votre partenaire")}${seat === owner ? ", votre pion" : ""}"><span class="pawn-model">${piece(seat)}</span><span>${esc(s.names[seat - 1] ?? "")}</span></button></div>`;
+    return `<div class="pawn-slot ${f ? `chosen-${f}` : "neutral-pawn"}" data-slot="${seat}">${f ? `<span class="pawn-plinth" aria-hidden="true"><img src="${dais}" alt=""></span>` : ""}<button class="lobby-pawn pawn-${seat} variant-animals${landing(seat) ? " pawn-landing" : ""}${remote ? " remote-drag" : ""}" style="--pawn-landing-delay:-${Number.isFinite(started[seat - 1]) ? Math.max(0, now - started[seat - 1]) : 0}ms;${remote ? `left:${p.x * 100}vw;top:${p.y * 100}vh;` : ""}" data-pawn="${seat}" ${seat !== owner ? 'aria-disabled="true"' : ""} aria-label="${seat === 1 ? "Loup" : "Ours"} de ${esc(s.names[seat - 1] ?? "votre partenaire")}${seat === owner ? ", votre pion" : ""}"><span class="pawn-model">${piece(seat)}</span><span>${esc(s.names[seat - 1] ?? "")}</span></button></div>`;
   };
-  root.innerHTML = `<main class="shared-faction-lobby" data-pawn-variant="animals"><header><h1>Choisissez votre camp</h1></header><div class="lobby-factions">${(["north", "knight"] as const).map((f) => `<section class="lobby-faction faction-${f}" data-drop-faction="${f}" data-lobby-choose="${f}" tabindex="0" role="button" aria-label="Choisir ${factionName(f)}"><div class="faction-group-art" aria-hidden="true"><svg viewBox="0 0 768 1024" preserveAspectRatio="xMidYMin slice"><defs><clipPath id="faction-art-${f}"><rect width="768" height="1024"/></clipPath></defs><g clip-path="url(#faction-art-${f})"><image href="${art}" x="${f === "north" ? 0 : -768}" width="1536" height="1024"/></g></svg></div><div class="lobby-faction-heading"><h2>${f === "north" ? "Les Vikings" : "Les Chevaliers"}</h2></div></section>`).join("")}</div><div class="lobby-pieces">${pawn(1)}${pawn(2)}</div><footer class="lobby-dais" data-drop-neutral aria-label="Estrade des joueurs"><img class="lobby-dais-art" src="${dais}" alt=""><div class="dais-rests"><button data-lobby-rest="1" aria-label="Replacer le loup sur l’estrade" ${owner !== 1 ? "disabled" : ""}></button><button data-lobby-rest="2" aria-label="Replacer l’ours sur l’estrade" ${owner !== 2 ? "disabled" : ""}></button></div><div class="dais-controls"><div class="lobby-room">Salon <strong>${esc(code)}</strong><button data-action="coop-copy">Copier</button></div><button class="primary lobby-next" data-lobby-next ${!connected || !complementaryFactions(s) || s.ready[owner - 1] ? "disabled" : ""}>${s.ready[owner - 1] ? "En attente…" : "Suivant"}</button></div>${s.choices[0] && s.choices[0] === s.choices[1] ? '<p class="lobby-conflict" role="status">Choisissez chacun une équipe différente.</p>' : ""}</footer>${s.stage === "confirm" ? `<div class="faction-confirm-overlay"><section class="modal" role="dialog" aria-modal="true" aria-label="Confirmer les factions"><h2>Cette répartition vous convient ?</h2>${([1, 2] as const).map((n) => `<p><strong>${esc(s.names[n - 1]!)}</strong> prendra ${factionName(s.choices[n - 1])}.${s.confirmed[n - 1] ? " ✓" : ""}</p>`).join("")}<button class="primary" data-lobby-confirm ${s.confirmed[owner - 1] ? "disabled" : ""}>${s.confirmed[owner - 1] ? "En attente…" : "Valider les factions"}</button><button data-lobby-back>Modifier la répartition</button></section></div>` : ""}</main>`;
+  root.innerHTML = `<main class="shared-faction-lobby" data-pawn-variant="animals"><header><h1>Choisissez votre camp</h1></header><div class="lobby-factions">${(["north", "knight"] as const).map((f) => `<section class="lobby-faction faction-${f}" data-drop-faction="${f}" data-lobby-choose="${f}" tabindex="0" role="button" aria-label="Choisir ${factionName(f)}"><div class="faction-group-art" aria-hidden="true"><svg class="faction-rest" viewBox="0 0 768 1024" preserveAspectRatio="xMidYMin slice"><defs><clipPath id="faction-art-${f}"><rect width="768" height="1024"/></clipPath></defs><g clip-path="url(#faction-art-${f})"><image href="${art}" x="${f === "north" ? 0 : -768}" width="1536" height="1024"/></g></svg><svg class="faction-cheer" viewBox="0 0 768 1024" preserveAspectRatio="xMidYMin slice"><g clip-path="url(#faction-art-${f})"><image href="${cheerArt}" x="${f === "north" ? 0 : -768}" width="1536" height="1024"/></g></svg></div><div class="lobby-faction-heading"><h2>${f === "north" ? "Les Vikings" : "Les Chevaliers"}</h2></div></section>`).join("")}</div><div class="lobby-pieces">${pawn(1)}${pawn(2)}</div><footer class="lobby-dais" data-drop-neutral aria-label="Estrade des joueurs"><img class="lobby-dais-art" src="${dais}" alt=""><div class="dais-rests"><button data-lobby-rest="1" aria-label="Replacer le loup sur l’estrade" ${owner !== 1 ? "disabled" : ""}></button><button data-lobby-rest="2" aria-label="Replacer l’ours sur l’estrade" ${owner !== 2 ? "disabled" : ""}></button></div><div class="dais-controls"><div class="lobby-room">Salon <strong>${esc(code)}</strong><button data-action="coop-copy">Copier</button></div><button class="primary lobby-next" data-lobby-next ${!connected || !complementaryFactions(s) || s.ready[owner - 1] ? "disabled" : ""}>${s.ready[owner - 1] ? "En attente…" : "Suivant"}</button></div>${s.choices[0] && s.choices[0] === s.choices[1] ? '<p class="lobby-conflict" role="status">Choisissez chacun une équipe différente.</p>' : ""}</footer>${s.stage === "confirm" ? `<div class="faction-confirm-overlay"><section class="modal" role="dialog" aria-modal="true" aria-label="Confirmer les factions"><h2>Cette répartition vous convient ?</h2>${([1, 2] as const).map((n) => `<p><strong>${esc(s.names[n - 1]!)}</strong> prendra ${factionName(s.choices[n - 1])}.${s.confirmed[n - 1] ? " ✓" : ""}</p>`).join("")}<button class="primary" data-lobby-confirm ${s.confirmed[owner - 1] ? "disabled" : ""}>${s.confirmed[owner - 1] ? "En attente…" : "Valider les factions"}</button><button data-lobby-back>Modifier la répartition</button></section></div>` : ""}</main>`;
+  showReactions(root, cheers);
   root.querySelectorAll<HTMLElement>("[data-lobby-choose]").forEach((el) => {
     const choose = () => {
       if (s.stage === "factions")

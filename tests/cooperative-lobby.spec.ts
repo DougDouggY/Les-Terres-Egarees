@@ -116,6 +116,25 @@ test("salon partagé : noms, deux pions, conflit, double accord et écran propre
         .locator('[data-pawn="2"] .pawn-model')
         .evaluate((el) => getComputedStyle(el).animationName),
     ).toBe("animal-arrival");
+
+    await Promise.all(
+      [a, b].map(async (p) => {
+        await expect
+          .poll(
+            () =>
+              p
+                .locator(".faction-knight .faction-cheer")
+                .evaluate((el) => Number(getComputedStyle(el).opacity)),
+            { intervals: [30, 60, 100] },
+          )
+          .toBeGreaterThan(0.8);
+        await expect(
+          p.locator(".pawn-slot.chosen-knight .pawn-plinth"),
+        ).toBeVisible();
+      }),
+    );
+    await a.screenshot({ path: "artifacts/coop-faction-cheer.png" });
+
     const own = await a.locator('[data-pawn="1"]').boundingBox(),
       tray = await a.locator("[data-drop-neutral]").boundingBox();
     await a.mouse.move(own!.x + own!.width / 2, own!.y + 45);
@@ -134,8 +153,17 @@ test("salon partagé : noms, deux pions, conflit, double accord et écran propre
       );
     }
     await a.screenshot({ path: "artifacts/coop-faction-pawns.png" });
+    // A readiness packet rebuilds the view but must not replay the cheer.
     await a.locator("[data-lobby-next]").click();
     await expect(a.locator(".faction-confirm-overlay")).toHaveCount(0);
+    await expect
+      .poll(() =>
+        b
+          .locator(".faction-north .faction-cheer")
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBeLessThan(0.01);
+
     await b.locator("[data-lobby-next]").click();
     for (const p of [a, b])
       await expect(
@@ -226,6 +254,23 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
     await expect(a.locator("#hero-name-1")).toHaveValue("Élise");
     await completeIntroduction(a, 0, "knight", "C01", ["gaspard"]);
     await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(
+      a.locator('.own-creation-wait [data-action="coop-menu"]'),
+    ).toHaveCount(0);
+    const exit = a.locator('.own-wait-exit [data-action="coop-confirm-leave"]');
+    const exitBox = await exit.boundingBox(),
+      messageBox = await a.locator(".own-creation-wait>section").boundingBox();
+    expect(exitBox!.y - messageBox!.y - messageBox!.height).toBeGreaterThan(80);
+    await exit.click();
+    await expect(
+      a.getByRole("alertdialog", { name: "Quitter la partie" }),
+    ).toBeVisible();
+    await a
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Rester" })
+      .click();
+    await expect.poll(async () => (await status(a)).connected).toBe(true);
+
     await expect(b.locator("#hero-name-2")).toBeVisible();
     await b.locator("#hero-name-2").fill("Ragnar");
     await completeIntroduction(b, 1, "north", "V02", ["bryn", "runa"]);

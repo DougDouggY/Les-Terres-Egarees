@@ -1,3 +1,4 @@
+import { completeIntroduction } from "./introduction-flow";
 import { test, expect, type Page } from "@playwright/test";
 import { createCampaign } from "../src/game/campaign";
 import { beginPrologue } from "../src/game/prologue";
@@ -202,11 +203,24 @@ test("Worker complet : salon court, estrade et pions animaux sans ressources man
     for (const p of [a, b])
       await expect(p.locator("[data-lobby-next]")).toBeEnabled();
     for (const f of ["north", "knight"]) {
-      await expect(
-        a.locator(`.faction-${f} .faction-group-art g`),
-      ).toHaveAttribute("clip-path", `url(#faction-art-${f})`);
+      await expect(a.locator(`.faction-${f} .faction-rest g`)).toHaveAttribute(
+        "clip-path",
+        `url(#faction-art-${f})`,
+      );
     }
     await a.screenshot({ path: "artifacts/cloudflare-faction-selection.png" });
+    await a.locator("[data-lobby-next]").click();
+    await b.locator("[data-lobby-next]").click();
+    await a.locator("[data-lobby-confirm]").click();
+    await b.locator("[data-lobby-confirm]").click();
+    await completeIntroduction(a, 0, "north", "V02", ["bryn", "runa"]);
+    await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(a.locator(".own-wait-exit")).toContainText(
+      "Quitter la partie",
+    );
+    await completeIntroduction(b, 1, "knight", "C01", ["gaspard"]);
+    for (const p of [a, b])
+      await expect(p.locator(".prologue-title")).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await ca.close();

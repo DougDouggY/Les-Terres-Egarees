@@ -27,6 +27,7 @@ import { installReleaseUpdates } from "./ui/release-updates";
 import { openSaveManager } from "./ui/save-manager";
 import { installPortraitMasks } from "./ui/portrait-mask";
 import { IntroductionScene, introductionMarkup } from "./ui/introduction-scene";
+import { showDeparture } from "./ui/departure-scene";
 import { compatiblePortraits } from "./data/portraits";
 import { unitPortrait } from "./game/portraits";
 import { portraitMarkup, installPortraitNames } from "./ui/portraits";
@@ -378,6 +379,28 @@ function startConfiguredCampaign() {
   }
   battleUI();
 }
+function finishConfiguredParty(index: 0 | 1) {
+  creationFlow.partyReady[index] = true;
+  if (onlineLobby && network.active) {
+    sendLobbyIntent({
+      kind: "party",
+      assignment: onlineLobby.assignment,
+      party: {
+        hero: structuredClone(heroDrafts[index]),
+        companions: [...companionDrafts[index]],
+      },
+    });
+    renderOwnCreationWait();
+    return;
+  }
+  if (
+    creationFlow.heroReady.every(Boolean) &&
+    creationFlow.partyReady.every(Boolean)
+  ) {
+    creationFlow.step = 3;
+    startConfiguredCampaign();
+  } else configure();
+}
 function configure() {
   introductionScene?.dispose();
   introductionScene = undefined;
@@ -413,26 +436,10 @@ function configure() {
           creationFlow.activeScene = undefined;
           creationFlow.faceStage[index] = "confirmed";
           creationFlow.heroReady[index] = true;
-          creationFlow.partyReady[index] = true;
-          if (onlineLobby && network.active) {
-            sendLobbyIntent({
-              kind: "party",
-              assignment: onlineLobby.assignment,
-              party: {
-                hero: structuredClone(heroDrafts[index]),
-                companions: [...companionDrafts[index]],
-              },
-            });
-            renderOwnCreationWait();
-            return;
-          }
-          if (
-            creationFlow.heroReady.every(Boolean) &&
-            creationFlow.partyReady.every(Boolean)
-          ) {
-            creationFlow.step = 3;
-            startConfiguredCampaign();
-          } else configure();
+          screen = "departure";
+          showDeparture(app, heroDrafts[index].faction, () =>
+            finishConfiguredParty(index),
+          );
         },
       },
     );
@@ -3947,7 +3954,7 @@ function receiveLobbyPacket(sender: 1 | 2, value: unknown) {
 function renderOwnCreationWait() {
   if (!onlineLobby || state) return;
   screen = "online-party-wait";
-  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>Votre groupe est prêt</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} prépare son groupe.</p><p>Le prologue commencera lorsque vous serez tous les deux prêts.</p>${button("Salon", "coop-menu")}</section></main>`;
+  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>Votre groupe est prêt</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} prépare son groupe.</p><p>Le prologue commencera lorsque vous serez tous les deux prêts.</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
 }
 function renderOnlineLobby() {
   const lobby = onlineLobby;
@@ -4211,6 +4218,16 @@ function handleCoopAction(action: string) {
       () => toast("Code copié."),
       () => toast("Copiez le code affiché dans le salon."),
     );
+    return;
+  }
+  if (action === "coop-confirm-leave") {
+    const modal = document.createElement("div");
+    modal.className = "modal-back";
+    modal.innerHTML = `<section class="modal" role="alertdialog" aria-modal="true" aria-label="Quitter la partie"><h2>Quitter la partie ?</h2><p>Votre partenaire sera déconnecté de cette partie.</p>${button("Rester", "close-modal", "primary")}${button("Quitter la partie", "coop-leave")}</section>`;
+    app.append(modal);
+    modal
+      .querySelector<HTMLButtonElement>('[data-action="close-modal"]')
+      ?.focus();
     return;
   }
   if (action === "coop-leave") {
