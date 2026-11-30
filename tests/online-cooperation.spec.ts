@@ -1,5 +1,4 @@
 import { completeIntroduction } from "./introduction-flow";
-import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 async function status(p: Page) {
   return p.evaluate(async () =>
@@ -9,6 +8,7 @@ async function status(p: Page) {
 async function prepareHost(
   p: Page,
   story: boolean | "shared" | "combat" = false,
+  relay = false,
 ) {
   await p.goto("/");
   await p.evaluate(async (story) => {
@@ -71,13 +71,23 @@ async function prepareHost(
     localStorage.setItem("lte-save", E.encode(s));
   }, story);
   await p.locator('[data-action="coop-menu"]').click();
+  await p.locator("#coop-player-name").fill("Alice");
+  if (relay) {
+    await p.locator(".coop-server-settings summary").click();
+    await p.locator("#coop-relay").fill("http://127.0.0.1:9000");
+  }
   await p.locator('[data-action="coop-load"]').click();
   await p.locator('[data-slot-legacy="lte-save"]').click();
   return (await p.locator(".coop-code").innerText()).trim();
 }
-async function join(p: Page, code: string) {
+async function join(p: Page, code: string, relay = false) {
   await p.goto("/");
   await p.locator('[data-action="coop-menu"]').click();
+  await p.locator("#coop-player-name").fill("Basile");
+  if (relay) {
+    await p.locator(".coop-server-settings summary").click();
+    await p.locator("#coop-relay").fill("http://127.0.0.1:9000");
+  }
   await p.locator("#coop-code").fill(code);
   await p.locator('[data-action="coop-join"]').click();
   await expect(p.locator('.coop-banner[data-connected="true"]')).toBeVisible();
@@ -94,24 +104,13 @@ async function waitUnit(p: Page, id: string) {
   await expect(p.locator('[data-action="wait"]')).toBeVisible();
   await p.locator('[data-action="wait"]').click();
 }
-for (const rtc of [false, true])
-  test(`salon réel : ${rtc ? "WebRTC entre deux sessions" : "deux onglets"}, contrôle et alternance`, async ({
+for (const relay of [false, true])
+  test(`salon réel : ${relay ? "relais Cloudflare entre deux sessions" : "deux onglets"}, contrôle et alternance`, async ({
     browser,
   }) => {
-    let managed = false;
-    try {
-      managed = readFileSync(
-        "/etc/chromium/policies/managed/misc.json",
-        "utf8",
-      ).includes('"disable_non_proxied_udp"');
-    } catch {}
-    test.skip(
-      rtc && managed,
-      "Le navigateur géré interdit WebRTC direct ; à vérifier sur deux PC réels.",
-    );
     const ca = await browser.newContext(),
-      cb = rtc ? await browser.newContext() : ca;
-    if (rtc) {
+      cb = relay ? await browser.newContext() : ca;
+    if (relay) {
       await ca.addInitScript(() => {
         Object.defineProperty(window, "BroadcastChannel", { value: undefined });
       });
@@ -125,8 +124,8 @@ for (const rtc of [false, true])
     a.on("pageerror", (e) => errors.push(e.message));
     b.on("pageerror", (e) => errors.push(e.message));
     try {
-      const code = await prepareHost(a);
-      await join(b, code);
+      const code = await prepareHost(a, false, relay);
+      await join(b, code, relay);
       for (const p of [a, b]) await expect(p.locator("#map")).toBeVisible();
       expect((await status(a)).snapshot.active).toBe(1);
       expect((await status(b)).snapshot.active).toBe(2);
@@ -146,7 +145,7 @@ for (const rtc of [false, true])
         sb.units.map((u: any) => [u.id, u.hp, u.xp, u.x, u.y]),
       );
       await b.screenshot({
-        path: `artifacts/coop-${rtc ? "rtc" : "tabs"}.png`,
+        path: `artifacts/coop-${relay ? "relay" : "tabs"}.png`,
       });
       await b.locator(".coop-banner").click();
       await b.locator('[data-action="coop-leave"]').click();
@@ -154,7 +153,7 @@ for (const rtc of [false, true])
       expect(errors).toEqual([]);
     } finally {
       await ca.close();
-      if (rtc) await cb.close();
+      if (relay) await cb.close();
     }
   });
 test("dialogues personnels : lecteur propriétaire et changement d’équipe", async ({
@@ -280,44 +279,6 @@ test("combat partagé : animation chez le partenaire, PV et XP appliqués une se
       sb.units.map((u: any) => [u.id, u.hp, u.xp, u.level]),
     );
     expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
-
-test("nouvelle partie coopérative : création complète puis accueil du partenaire", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: "reduce",
-    }),
-    a = await context.newPage(),
-    b = await context.newPage();
-  try {
-    await a.goto("/");
-    await a.locator('[data-action="coop-menu"]').click();
-    await a.locator('[data-action="coop-new"]').click();
-    await a.getByRole("button", { name: /Créer nos personnages/ }).click();
-    await completeIntroduction(a, 0, "north", "V02", ["bryn", "runa"]);
-    await completeIntroduction(a, 1, "knight", "C01", ["gaspard"]);
-    await expect(a.locator(".coop-code")).toHaveText(/^[A-Z0-9]{10}$/);
-    const code = (await a.locator(".coop-code").innerText()).trim();
-    await a.screenshot({ path: "artifacts/coop-lobby.png" });
-    await join(b, code);
-    await expect.poll(async () => !!(await status(b)).snapshot).toBe(true);
-    const sa = (await status(a)).snapshot,
-      sb = (await status(b)).snapshot;
-    expect(
-      sa.units
-        .filter((u: any) => u.owner !== 0)
-        .map((u: any) => [u.id, u.classId, u.portraitId]),
-    ).toEqual(
-      sb.units
-        .filter((u: any) => u.owner !== 0)
-        .map((u: any) => [u.id, u.classId, u.portraitId]),
-    );
-    expect((await status(b)).owner).toBe(2);
   } finally {
     await context.close();
   }

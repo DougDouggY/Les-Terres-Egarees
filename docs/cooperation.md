@@ -1,38 +1,48 @@
-# Coopération expérimentale à deux
+# Coopération à deux — salon avant la création
 
-## Démarrer
+## Nouveau parcours
 
-Dans l’accueil : **Coopération · 2 joueurs**.
+1. L’hôte ouvre **Coopération**, indique son nom de joueur et choisit **Créer une partie à deux**. Le salon et son code sont créés immédiatement, avant les factions et les personnages.
+2. Le partenaire ouvre le même jeu, indique son propre nom et le code, puis choisit **Rejoindre une partie**.
+3. Les deux écrans montrent la même table : groupe de Vikings à gauche et groupe de Chevaliers à droite. La couronne et la chevalière représentent respectivement les deux joueurs ; elles sont indépendantes des factions.
+4. Chacun peut maintenir et déplacer son propre pion. Les boutons « Placer mon pion ici » offrent aussi une commande sans glisser. Un joueur ne peut pas déplacer le pion de l’autre. Le cadre réagit au survol pendant le déplacement ; à la pose, le pion rebondit légèrement et un halo se dissipe. Le retour visuel est partagé et respecte la préférence de réduction des animations.
+5. Les pions peuvent se retrouver du même côté, mais **Suivant** est désactivé tant que les factions ne sont pas différentes. Chacun doit ensuite appuyer sur **Suivant**.
+6. Une confirmation indique le nom de la personne prenant chaque faction. Les deux joueurs doivent valider. Un retour annule les accords précédents pour les deux joueurs.
+7. Chacun crée son héros et choisit ses compagnons sur son propre écran, avec le créateur et l’introduction existants. Seul son groupe est affiché et modifiable. Le choix de couleur reste personnel, sans doublon avec celle du partenaire.
+8. Le premier groupe terminé attend l’autre. L’hôte construit la campagne avec les deux véritables héros, classes, sexes, visages, équipements initiaux et compagnons validés. Le prologue commence pour les deux joueurs lorsque les deux groupes sont prêts.
 
-- L’hôte choisit **Créer une nouvelle partie à deux**, prépare les deux équipes avec le créateur existant, puis obtient un code de dix caractères. Il peut aussi **Héberger une sauvegarde** ou partager sa partie en cours depuis le menu Échap, entre deux actions.
-- Le second onglet ou PC ouvre le même site, choisit **Rejoindre**, puis saisit ce code. Il reçoit l’équipe 2 ; l’hôte garde l’équipe 1. Les factions et portraits de la partie sont conservés.
-- Chaque joueur possède sa caméra et sa perspective. Il joue seulement les activations de son équipe. Les événements de chapitre sont partagés ; les dialogues personnels restent réservés à leur lecteur et les répliques communes attendent les deux lecteurs. Les votes du chapitre 1 nécessitent toujours un accord et deux confirmations.
-- Les sauvegardes manuelles restent locales à chaque navigateur. Sauvegarder ne remplace pas automatiquement les emplacements existants. Pour reprendre, l’hôte héberge la sauvegarde choisie dans un nouveau salon.
+Les noms de joueurs sont distincts des noms des héros. Ils sont conservés dans le champ facultatif `playerNames` de la partie, sans rendre les anciennes sauvegardes incompatibles. Les portraits des compagnons ne sont pas révélés prématurément.
 
-## Transport et progression
+## Connexion
 
-`BroadcastChannel` relie deux onglets du même navigateur et de la même origine. Pour deux PC, PeerJS utilise son serveur public de signalisation, puis établit un canal WebRTC chiffré direct. Aucun serveur de partie permanent n’est déployé. Le code n’est pas une authentification de compte ; cette première version est destinée à des partenaires de confiance.
+La liaison WebRTC/PeerJS a été retirée. Le transport entre PC utilise un relais WebSocket compatible Cloudflare Workers et Durable Objects, fourni dans le dépôt. Voir [Déployer le relais Cloudflare](cloudflare-coop.md).
 
-L’hôte ordonne les révisions de la partie. Seul le propriétaire de l’activation peut proposer son résultat ; les propositions obsolètes sont rejetées et resynchronisées. L’hôte seul exécute l’IA. Les déplacements annulables restent locaux jusqu’à la validation de l’action. Les PV, objets, usures, XP et changements de tour sont transmis ensemble. Les dés ne sont pas relancés par le spectateur.
+Aucun compte Cloudflare n’était disponible pendant ce travail : le relais est compilé et testé localement, mais sa mise en ligne sur Cloudflare reste à effectuer. Le site GitHub Pages et le serveur de salons sont deux déploiements distincts. Publier le site ne publie pas automatiquement le Worker.
 
-Les animations de combat sont envoyées séparément comme présentations : le spectateur utilise les mêmes séquences, sans appliquer une seconde fois les dégâts ou l’expérience. Les vitesses et délais de chargement peuvent décaler légèrement les présentations. La mise à jour canonique de la partie est indépendante de ces images.
+Sans serveur configuré, le test local utilise BroadcastChannel entre deux onglets du même navigateur et de la même origine. Avec une adresse de relais configurée, les onglets et les PC utilisent le WebSocket du serveur. L’interface indique explicitement si la connexion est locale ou passe par Cloudflare.
 
-Une déconnexion bloque les nouvelles actions. Le départ volontaire prévient immédiatement le partenaire ; une fermeture brutale est détectée par un battement de connexion (jusqu’à environ 30 secondes). La reconnexion automatique et la migration de l’hôte ne sont pas prises en charge : quitter puis recréer un salon à partir de la sauvegarde.
+## Partie et sauvegardes
 
-## Limites réseau
+Chaque joueur possède sa caméra et contrôle seulement les activations de son équipe. L’hôte ordonne les révisions de la partie et exécute seul l’IA ; les propositions obsolètes sont rejetées. Les dégâts et l’expérience ne sont pas relancés ou appliqués deux fois chez le spectateur. Les répliques communes attendent les deux lecteurs et les choix du chapitre 1 conservent leurs votes et confirmations.
 
-Le serveur public de signalisation est un service tiers et dépend d’Internet. Les réseaux bloquant WebRTC/UDP ou imposant certains NAT peuvent empêcher la connexion entre PC. Aucun relais TURN dédié n’est configuré. Une connexion qui reste bloquée ne prouve pas un problème du moteur de jeu : tester d’abord deux onglets, puis un autre réseau.
+Les déplacements annulables restent locaux jusqu’à la validation de l’action. Les animations de combat partagées sont des présentations séparées des mises à jour de la campagne ; leurs chargements peuvent légèrement décaler l’affichage.
 
-L’environnement de vérification actuel impose la politique Chromium `WebRtcIPHandling: disable_non_proxied_udp`. Les tests WebRTC directs y sont explicitement ignorés, sans contourner cette politique. Leur configuration avec un serveur PeerJS local est fournie pour une machine autorisant WebRTC : `npx playwright test --config=playwright.coop.config.ts`.
+Les sauvegardes restent locales à chaque navigateur. Pour reprendre : indiquer son nom, choisir **Héberger une sauvegarde**, puis partager le nouveau code. Cette reprise conserve les factions et les personnages existants et ne recommence pas le salon de choix des factions. Une fermeture brutale est détectée dans un délai d’environ 30 secondes ; la migration d’hôte et la reconnexion automatique ne sont pas prises en charge.
 
-La création simultanée des personnages, les comptes, les salons publics, la reprise automatique après actualisation et la validation anti-triche par un serveur dédié restent à développer. Les trophées exigeant une identité durable de partenaire ne sont pas activés par ce prototype, notamment pour ne pas compter les essais où l’on se rejoint soi-même.
+Les trophées exigeant une identité durable de partenaire restent préparés : se rejoindre soi-même dans deux onglets ne les attribue pas.
 
-## Vérifications de cette version
+## Ressources et mise en œuvre
 
-- 337 tests Node réussis : systèmes existants et six contrôles du protocole (caméras privées, révisions, rejets des écritures hors activation, dialogues obsolètes, choix de butin/succession et autorité de l’IA).
-- Cinq parcours de navigateur coopératifs réussis : nouvelle création complète et connexion, alternance réelle des activations, dialogues personnels, acquittement d’une réplique commune, combat animé partagé avec égalité des PV/XP finaux.
-- Treize vérifications de non-régression de création, équipement, inventaire, trophées et interface réussies.
-- Six vérifications de la version compilée réussies, dont l’actualisation préservant les sauvegardes. La notification de mise à jour est placée à droite sur l’accueil ordinateur pour laisser les boutons accessibles.
-- TypeScript et contrôle des ressources de la version compilée réussis.
+- `src/network/lobby.ts` : modèle de salon, deux accords, validation des héros et compagnons, couleurs et commandes liées au siège réel de l’expéditeur.
+- `src/ui/cooperative-lobby.ts` : table, images de groupes, pions couronne/chevalière, glisser-déposer et commandes alternatives.
+- `src/assets/ui/cooperative-factions.png` : illustration originale de sélection, sans modification des terrains RRR/RRTT ni des sprites de jeu.
+- `src/network/room.ts`, `cooperative-session.ts`, `relay-settings.ts` : connexion, choix du relais, paquets de salon puis campagne existante.
+- `worker/index.ts` : relais WebSocket à deux places ; `worker/wrangler.jsonc` : configuration déployable.
+- `src/ui/creator.ts`, `src/main.ts` : réutilisation de la création et des introductions, avec une seule équipe dans chaque vue coopérative.
 
-Le test WebRTC entre deux sessions isolées est fourni mais ignoré dans cet environnement à cause de la politique réseau du navigateur. Une partie complète à deux PC sur deux réseaux réels n’a pas été vérifiée. Les parcours automatisés ciblés ne constituent pas une validation de toute l’aventure en coopération.
+
+## Vérifications
+
+349 tests Node réussis pour le moteur et les validations du salon/relais. Huit parcours coopératifs de navigateur réussis, dont deux sessions indépendantes via le Worker local réel, les créations séparées, les couleurs personnelles, les dialogues, l’initiative et un combat partagé. Le dépôt contient aussi treize contrôles d’interface/solo réussis et six contrôles de la version compilée réussis. L’animation de pose et les déplacements simultanés ont été vérifiés dans le parcours du salon après leur ajout.
+
+La compilation TypeScript du client et du Worker, ainsi que l’empaquetage local du Worker avec Wrangler, ont réussi. Ces vérifications locales ne constituent pas un déploiement sur un compte Cloudflare : cette dernière étape reste à effectuer avec les identifiants du compte.

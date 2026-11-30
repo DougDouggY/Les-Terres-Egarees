@@ -1,6 +1,6 @@
 # Architecture et règles
 
-`src/engine.ts` réexporte les systèmes de `src/game/` : campagne, carte, unités, déplacement, pathfinding, visibilité, combat, IA, inventaire et sauvegarde. Cette API ne dépend ni du DOM, ni des images, ni d'une horloge. Son état de campagne est sérialisable. Un serveur autoritaire futur pourra exécuter les mêmes règles ; la synchronisation et le transport réseau ne sont pas implémentés.
+`src/engine.ts` réexporte les systèmes de `src/game/` : campagne, carte, unités, déplacement, pathfinding, visibilité, combat, IA, inventaire et sauvegarde. Cette API ne dépend ni du DOM, ni des images, ni d'une horloge. Son état de campagne est sérialisable. Un serveur autoritaire futur pourra exécuter les mêmes règles ; la coopération actuelle utilise un hôte ordonnant les états, un salon partagé avant la création et un relais WebSocket Cloudflare optionnel. Voir `cooperation.md` et `cloudflare-coop.md` pour les possibilités vérifiées et le déploiement restant.
 
 `src/main.ts` orchestre les écrans, les commandes locales et les animations. Les dégâts sont calculés avant le combat, appliqués à chaque impact, et jamais recalculés par le rendu. Le verrou d'action interdit les changements de perspective et les commandes concurrentes pendant un déplacement ou un combat.
 

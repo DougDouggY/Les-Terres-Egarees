@@ -2,7 +2,7 @@ LES TERRES ÉGARÉES
 =================
 
 Tactical RPG narratif en français, navigateur PC, TypeScript et Canvas 2D.
-Aucun compte, service externe ou serveur multijoueur.
+Le mode solo ne nécessite aucun compte. La coopération dispose d’un salon partagé et d’un relais WebSocket Cloudflare à déployer séparément ; les tests dans deux onglets du même navigateur fonctionnent aussi sans serveur externe. Voir docs/cooperation.md et docs/cloudflare-coop.md.
 
 LANCEMENT
 ---------

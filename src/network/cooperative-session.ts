@@ -47,6 +47,8 @@ export class CooperativeSession {
       story: (owner: 1 | 2, command: StoryCommand) => void;
       status: (text: string, connected: boolean) => void;
       presentation?: (event: unknown) => void;
+      connected?: () => void;
+      lobby?: (sender: 1 | 2, data: unknown) => void;
     },
   ) {}
   get active() {
@@ -78,6 +80,16 @@ export class CooperativeSession {
     this.timer = setInterval(() => this.flush(), 100);
     void this.room.open();
     return this.room.code;
+  }
+  sendLobby(data: unknown) {
+    if (this.connected) this.room?.send({ kind: "lobby", data });
+  }
+  beginCampaign() {
+    if (!this.host || !this.hooks.get()) return;
+    this.initialized = true;
+    this.authority = turnAuthority(this.hooks.get()!);
+    this.last = campaignFingerprint(this.hooks.get()!);
+    this.snapshot();
   }
   private snapshot() {
     const s = this.hooks.get();
@@ -137,7 +149,13 @@ export class CooperativeSession {
         this.hooks.presentation?.(m.event);
         return;
       }
-      if (m.kind === "connected" && this.host) {
+      if (m.kind === "lobby") {
+        this.hooks.lobby?.(this.host ? 2 : 1, m.data);
+        return;
+      }
+      if (m.kind === "connected") {
+        this.hooks.connected?.();
+        if (!this.host) return;
         const s = this.hooks.get();
         if (!s) return;
         this.authority = turnAuthority(s);

@@ -26,19 +26,21 @@ export function creatorMarkup(
   companions: [string[], string[]],
   colors: E.TeamColors,
   flow: E.CreationFlow,
+  view?: { owner: 1 | 2; name: string },
 ) {
   if (flow.step === 1)
     return `<main class="config-screen expedition-creator creator-factions"><header class="creator-toolbar"><button data-action="new">← Retour</button><h1>Factions</h1></header><div class="creator-parties">${drafts.map((h, i) => `<section class="creator-party ${h.faction === "north" ? "north-party" : "knight-party"}"><h2>Joueur ${i + 1}</h2><div class="faction-choice-icon">${h.faction === "north" ? "ᚱ" : "✦"}</div><h3>${h.faction === "north" ? "Les Vikings" : "Les Chevaliers"}</h3><div class="segmented"><button data-action="faction-${i + 1}-north" class="${h.faction === "north" ? "chosen" : ""}">Vikings</button><button data-action="faction-${i + 1}-knight" class="${h.faction === "knight" ? "chosen" : ""}">Chevaliers</button></div></section>`).join("")}</div><footer class="config-bottom creator-bottom"><button data-action="creator-factions-ready" class="primary">Créer nos personnages →</button></footer></main>`;
-  return `<main class="config-screen expedition-creator" data-creation-step="${flow.step}"><header class="creator-toolbar"><button data-action="creator-back">← Retour</button><h1>Personnages</h1></header><div class="creator-parties">${drafts
+  return `<main class="config-screen expedition-creator${view ? " online-owner" : ""}" data-creation-step="${flow.step}"><header class="creator-toolbar"><button data-action="${view ? "coop-menu" : "creator-back"}">${view ? "Salon" : "← Retour"}</button><h1>${view ? esc(view.name) + " · Votre personnage" : "Personnages"}</h1></header><div class="creator-parties">${drafts
     .map((h, i) => {
+      if (view && i + 1 !== view.owner) return "";
       const owner = (i + 1) as 1 | 2,
         north = h.faction === "north",
         rgb = E.teamPalette[E.colorForOwner(colors, owner)].rgb.join(",");
-      return `<section class="creator-party ${north ? "north-party" : "knight-party"}" style="--party-rgb:${rgb}" aria-label="Joueur ${owner} · ${north ? "Vikings" : "Chevaliers"}"><header class="creator-party-heading"><span class="faction-seal" aria-hidden="true">${north ? "ᚱ" : "✦"}</span><div><span class="eyebrow">JOUEUR ${owner}</span><h2>${north ? "Les Vikings" : "Les Chevaliers"}</h2></div><div hidden class="segmented"><button data-action="faction-${owner}-north" class="${north ? "chosen" : ""}">Vikings</button><button data-action="faction-${owner}-knight" class="${north ? "" : "chosen"}">Chevaliers</button></div></header>${
+      return `<section class="creator-party ${north ? "north-party" : "knight-party"}" style="--party-rgb:${rgb}" aria-label="Joueur ${owner} · ${north ? "Vikings" : "Chevaliers"}"><header class="creator-party-heading"><span class="faction-seal" aria-hidden="true">${north ? "ᚱ" : "✦"}</span><div><span class="eyebrow">${view ? esc(view.name) : `JOUEUR ${owner}`}</span><h2>${north ? "Les Vikings" : "Les Chevaliers"}</h2></div><div hidden class="segmented"><button data-action="faction-${owner}-north" class="${north ? "chosen" : ""}">Vikings</button><button data-action="faction-${owner}-knight" class="${north ? "" : "chosen"}">Chevaliers</button></div></header>${
         flow.step === 2
           ? flow.heroReady[i]
             ? `<div class="creator-ready"><p>${esc(h.name)} · ${esc(classLabel(h.classId, h.gender))}</p><span>Groupe prêt ✓</span></div>`
-            : `<fieldset class="hero-validation" ${flow.heroReady[i] ? "disabled" : ""}><legend>Vous</legend><article class="creator-hero hero-form"><div class="creator-hero-visual"><canvas width="150" height="175" data-creator-hero="${i}" aria-label="Votre personnage sur la carte"></canvas><strong class="hero-display-name" data-hero-display="${i}">${esc(h.name)}</strong></div><div class="creator-hero-fields"><label>Nom — joueur ${owner}<input id="hero-name-${owner}" maxlength="32" value="${esc(h.name)}" required></label><div class="creator-fields-row"><label>Sexe — joueur ${owner}<select id="hero-gender-${owner}"><option value="male" ${h.gender === "male" ? "selected" : ""}>Homme</option><option value="female" ${h.gender === "female" ? "selected" : ""}>Femme</option></select></label><label>Classe — joueur ${owner}<select id="hero-class-${owner}">${E.startingHeroClasses(
+            : `<fieldset class="hero-validation" ${flow.heroReady[i] ? "disabled" : ""}><legend>Vous</legend><article class="creator-hero hero-form"><div class="creator-hero-visual"><canvas width="150" height="175" data-creator-hero="${i}" aria-label="Votre personnage sur la carte"></canvas><strong class="hero-display-name" data-hero-display="${i}">${esc(h.name)}</strong></div><div class="creator-hero-fields"><label>${view ? "Nom de votre personnage" : `Nom — joueur ${owner}`}<input id="hero-name-${owner}" maxlength="32" value="${esc(h.name)}" required></label><div class="creator-fields-row"><label>${view ? "Sexe" : `Sexe — joueur ${owner}`}<select id="hero-gender-${owner}"><option value="male" ${h.gender === "male" ? "selected" : ""}>Homme</option><option value="female" ${h.gender === "female" ? "selected" : ""}>Femme</option></select></label><label>${view ? "Classe" : `Classe — joueur ${owner}`}<select id="hero-class-${owner}">${E.startingHeroClasses(
                 h.faction,
               )
                 .map(
@@ -53,7 +55,7 @@ export function creatorMarkup(
     })
     .join(
       "",
-    )}</div><footer class="config-bottom creator-bottom"><button data-action="creator-back">← Étape précédente</button><button data-action="team-colors">Couleurs des équipes</button>${flow.step === 3 ? `<button data-action="begin" class="primary" ${flow.partyReady.every(Boolean) ? "" : "disabled"}>Commencer le prologue →</button>` : ""}</footer></main>`;
+    )}</div><footer class="config-bottom creator-bottom">${view ? "" : '<button data-action="creator-back">← Étape précédente</button>'}<button data-action="team-colors">Couleurs des équipes</button>${flow.step === 3 ? `<button data-action="begin" class="primary" ${flow.partyReady.every(Boolean) ? "" : "disabled"}>Commencer le prologue →</button>` : ""}</footer></main>`;
 }
 let request = 0;
 export async function paintCreatorSprites(
@@ -134,7 +136,9 @@ export async function paintCreatorSprites(
     ctx.imageSmoothingEnabled = false;
     const displayRatio = 1 / dpr;
     const profile = unitSpriteProfile(u);
-    const body = 96 / Math.max(0.1, displayRatio);
+    const body =
+      (canvas.closest(".online-owner") ? 160 : 96) /
+      Math.max(0.1, displayRatio);
     const idle = resolveClip(profile, "idle"),
       rect = idle && resourceRect(idle, 0);
     const placement = rect

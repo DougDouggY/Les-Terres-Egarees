@@ -8626,3 +8626,99 @@ textarea,
     width: min(520px, 44vw);
   }
 }
+
+/* Shared faction table: the two neutral pieces identify players, never factions. */
+.shared-faction-lobby {height:100dvh;display:grid;grid-template-rows:auto minmax(280px,1fr) auto;gap:14px;padding:20px 3vw 44px;background:#111e1b;color:#e8ddbd;}
+.shared-faction-lobby>header {display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.shared-faction-lobby h1 {font-size:clamp(26px,3vw,40px);margin:0;}
+.lobby-room {display:flex;align-items:center;gap:12px;font-size:13px;}
+.lobby-room strong {font-family:monospace;letter-spacing:.1em;user-select:text;}
+.lobby-room button {padding:8px 12px;}
+.lobby-factions {display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0;}
+.lobby-faction {position:relative;overflow:hidden;border:1px solid #aa9564;background:#26352e;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;}
+.faction-group-art {position:absolute;inset:0;z-index:-2;overflow:hidden;}
+.faction-group-art::before {content:"";position:absolute;left:0;top:0;width:200%;height:100%;background:url('./assets/ui/cooperative-factions.png') center 35%/cover no-repeat;}
+.faction-knight .faction-group-art::before {left:-100%;}
+.lobby-faction::after {content:"";position:absolute;inset:0;background:linear-gradient(#0b171b75,transparent 35%,#0a161c18 60%,#0a161bbb);pointer-events:none;z-index:-1;}
+.lobby-faction-heading {padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.lobby-faction h2 {margin:0;font:600 clamp(24px,3vw,37px) var(--serif);text-shadow:0 2px 6px #000;}
+.lobby-faction-heading button {font-size:12px;padding:7px 10px;background:#10231bc9;}
+.faction-pawns,.pawn-tray {display:flex;gap:20px;align-items:end;justify-content:center;min-height:132px;padding:0 15px 8px;}
+.pawn-tray:empty {display:none;}
+.lobby-pawn {width:130px;min-height:130px;padding:0;border:0;background:none;color:#f9edc9;touch-action:none;cursor:grab;filter:drop-shadow(0 7px 7px #0009);display:flex;flex-direction:column;align-items:center;justify-content:end;}
+.lobby-pawn:hover {background:none;filter:drop-shadow(0 0 8px #f4d28a99);}
+.lobby-pawn[aria-disabled=true] {cursor:default;}
+.lobby-pawn svg {width:96px;height:96px;transition:transform .15s;}
+.lobby-pawn:active svg {transform:translateY(-5px) rotate(-5deg);}
+.lobby-pawn>span {font-size:15px;text-shadow:0 2px 3px #000;max-width:130px;overflow-wrap:anywhere;}
+.lobby-pawn>small {font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+.dragging-pawn {position:fixed;z-index:2000;pointer-events:none;cursor:grabbing;transform:scale(1.08);}
+.shared-faction-lobby>footer {text-align:center;}
+.lobby-help {font-size:14px;margin:6px 0;}
+.lobby-readiness {display:flex;justify-content:center;gap:24px;margin:8px 0 12px;font-size:12px;color:#b5b7a3;}
+.lobby-readiness .is-ready {color:#b6d59f;}
+.lobby-next {min-width:210px;}
+.faction-confirm-overlay {position:fixed;inset:0;z-index:1501;display:grid;place-items:center;background:#06120fd9;backdrop-filter:blur(4px);padding:24px;}
+.faction-confirm-overlay .modal {width:min(640px,95vw);max-width:640px;}
+.expedition-creator.online-owner .creator-parties {grid-template-columns:minmax(0,1fr);width:min(1200px,100%);margin:auto;}
+.expedition-creator.online-owner .creator-party {min-height:0;}
+.expedition-creator.online-owner .creator-hero {grid-template-columns:minmax(210px,.65fr) minmax(320px,1fr);}
+.expedition-creator.online-owner .creator-hero-visual canvas {width:clamp(180px,20vw,290px);height:clamp(210px,25vw,340px);}
+.own-creation-wait {min-height:100dvh;display:grid;place-items:center;padding:30px;background:radial-gradient(at center,#273d32,#0e201c);text-align:center;}
+.own-creation-wait section {max-width:650px;}
+@media(max-width:700px) {
+  .shared-faction-lobby {padding:12px 12px 44px;gap:8px;grid-template-rows:auto minmax(250px,1fr) auto;}
+  .shared-faction-lobby>header {align-items:start;gap:8px;flex-direction:column;}
+  .lobby-room {gap:8px;flex-wrap:wrap;font-size:11px;}
+  .lobby-factions {gap:8px;}
+  .lobby-faction-heading {padding:10px;flex-direction:column;align-items:start;}
+  .lobby-faction h2 {font-size:24px;}
+  .lobby-faction-heading button {font-size:10px;padding:6px;}
+  .faction-pawns {gap:4px;padding:0 4px 8px;}
+  .lobby-pawn {width:85px;min-height:110px;}
+  .lobby-pawn svg {width:76px;height:76px;}
+  .lobby-pawn>span {font-size:12px;max-width:85px;}
+  .dragging-pawn {width:130px;}
+  .lobby-help {font-size:12px;}
+  .lobby-readiness {gap:12px;font-size:10px;}
+  .expedition-creator.online-owner .creator-hero {grid-template-columns:1fr;}
+}
+@media (min-width: 900px) {
+  .online-owner .creator-fields-row {display:grid;grid-template-columns:minmax(140px,.45fr) minmax(230px,1fr);gap:20px;}
+}
+
+/* A landing confirms the choice on both screens; readiness updates keep the same clock. */
+.lobby-pawn:not(.dragging-pawn) { position: relative; }
+.lobby-faction.pawn-hover { border-color: #ffe6a3; box-shadow: inset 0 0 35px #f4d18c55; }
+.pawn-landing:not(.dragging-pawn) svg {
+  animation: pawn-arrival 520ms cubic-bezier(.2,.7,.3,1) both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.pawn-landing:not(.dragging-pawn)::after {
+  content: ""; position: absolute; pointer-events: none; top: 68px; left: calc(50% - 54px);
+  width: 108px; height: 32px; border: 2px solid #ffe4a0; border-radius: 50%;
+  box-shadow: 0 0 18px #f1cf7c88;
+  animation: pawn-arrival-ring 520ms ease-out both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.lobby-faction.faction-landing { animation: faction-arrival 520ms ease-out; }
+@keyframes pawn-arrival {
+  0% { transform: translateY(-18px) scale(.94) rotate(-4deg); }
+  45% { transform: translateY(3px) scale(1.05,.94) rotate(1deg); }
+  72% { transform: translateY(-4px) scale(.99,1.02); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes pawn-arrival-ring {
+  0% { transform: scale(.65); opacity: 0; }
+  22% { opacity: .9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes faction-arrival {
+  0%,100% { box-shadow: inset 0 0 0 #f4d18c00; }
+  35% { box-shadow: inset 0 0 38px #f4d18c66; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pawn-landing:not(.dragging-pawn) svg, .pawn-landing:not(.dragging-pawn)::after,
+  .lobby-faction.faction-landing { animation: none; }
+  .pawn-landing:not(.dragging-pawn)::after { opacity: 0; }
+}

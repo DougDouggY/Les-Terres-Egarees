@@ -1,3 +1,13 @@
+import {
+  newLobby,
+  playerName,
+  applyLobbyIntent,
+  type LobbyState,
+  type LobbyIntent,
+  type PartySetup,
+} from "./network/lobby";
+import { renderCooperativeLobby } from "./ui/cooperative-lobby";
+import { relayAddress, saveRelayAddress } from "./network/relay-settings";
 import { CooperativeSession } from "./network/cooperative-session";
 import { TrophyStore } from "./profile/trophies";
 import { openTrophies, notifyTrophies } from "./ui/trophies";
@@ -257,6 +267,8 @@ function title() {
     removeNetworkBanner();
   }
   onlineCreation = false;
+  onlineLobby = undefined;
+  ownCreatorStarted = false;
   configureReviewFog(false);
   introductionScene?.dispose();
   introductionScene = undefined;
@@ -333,8 +345,17 @@ function startConfiguredCampaign() {
     state = E.createCampaign(factions, heroDrafts, companionDrafts);
     E.upgradeCampaignEquipment(state);
     E.beginTrophyJournal(state, crypto.randomUUID());
-    E.setPlayableTeamColors(state, readTeamPreferences());
+    E.setPlayableTeamColors(
+      state,
+      onlineLobby?.colors ?? readTeamPreferences(),
+    );
     E.beginPrologue(state);
+    if (onlineLobby?.stage === "starting") {
+      state.playerNames = onlineLobby.names as [string, string];
+      onlineLobby = undefined;
+      ownCreatorStarted = false;
+      network.beginCampaign();
+    }
   } catch (error) {
     toast((error as Error).message);
     return;
@@ -372,7 +393,7 @@ function configure() {
         index,
         heroes: heroDrafts,
         companions: companionDrafts,
-        colors: readTeamPreferences(),
+        colors: creationColors(),
         flow: creationFlow,
         back: () => {
           creationFlow.activeScene = undefined;
@@ -388,6 +409,18 @@ function configure() {
           creationFlow.faceStage[index] = "confirmed";
           creationFlow.heroReady[index] = true;
           creationFlow.partyReady[index] = true;
+          if (onlineLobby && network.active) {
+            sendLobbyIntent({
+              kind: "party",
+              assignment: onlineLobby.assignment,
+              party: {
+                hero: structuredClone(heroDrafts[index]),
+                companions: [...companionDrafts[index]],
+              },
+            });
+            renderOwnCreationWait();
+            return;
+          }
           if (
             creationFlow.heroReady.every(Boolean) &&
             creationFlow.partyReady.every(Boolean)
@@ -403,15 +436,18 @@ function configure() {
   app.innerHTML = creatorMarkup(
     heroDrafts,
     companionDrafts,
-    readTeamPreferences(),
+    creationColors(),
     creationFlow,
+    onlineLobby && network.active
+      ? { owner: network.owner, name: onlineLobby.names[network.owner - 1]! }
+      : undefined,
   );
-  void paintCreatorSprites(app, heroDrafts, readTeamPreferences());
+  void paintCreatorSprites(app, heroDrafts, creationColors());
   app.querySelectorAll<HTMLSelectElement>("[data-starter]").forEach(
     (el) =>
       (el.onchange = () => {
         heroDrafts[Number(el.dataset.starter)].weaponId = el.value;
-        void paintCreatorSprites(app, heroDrafts, readTeamPreferences());
+        void paintCreatorSprites(app, heroDrafts, creationColors());
       }),
   );
   app.querySelectorAll<HTMLInputElement>("[data-companion]").forEach(
@@ -1054,6 +1090,10 @@ function showLeaderChoice() {
 }
 /** Apply a validated peer snapshot without replacing this player's camera. */
 export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
+  introductionScene?.dispose();
+  introductionScene = undefined;
+  onlineLobby = undefined;
+  ownCreatorStarted = false;
   const camera = state?.players[owner - 1].camera;
   chapterDirector?.dispose();
   chapterDirector = undefined;
@@ -3075,6 +3115,10 @@ app.addEventListener("click", async (e) => {
       return;
     }
     if (action === "creator-back") {
+      if (onlineLobby && network.active) {
+        toast("Votre faction est confirmée. Préparez votre personnage.");
+        return;
+      }
       if (creationFlow.step === 3) {
         creationFlow.step = 2;
         creationFlow.heroReady = [false, false];
@@ -3340,7 +3384,8 @@ app.addEventListener("click", async (e) => {
     aim = "buff";
     battleUI();
   } else if (action === "team-colors") {
-    teamColorsModal();
+    if (onlineLobby && network.active) ownColorModal();
+    else teamColorsModal();
   } else if (action === "apply-team-colors") {
     const colors = Object.fromEntries(
       ["player1", "player2"].map((key) => [
@@ -3761,6 +3806,182 @@ const releaseUpdates = installReleaseUpdates({
   canReload: () => screen === "title" && !state,
 });
 let onlineCreation = false;
+let onlineLobby: LobbyState | undefined;
+let ownCreatorStarted = false;
+let onlinePlayerName = "";
+function creationColors() {
+  return onlineLobby?.colors ?? readTeamPreferences();
+}
+function ownColorModal() {
+  const lobby = onlineLobby;
+  if (!lobby) return;
+  const color = lobby.colors[network.owner === 1 ? "player1" : "player2"],
+    other = lobby.colors[network.owner === 1 ? "player2" : "player1"];
+  const modal = document.createElement("div");
+  modal.className = "modal-back team-colors-modal";
+  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Couleur de votre équipe"><h2>Votre couleur</h2><label>Couleur de votre équipe<select id="coop-own-color">${Object.entries(
+    E.teamPalette,
+  )
+    .filter(([id]) => id !== other && id !== "pink")
+    .map(
+      ([id, p]) =>
+        `<option value="${id}" ${id === color ? "selected" : ""}>${p.name}</option>`,
+    )
+    .join(
+      "",
+    )}</select></label><p>Votre partenaire conserve sa propre couleur.</p><button class="primary" data-own-color-confirm>Appliquer</button><button data-action="close-modal">Fermer</button></section>`;
+  app.append(modal);
+  modal.querySelector<HTMLButtonElement>("[data-own-color-confirm]")!.onclick =
+    () => {
+      const value = modal.querySelector<HTMLSelectElement>("#coop-own-color")!
+        .value as E.TeamColor;
+      modal.remove();
+      sendLobbyIntent({ kind: "color", color: value });
+    };
+}
+function sendLobbyIntent(intent: LobbyIntent) {
+  if (!network.connected) {
+    toast("Attendez que votre partenaire rejoigne le salon.");
+    return;
+  }
+  if (network.host) {
+    try {
+      if (onlineLobby) {
+        onlineLobby = applyLobbyIntent(onlineLobby, 1, intent);
+        publishOnlineLobby();
+        if (intent.kind === "color") configure();
+      }
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  } else network.sendLobby({ type: "intent", intent });
+}
+function publishOnlineLobby() {
+  if (!onlineLobby) return;
+  network.sendLobby({
+    type: "state",
+    build: import.meta.env.VITE_APP_REVISION,
+    lobby: onlineLobby,
+  });
+  renderOnlineLobby();
+}
+function receiveLobbyPacket(sender: 1 | 2, value: unknown) {
+  const packet = value as {
+    type?: string;
+    build?: string;
+    lobby?: LobbyState;
+    intent?: LobbyIntent;
+    message?: string;
+  };
+  if (!packet) return;
+  if (network.host && sender === 2 && packet.type === "intent") {
+    if (!onlineLobby) {
+      if (state && packet.intent?.kind === "join") {
+        state.playerNames ??= [onlinePlayerName, "Joueur 2"];
+        state.playerNames[1] = playerName(packet.intent.name);
+        network.beginCampaign();
+      }
+      return;
+    }
+    try {
+      onlineLobby = applyLobbyIntent(onlineLobby, 2, packet.intent!);
+      publishOnlineLobby();
+    } catch (error) {
+      network.sendLobby({ type: "error", message: (error as Error).message });
+    }
+  } else if (!network.host && sender === 1 && packet.type === "state") {
+    if (packet.build !== import.meta.env.VITE_APP_REVISION) {
+      toast("Actualisez les deux jeux : les versions sont différentes.");
+      return;
+    }
+    const next = packet.lobby;
+    if (
+      !next ||
+      next.version !== 1 ||
+      !Array.isArray(next.names) ||
+      !Array.isArray(next.choices) ||
+      (onlineLobby && next.revision < onlineLobby.revision)
+    )
+      return;
+    const oldColor =
+      onlineLobby?.colors[network.owner === 1 ? "player1" : "player2"];
+    onlineLobby = next;
+    renderOnlineLobby();
+    if (
+      ownCreatorStarted &&
+      next.stage === "creation" &&
+      oldColor !== undefined &&
+      oldColor !== next.colors[network.owner === 1 ? "player1" : "player2"] &&
+      screen === "config" &&
+      !creationFlow.activeScene
+    )
+      configure();
+  } else if (packet.type === "error") {
+    toast(packet.message ?? "Choix refusé.");
+  }
+}
+function renderOwnCreationWait() {
+  if (!onlineLobby || state) return;
+  screen = "online-party-wait";
+  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>Votre groupe est prêt</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} prépare son groupe.</p><p>Le prologue commencera lorsque vous serez tous les deux prêts.</p>${button("Salon", "coop-menu")}</section></main>`;
+}
+function renderOnlineLobby() {
+  const lobby = onlineLobby;
+  if (!lobby) return;
+  if (lobby.stage === "starting") {
+    if (network.host) {
+      heroDrafts = lobby.parties.map((p) => p!.hero) as [
+        E.HeroConfig,
+        E.HeroConfig,
+      ];
+      companionDrafts = lobby.parties.map((p) => p!.companions) as [
+        string[],
+        string[],
+      ];
+      factions = lobby.choices as [Faction, Faction];
+      creationFlow = {
+        ...E.newCreationFlow(),
+        step: 3,
+        heroReady: [true, true],
+        partyReady: [true, true],
+        faceStage: ["confirmed", "confirmed"],
+      };
+      startConfiguredCampaign();
+    } else renderOwnCreationWait();
+    return;
+  }
+  if (lobby.stage === "creation") {
+    if (lobby.parties[network.owner - 1]) {
+      renderOwnCreationWait();
+      return;
+    }
+    if (!ownCreatorStarted) {
+      ownCreatorStarted = true;
+      factions = lobby.choices as [Faction, Faction];
+      heroDrafts = factions.map((f, i) => ({
+        faction: f,
+        name: E.capitaliseGivenName(lobby.names[i]!),
+        gender: "male",
+        classId: f === "north" ? "raider" : "man_at_arms",
+      })) as [E.HeroConfig, E.HeroConfig];
+      companionDrafts = [[], []];
+      creationFlow = { ...E.newCreationFlow(), step: 2 };
+      E.setSessionView({ mode: "coop", owner: network.owner });
+      configure();
+    }
+    return;
+  }
+  screen = "online-lobby";
+  renderCooperativeLobby(
+    app,
+    lobby,
+    network.owner,
+    network.room!.code,
+    network.connected,
+    sendLobbyIntent,
+  );
+}
+
 let networkText = "";
 export function cooperativeSessionStatus() {
   return {
@@ -3769,6 +3990,7 @@ export function cooperativeSessionStatus() {
     revision: network.revision,
     pending: network.pending,
     snapshot: state ? structuredClone(state) : null,
+    lobby: onlineLobby ? structuredClone(onlineLobby) : null,
   };
 }
 function removeNetworkBanner() {
@@ -3788,7 +4010,7 @@ function updateNetworkBanner() {
     banner.onclick = () => openCoopMenu();
   }
   banner.dataset.connected = String(network.connected);
-  banner.textContent = `Coop · Joueur ${network.owner} · ${network.room?.code} · ${networkText}`;
+  banner.textContent = `Coop · ${onlinePlayerName || `Joueur ${network.owner}`} · ${network.room?.code} · ${networkText}`;
   const feedback = document.querySelector<HTMLElement>("[data-coop-status]");
   if (feedback) feedback.textContent = networkText;
 }
@@ -3870,6 +4092,20 @@ async function presentRemoteCombat(event: unknown) {
   }
 }
 const network = new CooperativeSession({
+  connected: () => {
+    if (network.host && onlineLobby)
+      network.sendLobby({
+        type: "state",
+        build: import.meta.env.VITE_APP_REVISION,
+        lobby: onlineLobby,
+      });
+    if (!network.host)
+      network.sendLobby({
+        type: "intent",
+        intent: { kind: "join", name: onlinePlayerName },
+      });
+  },
+  lobby: (sender, data) => receiveLobbyPacket(sender, data),
   get: () => state,
   presentation: (event) => {
     spectatorSequence = spectatorSequence
@@ -3899,7 +4135,9 @@ const network = new CooperativeSession({
   status: (text, connected) => {
     networkText = text;
     updateNetworkBanner();
-    if (connected && network.host && screen === "online-wait") battleUI();
+    if (onlineLobby && ["online-lobby", "online-wait"].includes(screen))
+      renderOnlineLobby();
+    else if (connected && network.host && screen === "online-wait") battleUI();
   },
 });
 function startOnlineHost() {
@@ -3908,6 +4146,7 @@ function startOnlineHost() {
     return;
   }
   E.setSessionView({ mode: "coop", owner: 1 });
+  state.playerNames ??= [onlinePlayerName || "Joueur 1", "Joueur 2"];
   state.active = 1;
   chapterDirector?.dispose();
   chapterDirector = undefined;
@@ -3922,8 +4161,19 @@ function openCoopMenu() {
   document.querySelector(".coop-dialog")?.remove();
   const modal = document.createElement("div");
   modal.className = "modal-back coop-dialog";
-  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Coopération à deux · Essai</h2>${network.active ? `<p>Joueur ${network.owner} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<p>Deux onglets du même navigateur ou deux PC. L’hôte prépare les deux équipes, puis chacun contrôle la sienne.</p>${button("Créer une nouvelle partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="14" autocomplete="off" spellcheck="false" placeholder="10 lettres ou chiffres"></label>${button("Rejoindre", "coop-join", "primary")}<p>Pour deux PC, une connexion Internet est nécessaire. Certains réseaux stricts peuvent bloquer la liaison directe.</p>`}${button("Fermer", "close-modal")}</section>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Votre aventure à deux</h2>${network.active ? `<p>${esc(onlinePlayerName || `Joueur ${network.owner}`)} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<label>Votre nom de joueur<input id="coop-player-name" maxlength="32" value="${esc(localStorage.getItem("lte-player-name") ?? "")}" autocomplete="nickname" placeholder="Votre nom" required></label><p>Créez le salon, invitez votre partenaire, puis choisissez vos factions ensemble.</p>${button("Créer une partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="14" autocomplete="off" spellcheck="false" placeholder="10 lettres ou chiffres"></label>${button("Rejoindre une partie", "coop-join", "primary")}<details class="coop-server-settings"><summary>Connexion entre deux PC</summary><p>Les deux PC doivent utiliser le même serveur Cloudflare. Sans serveur configuré, le salon fonctionne entre deux onglets du même navigateur.</p><label>Adresse publique du serveur<input id="coop-relay" type="url" value="${esc(relayAddress())}" placeholder="https://…workers.dev"></label></details>`}${button("Fermer", "close-modal")}</section>`;
   app.append(modal);
+}
+function readOnlineIdentity() {
+  const name = playerName(
+    document.querySelector<HTMLInputElement>("#coop-player-name")?.value ??
+      onlinePlayerName,
+  );
+  const relay = document.querySelector<HTMLInputElement>("#coop-relay");
+  if (relay) saveRelayAddress(relay.value);
+  onlinePlayerName = name;
+  localStorage.setItem("lte-player-name", name);
+  return name;
 }
 function handleCoopAction(action: string) {
   if (action === "coop-menu") {
@@ -3945,42 +4195,50 @@ function handleCoopAction(action: string) {
     return;
   }
   if (network.active) return;
-  if (action === "coop-new") {
-    document.querySelector(".coop-dialog")?.remove();
-    E.setSessionView({ mode: "local" });
-    onlineCreation = true;
-    creationFlow = E.newCreationFlow();
-    configure();
-    return;
-  }
-  if (action === "coop-current") {
-    document.querySelector(".coop-dialog")?.remove();
-    startOnlineHost();
-    return;
-  }
-  if (action === "coop-load") {
-    document.querySelector(".coop-dialog")?.remove();
-    openSaveManager(null, (loaded) => {
-      state = loaded;
+  try {
+    const name = readOnlineIdentity();
+    if (action === "coop-new") {
+      document.querySelector(".coop-dialog")?.remove();
+      state = null;
+      onlineCreation = false;
+      onlineLobby = newLobby(name, readTeamPreferences());
+      ownCreatorStarted = false;
+      screen = "online-lobby";
+      busy = false;
+      E.setSessionView({ mode: "coop", owner: 1 });
+      network.start(true);
+      renderOnlineLobby();
+      return;
+    }
+    if (action === "coop-current") {
+      document.querySelector(".coop-dialog")?.remove();
       startOnlineHost();
-    });
-    return;
-  }
-  if (action === "coop-join") {
-    const code =
-      document.querySelector<HTMLInputElement>("#coop-code")?.value ?? "";
-    try {
+      return;
+    }
+    if (action === "coop-load") {
+      document.querySelector(".coop-dialog")?.remove();
+      openSaveManager(null, (loaded) => {
+        state = loaded;
+        startOnlineHost();
+      });
+      return;
+    }
+    if (action === "coop-join") {
+      const code =
+        document.querySelector<HTMLInputElement>("#coop-code")?.value ?? "";
+      onlineLobby = undefined;
+      ownCreatorStarted = false;
+      state = null;
+      screen = "online-wait";
+      busy = false;
       network.start(false, code);
       E.setSessionView({ mode: "coop", owner: 2 });
       document.querySelector(".coop-dialog")?.remove();
-      screen = "online-wait";
-      state = null;
-      busy = false;
-      app.innerHTML = `<main class="mode-screen coop-lobby"><section><h1>Connexion au salon</h1><strong class="coop-code">${network.room?.code}</strong><p data-coop-status>Recherche de l’hôte…</p>${button("Annuler", "coop-leave")}</section></main>`;
+      app.innerHTML = `<main class="mode-screen coop-lobby"><section><h1>Connexion au salon</h1><p>${esc(name)}</p><strong class="coop-code">${network.room?.code}</strong><p data-coop-status>Recherche de l’hôte…</p>${button("Annuler", "coop-leave")}</section></main>`;
       updateNetworkBanner();
-    } catch (error) {
-      toast((error as Error).message);
     }
+  } catch (error) {
+    toast((error as Error).message);
   }
 }
 document.addEventListener(

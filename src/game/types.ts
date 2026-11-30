@@ -178,6 +178,7 @@ export type Campaign = {
   camp?: CampProgress;
   mapRevision?: number;
   version: 1;
+  playerNames?: [string, string];
   factions: [Faction, Faction];
   units: Unit[];
   players: [Perspective, Perspective];
