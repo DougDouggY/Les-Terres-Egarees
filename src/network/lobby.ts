@@ -10,6 +10,8 @@ import type { HeroConfig } from "../game/classes";
 import { startingHeroClasses } from "../game/creation";
 import { validateCompanions } from "../data/companions";
 import { compatiblePortraits } from "../data/portraits";
+export type PawnVariant = "bases" | "animals" | "standards";
+export type PawnDrag = { x: number; y: number };
 export type PartySetup = { hero: HeroConfig; companions: string[] };
 export type LobbyState = {
   version: 1;
@@ -22,12 +24,16 @@ export type LobbyState = {
   confirmed: [boolean, boolean];
   parties: [PartySetup | null, PartySetup | null];
   colors: TeamColors;
+  pawnVariant?: PawnVariant;
+  pawnDrags?: [PawnDrag | null, PawnDrag | null];
 };
 export type LobbyIntent =
   | { kind: "join"; name: string }
   | { kind: "choose"; faction: Faction | null }
   | { kind: "ready" | "confirm"; assignment: number }
   | { kind: "back" }
+  | { kind: "pawn-variant"; variant: PawnVariant }
+  | { kind: "pawn-drag"; position: PawnDrag | null }
   | { kind: "color"; color: TeamColor }
   | { kind: "party"; assignment: number; party: PartySetup };
 export function playerName(value: unknown): string {
@@ -52,6 +58,8 @@ export function newLobby(
     confirmed: [false, false],
     parties: [null, null],
     colors: normalizeTeamColors(colors),
+    pawnVariant: "bases",
+    pawnDrags: [null, null],
   };
 }
 export function complementaryFactions(s: LobbyState) {
@@ -120,7 +128,29 @@ export function applyLobbyIntent(
     s.names[1] = playerName(intent.name);
   } else {
     if (!s.names[i]) throw Error("Rejoignez d’abord le salon avec votre nom.");
-    if (intent.kind === "choose") {
+    if (intent.kind === "pawn-variant") {
+      if (
+        s.stage !== "factions" ||
+        !["bases", "animals", "standards"].includes(intent.variant)
+      )
+        throw Error("Variante de pion indisponible.");
+      if (s.pawnVariant === intent.variant) return previous;
+      s.pawnVariant = intent.variant;
+    } else if (intent.kind === "pawn-drag") {
+      if (s.stage !== "factions") return previous;
+      const p = intent.position;
+      if (
+        p &&
+        (!Number.isFinite(p.x) ||
+          !Number.isFinite(p.y) ||
+          p.x < 0 ||
+          p.x > 1 ||
+          p.y < 0 ||
+          p.y > 1)
+      )
+        throw Error("Position du pion invalide.");
+      (s.pawnDrags ??= [null, null])[i] = p ? { x: p.x, y: p.y } : null;
+    } else if (intent.kind === "choose") {
       if (s.stage !== "factions")
         throw Error("Le choix des factions est verrouillé.");
       if (
@@ -129,7 +159,15 @@ export function applyLobbyIntent(
         intent.faction !== "knight"
       )
         throw Error("Faction inconnue.");
-      if (s.choices[i] === intent.faction) return previous;
+      if (intent.faction && s.choices[i === 0 ? 1 : 0] === intent.faction)
+        throw Error("Ce camp est déjà réservé par votre partenaire.");
+      const wasDragging = !!s.pawnDrags?.[i];
+      (s.pawnDrags ??= [null, null])[i] = null;
+      if (s.choices[i] === intent.faction) {
+        if (!wasDragging) return previous;
+        s.revision++;
+        return s;
+      }
       s.choices[i] = intent.faction;
       s.assignment++;
       s.ready = [false, false];

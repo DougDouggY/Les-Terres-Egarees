@@ -27,4 +27,4 @@ jobs:
       - name: Déployer le Worker et ses salons
         run: npm run coop:deploy
       - name: Prochaine étape
-        run: echo "Copiez l’adresse HTTPS du Worker affichée ci-dessus dans Coopération → Connexion entre deux PC. Voir docs/cloudflare-coop.md." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Le site et le relais sont déployés ensemble. Vérifiez le lien /health indiqué dans docs/cloudflare-coop.md. Voir docs/cloudflare-coop.md." >> "$GITHUB_STEP_SUMMARY"

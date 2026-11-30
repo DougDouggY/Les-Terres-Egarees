@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "les-terres-egarees",
+  "main": "worker/index.ts",
+  "workers_dev": true,
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/health", "/rooms/*"]
+  },
+  "durable_objects": {
+    "bindings": [{"name": "ROOMS", "class_name": "GameRoom"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["GameRoom"]}],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://dougdouggy.github.io,https://les-terres-egarees.jeferson-patry-sin.workers.dev,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173"
+  }
+}

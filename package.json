@@ -21,8 +21,10 @@
     "report:trophies": "node --import tsx scripts/export-trophies.ts",
     "test:coop": "playwright test --config=playwright.coop.config.ts",
     "coop:server": "wrangler dev --config worker/wrangler.jsonc --local --ip 127.0.0.1 --port 9000",
-    "coop:deploy": "wrangler deploy --config worker/wrangler.jsonc",
-    "coop:check": "tsc -p worker/tsconfig.json"
+    "coop:deploy": "npm run build && wrangler deploy --config wrangler.jsonc",
+    "coop:check": "tsc -p worker/tsconfig.json",
+    "coop:deploy:standalone": "wrangler deploy --config worker/wrangler.jsonc",
+    "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",

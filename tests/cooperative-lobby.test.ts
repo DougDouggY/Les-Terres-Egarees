@@ -44,14 +44,35 @@ test("salon : noms obligatoires, bornés et distincts des noms des héros", () =
   assert.deepEqual(s.names, ["Alice", null]);
   assert.deepEqual(s.choices, [null, null]);
 });
-test("salon : deux pions dans la même faction ne peuvent pas continuer", () => {
+test("salon : le camp réservé ne peut pas être pris, même par une commande concurrente", () => {
   let s = apply(newLobby("Alice"), 2, { kind: "join", name: "Basile" });
-  for (const o of [1, 2] as const)
-    s = apply(s, o, { kind: "choose", faction: "north" });
+  s = apply(s, 1, { kind: "choose", faction: "north" });
+  assert.throws(
+    () => apply(s, 2, { kind: "choose", faction: "north" }),
+    /réservé/,
+  );
+  assert.deepEqual(s.choices, ["north", null]);
   assert.equal(complementaryFactions(s), false);
-  const before = JSON.stringify(s);
   assert.throws(() => apply(s, 1, { kind: "ready", assignment: s.assignment }));
-  assert.equal(JSON.stringify(s), before);
+});
+test("salon : les trois variantes et les mouvements partagés conservent les accords", () => {
+  let s = chosen();
+  const assignment = s.assignment;
+  s = apply(s, 1, { kind: "ready", assignment });
+  for (const variant of ["bases", "animals", "standards"] as const) {
+    s = apply(s, 2, { kind: "pawn-variant", variant });
+    assert.deepEqual(s.choices, ["north", "knight"]);
+    assert.equal(s.assignment, assignment);
+    assert.equal(s.ready[0], true);
+  }
+  s = apply(s, 2, { kind: "pawn-drag", position: { x: 0.8, y: 0.4 } });
+  assert.deepEqual(s.pawnDrags, [null, { x: 0.8, y: 0.4 }]);
+  assert.throws(() =>
+    apply(s, 1, { kind: "pawn-drag", position: { x: Infinity, y: 0.5 } }),
+  );
+  s = apply(s, 2, { kind: "choose", faction: "knight" });
+  assert.deepEqual(s.pawnDrags, [null, null]);
+  assert.equal(s.ready[0], true);
 });
 test("salon : chacun doit appuyer sur Suivant, puis confirmer ; aucun premier clic ne suffit", () => {
   let s = chosen();
@@ -69,7 +90,7 @@ test("salon : déplacer un pion invalide les deux accords ; une ancienne confirm
   let s = chosen();
   const old = s.assignment;
   s = apply(s, 1, { kind: "ready", assignment: old });
-  s = apply(s, 2, { kind: "choose", faction: "north" });
+  s = apply(s, 2, { kind: "choose", faction: null });
   assert.deepEqual(s.ready, [false, false]);
   assert.deepEqual(s.confirmed, [false, false]);
   assert.throws(() => apply(s, 1, { kind: "ready", assignment: old }));

@@ -9,8 +9,9 @@ async function openRoom(a: Page, b: Page, relay = false) {
   await a.goto("/");
   await a.locator('[data-action="coop-menu"]').click();
   await a.locator("#coop-player-name").fill("Alice");
+  await a.locator(".coop-server-settings summary").click();
+  await a.locator("#coop-local-only").setChecked(!relay);
   if (relay) {
-    await a.locator(".coop-server-settings summary").click();
     await a.locator("#coop-relay").fill("http://127.0.0.1:9000");
   }
   await a.locator('[data-action="coop-new"]').click();
@@ -18,8 +19,9 @@ async function openRoom(a: Page, b: Page, relay = false) {
   await b.goto("/");
   await b.locator('[data-action="coop-menu"]').click();
   await b.locator("#coop-player-name").fill("Basile");
+  await b.locator(".coop-server-settings summary").click();
+  await b.locator("#coop-local-only").setChecked(!relay);
   if (relay) {
-    await b.locator(".coop-server-settings summary").click();
     await b.locator("#coop-relay").fill("http://127.0.0.1:9000");
   }
   await b.locator("#coop-code").fill(code);
@@ -75,27 +77,67 @@ test("salon partagé : noms, deux pions, conflit, double accord et écran propre
       north.y + north.height * 0.55,
       { steps: 10 },
     );
-    await drag(b, 2, "north");
+    await drag(b, 2, "knight");
     await expect(a.locator('[data-pawn="1"]')).toHaveClass(/dragging-pawn/);
     await a.mouse.up();
     await expect
       .poll(async () => (await status(a)).lobby?.choices[0])
       .toBe("north");
-    for (const p of [a, b])
-      await expect(p.locator("[data-lobby-next]")).toBeDisabled();
-    await expect(a.locator(".lobby-help")).toContainText("même camp");
-    await drag(b, 2, "knight");
     for (const p of [a, b]) {
-      await expect(p.locator('[data-pawn="2"]')).toHaveClass(/pawn-landing/);
-      await expect(p.locator('[data-drop-faction="knight"]')).toHaveClass(
-        /faction-landing/,
-      );
-      expect(
-        await p
-          .locator('[data-pawn="2"] svg')
-          .evaluate((el) => getComputedStyle(el).animationName),
-      ).toBe("pawn-arrival");
+      await expect(p.locator("[data-lobby-next]")).toBeEnabled();
+      await expect(
+        p.locator(`[data-lobby-choose="${p === a ? "knight" : "north"}"]`),
+      ).toBeDisabled();
     }
+    for (const variant of ["animals", "standards", "bases"]) {
+      await a.locator("select[data-pawn-variant]").selectOption(variant);
+      await expect(b.locator(".shared-faction-lobby")).toHaveAttribute(
+        "data-pawn-variant",
+        variant,
+      );
+      await expect
+        .poll(async () => (await status(b)).lobby?.choices)
+        .toEqual(["north", "knight"]);
+      for (const p of [a, b]) {
+        const box = (await p.locator(".lobby-factions").boundingBox())!;
+        expect(box.x).toBe(0);
+        expect(box.y).toBe(0);
+        expect(box.width).toBe(1600);
+        expect(box.height).toBe(1000);
+        expect(
+          await p
+            .locator(".faction-group-art image")
+            .first()
+            .getAttribute("height"),
+        ).toBe("1024");
+      }
+      const selector = a.locator("select[data-pawn-variant]");
+      await expect(selector).toBeVisible();
+      expect(
+        await selector.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) ===
+            el
+          );
+        }),
+      ).toBe(true);
+      await a.screenshot({ path: `artifacts/coop-pawns-${variant}.png` });
+    }
+    // Dropping into the reserved camp restores the current choice on both screens.
+    const own = (await a.locator('[data-pawn="1"]').boundingBox())!;
+    await a.mouse.move(own.x + own.width / 2, own.y + 45);
+    await a.mouse.down();
+    await a.mouse.move(1200, 450, { steps: 10 });
+    await expect(b.locator('[data-pawn="1"]')).toHaveClass(/remote-drag/);
+    await a.mouse.up();
+    await expect(a.locator('[data-pawn="1"]')).not.toHaveClass(/dragging-pawn/);
+    await expect
+      .poll(async () => (await status(b)).lobby?.pawnDrags)
+      .toEqual([null, null]);
+    await expect
+      .poll(async () => (await status(a)).lobby?.choices)
+      .toEqual(["north", "knight"]);
     await a.screenshot({ path: "artifacts/coop-faction-pawns.png" });
     await a.locator("[data-lobby-next]").click();
     await expect(a.locator(".faction-confirm-overlay")).toHaveCount(0);
@@ -140,6 +182,33 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
   for (const p of [a, b]) p.on("pageerror", (e) => errors.push(e.message));
   try {
     await openRoom(a, b, true);
+    // Both players can hold and move their piece for more than a server rate window.
+    for (const [page, seat] of [
+      [a, 1],
+      [b, 2],
+    ] as const) {
+      const r = await page.locator(`[data-pawn="${seat}"]`).evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width };
+      });
+      await page.mouse.move(r.x + r.width / 2, r.y + 45);
+      await page.mouse.down();
+    }
+    for (let i = 0; i < 60; i++) {
+      await Promise.all([
+        a.mouse.move(1100 + (i % 20), 400),
+        b.mouse.move(300 + (i % 20), 400),
+      ]);
+      await a.waitForTimeout(200);
+    }
+    await a.mouse.up();
+    await b.mouse.up();
+    await expect
+      .poll(async () => (await status(a)).lobby?.choices)
+      .toEqual(["knight", "north"]);
+    for (const page of [a, b]) {
+      await expect.poll(async () => (await status(page)).connected).toBe(true);
+    }
     await a.locator('[data-lobby-choose="knight"]').click();
     await b.locator('[data-lobby-choose="north"]').click();
     for (const p of [a, b])

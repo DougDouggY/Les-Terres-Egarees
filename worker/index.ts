@@ -1,6 +1,7 @@
 interface Env {
   ROOMS: DurableObjectNamespace;
   ALLOWED_ORIGINS: string;
+  ASSETS?: Fetcher;
 }
 type Seat = {
   owner: 1 | 2;
@@ -20,15 +21,27 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
     if (url.pathname === "/health")
-      return Response.json({
-        service: "Les Terres Égarées · coopération",
-        protocol: 1,
-      });
+      return Response.json(
+        {
+          service: "Les Terres Égarées · coopération",
+          protocol: 1,
+          transport: "websocket",
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    if (!url.pathname.startsWith("/rooms/"))
+      return env.ASSETS
+        ? env.ASSETS.fetch(request)
+        : new Response("Ressource inconnue", { status: 404 });
     const match = url.pathname.match(/^\/rooms\/([A-Z0-9]{10})$/);
     if (!match || request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
       return new Response("Salon inconnu", { status: 404 });
     const origin = request.headers.get("Origin");
-    if (!origin || !env.ALLOWED_ORIGINS.split(",").includes(origin))
+    if (
+      !origin ||
+      (origin !== url.origin &&
+        !env.ALLOWED_ORIGINS.split(",").includes(origin))
+    )
       return new Response("Origine refusée", { status: 403 });
     return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(request);
   },

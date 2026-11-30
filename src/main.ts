@@ -7,7 +7,12 @@ import {
   type PartySetup,
 } from "./network/lobby";
 import { renderCooperativeLobby } from "./ui/cooperative-lobby";
-import { relayAddress, saveRelayAddress } from "./network/relay-settings";
+import {
+  relayAddress,
+  saveRelayAddress,
+  localRelayOnly,
+  saveLocalRelayOnly,
+} from "./network/relay-settings";
 import { CooperativeSession } from "./network/cooperative-session";
 import { TrophyStore } from "./profile/trophies";
 import { openTrophies, notifyTrophies } from "./ui/trophies";
@@ -3887,6 +3892,18 @@ function receiveLobbyPacket(sender: 1 | 2, value: unknown) {
       onlineLobby = applyLobbyIntent(onlineLobby, 2, packet.intent!);
       publishOnlineLobby();
     } catch (error) {
+      // A simultaneous reservation may reject the drop; never leave its ghost held.
+      if (
+        onlineLobby &&
+        packet.intent?.kind === "choose" &&
+        onlineLobby.pawnDrags?.[1]
+      ) {
+        onlineLobby = applyLobbyIntent(onlineLobby, 2, {
+          kind: "pawn-drag",
+          position: null,
+        });
+        publishOnlineLobby();
+      }
       network.sendLobby({ type: "error", message: (error as Error).message });
     }
   } else if (!network.host && sender === 1 && packet.type === "state") {
@@ -4161,7 +4178,7 @@ function openCoopMenu() {
   document.querySelector(".coop-dialog")?.remove();
   const modal = document.createElement("div");
   modal.className = "modal-back coop-dialog";
-  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Votre aventure à deux</h2>${network.active ? `<p>${esc(onlinePlayerName || `Joueur ${network.owner}`)} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<label>Votre nom de joueur<input id="coop-player-name" maxlength="32" value="${esc(localStorage.getItem("lte-player-name") ?? "")}" autocomplete="nickname" placeholder="Votre nom" required></label><p>Créez le salon, invitez votre partenaire, puis choisissez vos factions ensemble.</p>${button("Créer une partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="14" autocomplete="off" spellcheck="false" placeholder="10 lettres ou chiffres"></label>${button("Rejoindre une partie", "coop-join", "primary")}<details class="coop-server-settings"><summary>Connexion entre deux PC</summary><p>Les deux PC doivent utiliser le même serveur Cloudflare. Sans serveur configuré, le salon fonctionne entre deux onglets du même navigateur.</p><label>Adresse publique du serveur<input id="coop-relay" type="url" value="${esc(relayAddress())}" placeholder="https://…workers.dev"></label></details>`}${button("Fermer", "close-modal")}</section>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Votre aventure à deux</h2>${network.active ? `<p>${esc(onlinePlayerName || `Joueur ${network.owner}`)} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<label>Votre nom de joueur<input id="coop-player-name" maxlength="32" value="${esc(localStorage.getItem("lte-player-name") ?? "")}" autocomplete="nickname" placeholder="Votre nom" required></label><p>Créez le salon, invitez votre partenaire, puis choisissez vos factions ensemble.</p>${button("Créer une partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="14" autocomplete="off" spellcheck="false" placeholder="10 lettres ou chiffres"></label>${button("Rejoindre une partie", "coop-join", "primary")}<details class="coop-server-settings"><summary>Connexion entre deux PC</summary><p>Les deux PC doivent utiliser le même serveur Cloudflare. Le serveur du jeu est préconfiguré. Pour un essai sans serveur, activez le mode local ci-dessous.</p><label><input id="coop-local-only" type="checkbox" ${localRelayOnly() ? "checked" : ""}> Test local : deux onglets du même navigateur</label><label>Adresse publique du serveur (facultatif)<input id="coop-relay" type="url" value="${esc(relayAddress())}" placeholder="Serveur du jeu préconfiguré"></label></details>`}${button("Fermer", "close-modal")}</section>`;
   app.append(modal);
 }
 function readOnlineIdentity() {
@@ -4171,6 +4188,8 @@ function readOnlineIdentity() {
   );
   const relay = document.querySelector<HTMLInputElement>("#coop-relay");
   if (relay) saveRelayAddress(relay.value);
+  const local = document.querySelector<HTMLInputElement>("#coop-local-only");
+  if (local) saveLocalRelayOnly(local.checked);
   onlinePlayerName = name;
   localStorage.setItem("lte-player-name", name);
   return name;

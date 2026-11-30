@@ -1,4 +1,10 @@
 const KEY = "lte-coop-relay";
+const LOCAL_KEY = "lte-coop-local-only";
+export const localRelayOnly = () => localStorage.getItem(LOCAL_KEY) === "true";
+export function saveLocalRelayOnly(enabled: boolean) {
+  if (enabled) localStorage.setItem(LOCAL_KEY, "true");
+  else localStorage.removeItem(LOCAL_KEY);
+}
 export function relayAddress() {
   return localStorage.getItem(KEY) ?? import.meta.env.VITE_COOP_RELAY_URL ?? "";
 }
@@ -20,6 +26,7 @@ export function saveRelayAddress(value: string) {
   localStorage.setItem(KEY, url.href.replace(/\/$/, ""));
 }
 export async function configuredRelayAddress() {
+  if (localRelayOnly()) return "";
   const chosen = relayAddress();
   if (chosen) return chosen;
   try {

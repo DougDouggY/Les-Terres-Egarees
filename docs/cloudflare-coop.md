@@ -1,54 +1,77 @@
-# Relais Cloudflare — déploiement
+# Cloudflare — jeu et coopération dans le même projet
 
-Le serveur est fourni dans `worker/index.ts` et `worker/wrangler.jsonc`. Il n’est pas encore déployé sur un compte Cloudflare : aucun compte ni identifiant Cloudflare n’était disponible dans l’environnement de développement.
+## Projet Cloudflare déjà relié à GitHub
 
-## Accès directs
+Le projet existant est **les-terres-egarees**, à l’adresse publique :
 
-- [Créer ou ouvrir son compte Cloudflare](https://dash.cloudflare.com/)
-- [Créer un jeton API Cloudflare](https://dash.cloudflare.com/profile/api-tokens)
-- [Secrets Actions du dépôt GitHub](https://github.com/DougDouggY/Les-Terres-Egarees/settings/secrets/actions)
-- [Déployer le serveur coopératif](https://github.com/DougDouggY/Les-Terres-Egarees/actions/workflows/coop-server.yml)
+https://les-terres-egarees.jeferson-patry-sin.workers.dev
 
-## Mise en ligne depuis GitHub
+La configuration à la racine `wrangler.jsonc` déploie désormais **le site et le relais ensemble**, avec les réglages déjà visibles dans Cloudflare :
 
-1. Créer un compte Cloudflare ou se connecter à son compte. Activer Workers, choisir son sous-domaine `workers.dev` dans le tableau de bord et utiliser un compte avec accès Durable Objects.
-2. Créer un jeton API à partir du modèle Cloudflare **Edit Cloudflare Workers**, limité au compte concerné. Ne jamais coller ce jeton dans le code ou dans une conversation.
-3. Dans les paramètres du dépôt GitHub, rubrique **Secrets and variables → Actions**, créer les deux secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` (l’identifiant du compte est visible dans le tableau de bord Cloudflare).
-4. Dans **Actions**, ouvrir **Déployer le serveur coopératif Cloudflare**, puis **Run workflow**. Le déploiement crée le Worker `les-terres-egarees-coop` et sa classe Durable Object `GameRoom`.
-5. Copier l’adresse publique HTTPS affichée dans le journal de déploiement, par exemple `https://les-terres-egarees-coop.<votre-sous-domaine>.workers.dev`.
-6. Dans le jeu, ouvrir **Coopération → Connexion entre deux PC** sur chacun des deux PC et renseigner cette même adresse. Entrer ensuite son nom et créer ou rejoindre le salon. L’adresse n’est pas secrète.
+- Build command : `npm run build`
+- Deploy command : `npx wrangler deploy`
+- Root directory : `/`
+- Branche de production : `main`
 
-Une fois l’adresse connue, elle peut aussi être placée dans `public/coop-config.json`, propriété `relayUrl`, afin de préconfigurer tous les joueurs à la prochaine publication du site. La variable de compilation `VITE_COOP_RELAY_URL` constitue une troisième méthode. L’adresse saisie dans le navigateur est prioritaire.
+Il n’est pas nécessaire de créer un second Worker ou un nouveau jeton pour cette méthode. La connexion GitHub et le jeton de build déjà configurés dans Cloudflare servent au déploiement.
 
-## Autre méthode, sur une machine connectée à Cloudflare
+### Vérifier le nouveau déploiement
 
-```sh
-npm ci
-npx wrangler login
-npm run coop:check
-npm run coop:deploy
-```
+1. Dans Cloudflare → **Workers & Pages → les-terres-egarees → Deployments**, attendre le build correspondant au dernier commit `main`. Un build antérieur réussi ne contient pas la nouvelle configuration. Si les builds automatiques sont désactivés, lancer un nouveau déploiement du dernier commit `main` ; recommencer uniquement un ancien build peut redéployer l’ancien code.
+2. Dans **Domains**, vérifier que **Production** est activé pour l’adresse `workers.dev`. `workers_dev: true` demande également cette activation au prochain déploiement. L’adresse Preview n’est pas nécessaire pour jouer.
+3. Ouvrir https://les-terres-egarees.jeferson-patry-sin.workers.dev/health . Le navigateur doit afficher du JSON avec `service: "Les Terres Égarées · coopération"`, `protocol: 1` et `transport: "websocket"`.
+4. Ouvrir le jeu dans les deux navigateurs, actualiser les deux pages puis créer/rejoindre un salon. Le relais est préconfiguré : laisser le champ d’adresse facultatif vide et laisser **Test local** décoché.
 
-La configuration utilise les Durable Objects SQLite et les WebSockets avec hibernation. Vérifier les limites et tarifs applicables à son compte Cloudflare avant une utilisation importante. Aucun abonnement ni ressource payante n’a été souscrit pendant cette modification.
+Si `/health` ouvre le jeu au lieu d’afficher le JSON, le site statique a été déployé sans le nouveau relais. Si le build échoue, son journal Cloudflare donne la cause exacte ; ne pas créer manuellement de bindings au hasard.
 
-## Vérification locale
+Le site GitHub Pages reste disponible : https://dougdouggy.github.io/Les-Terres-Egarees/ . Il utilise la même adresse de relais Cloudflare que le site hébergé sur le Worker. Les deux origines sont autorisées.
+
+## Ce que contient le déploiement
+
+- `wrangler.jsonc` : Worker **les-terres-egarees**, ressources `dist`, binding `ASSETS`, binding Durable Objects `ROOMS` et migration SQLite de la classe `GameRoom`.
+- `worker/index.ts` : `/health` et `/rooms/*` passent par le relais ; les autres ressources sont servies par `ASSETS`.
+- Les chemins API sont traités avant les ressources statiques : une route de salon invalide renvoie 404, jamais le HTML de l’application.
+- `public/coop-config.json` : adresse de production partagée par les deux sites. Une adresse renseignée explicitement dans le navigateur reste prioritaire.
+- Le jeu reconnaît son propre domaine ainsi que GitHub Pages pour les WebSockets. Aucun secret Cloudflare n’est présent dans le client.
+
+## Essais locaux
+
+**Deux onglets sans serveur** : dans **Coopération → Connexion entre deux PC**, cocher **Test local : deux onglets du même navigateur** dans les deux vues. Ce mode utilise BroadcastChannel et ne relie pas deux PC distincts.
+
+**Relais seul**, pour les tests du moteur :
 
 ```sh
 npm run coop:server
-# Dans un autre terminal :
 npm run dev
 ```
 
-Renseigner `http://127.0.0.1:9000` dans la connexion du jeu de test. `GET /health` vérifie le serveur ; `GET /rooms/CODE` est réservé aux connexions WebSocket du jeu. Le port 9000 local ne constitue pas un serveur public accessible depuis deux PC sur Internet.
+Renseigner `http://127.0.0.1:9000` et décocher Test local.
 
-`npm run test:coop` lance le Worker local réel avec Wrangler et les parcours de navigateur. Les cas « relais Cloudflare » utilisent deux sessions de navigateur indépendantes, sans BroadcastChannel, et vérifient donc le transport WebSocket plutôt qu’un raccourci entre onglets.
+**Site complet**, comme dans Cloudflare :
+
+```sh
+npm run build
+npx wrangler dev --config wrangler.jsonc --local --port 9010
+```
+
+Le site et `/health` utilisent alors ce même serveur local. Le port local ne constitue pas un serveur Internet public.
+
+`npm run test:coop` vérifie le salon et le relais. `npm run test:cloudflare` compile le site officiel et vérifie le Worker complet avec deux navigateurs indépendants, puis leurs tours et sauvegardes. Ces tests ne remplacent pas la vérification du déploiement sur le compte Cloudflare réel.
+
+## Déploiement manuel alternatif depuis GitHub Actions
+
+Cette méthode n’est **pas nécessaire** lorsque Cloudflare déploie déjà le dépôt avec son intégration GitHub.
+
+1. Dans [API Tokens Cloudflare](https://dash.cloudflare.com/profile/api-tokens), utiliser un jeton **Edit Cloudflare Workers**, limité au compte concerné. Ne jamais coller le jeton dans le code ou dans une conversation.
+2. Dans les [secrets Actions du dépôt](https://github.com/DougDouggY/Les-Terres-Egarees/settings/secrets/actions), définir `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+3. Lancer [Déployer le serveur coopératif Cloudflare](https://github.com/DougDouggY/Les-Terres-Egarees/actions/workflows/coop-server.yml). Ce workflow compile et déploie désormais le même projet complet **les-terres-egarees**.
+
+Autre possibilité sur une machine connectée au compte : `npx wrangler login`, puis `npm run coop:deploy`. La commande `coop:deploy:standalone` conserve l’ancienne possibilité de déployer le relais seul sous le nom **les-terres-egarees-coop** ; ce n’est pas l’adresse préconfigurée dans le jeu.
 
 ## Sécurité et limites
 
-- Deux places sont attribuées par le serveur : hôte et invité. Une troisième connexion ne remplace aucun joueur.
-- Chaque socket est lié à son identifiant de membre et au code de salon. Les enveloppes ne peuvent pas prétendre provenir du partenaire.
-- L’origine du site est vérifiée ; adapter `ALLOWED_ORIGINS` si le domaine du jeu change.
-- Les messages sont bornés et limités en fréquence. Le code est aléatoire et reste destiné à un salon privé entre partenaires de confiance.
-- Le Worker relaie les messages ; l’hôte du jeu continue d’ordonner les états et les tours. Il ne s’agit pas d’un serveur exécutant lui-même toutes les règles ni d’une protection anti-triche complète.
-- La partie est conservée dans les sauvegardes des navigateurs, pas dans un stockage de campagne Cloudflare. Une déconnexion nécessite de recréer un salon et d’héberger une sauvegarde pour reprendre.
-- Sans adresse de relais configurée, seuls deux onglets du même navigateur peuvent se rejoindre. Aucune connexion Internet distante inexistante n’est simulée.
+Deux places sont attribuées par le serveur. Chaque socket est lié à son membre et à son salon ; les messages sont bornés et limités en fréquence. Le code est destiné à un salon privé entre partenaires de confiance.
+
+Le Worker relaie les messages ; l’hôte continue d’ordonner les états et les tours. La campagne et les sauvegardes restent dans les navigateurs. La migration de l’hôte et la reprise automatique après déconnexion ne sont pas disponibles.
+
+Le nom de projet et l’adresse ont été relevés sur les captures fournies. L’environnement de développement ne possède pas de connexion authentifiée au compte Cloudflare et son proxy refuse l’accès direct à ce domaine `workers.dev`. Les tests locaux et le paquet déployable sont vérifiés ; l’accès public doit donc aussi être contrôlé depuis le navigateur du propriétaire.

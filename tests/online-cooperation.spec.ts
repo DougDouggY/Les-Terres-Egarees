@@ -72,8 +72,9 @@ async function prepareHost(
   }, story);
   await p.locator('[data-action="coop-menu"]').click();
   await p.locator("#coop-player-name").fill("Alice");
+  await p.locator(".coop-server-settings summary").click();
+  await p.locator("#coop-local-only").setChecked(!relay);
   if (relay) {
-    await p.locator(".coop-server-settings summary").click();
     await p.locator("#coop-relay").fill("http://127.0.0.1:9000");
   }
   await p.locator('[data-action="coop-load"]').click();
@@ -84,8 +85,9 @@ async function join(p: Page, code: string, relay = false) {
   await p.goto("/");
   await p.locator('[data-action="coop-menu"]').click();
   await p.locator("#coop-player-name").fill("Basile");
+  await p.locator(".coop-server-settings summary").click();
+  await p.locator("#coop-local-only").setChecked(!relay);
   if (relay) {
-    await p.locator(".coop-server-settings summary").click();
     await p.locator("#coop-relay").fill("http://127.0.0.1:9000");
   }
   await p.locator("#coop-code").fill(code);
