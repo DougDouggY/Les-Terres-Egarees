@@ -26,9 +26,11 @@ export class CoopRoom {
   ) {
     this.code = code
       ? code.toUpperCase().replace(/[^A-Z0-9]/g, "")
-      : crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
-    if (!/^[A-Z0-9]{10}$/.test(this.code))
-      throw Error("Le code doit comporter 10 lettres ou chiffres.");
+      : Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
+          String.fromCharCode(65 + (n % 26)),
+        ).join("");
+    if (!/^(?:[A-Z]{4}|[A-Z0-9]{10})$/.test(this.code))
+      throw Error("Le code doit comporter quatre lettres.");
   }
   get connected() {
     return !!this.route;

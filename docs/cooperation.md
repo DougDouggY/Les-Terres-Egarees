@@ -4,9 +4,9 @@
 
 1. L’hôte ouvre **Coopération**, indique son nom de joueur et choisit **Créer une partie à deux**. Le salon et son code sont créés immédiatement, avant les factions et les personnages.
 2. Le partenaire ouvre le même jeu, indique son propre nom et le code, puis choisit **Rejoindre une partie**.
-3. Les deux écrans montrent la même sélection plein écran : Vikings à gauche, Chevaliers à droite. Les illustrations gardent leurs proportions et montrent les personnages en entier. Le titre reste centré au-dessus ; les informations du salon et les validations sont superposées en bas.
-4. Chacun peut maintenir et déplacer son propre pion. Les boutons « Placer mon pion ici » offrent aussi une commande sans glisser. Un joueur ne peut pas déplacer le pion de l’autre. Le camp libre réagit au survol ; la prise soulève le pion et son ombre. Le déplacement normalisé est partagé entre les deux écrans. Un dépôt hors zone ou dans un camp réservé ramène le pion à sa place. Les effets respectent la préférence de réduction des animations.
-5. Un camp déjà réservé ne peut pas être pris par l’autre joueur, y compris si deux commandes arrivent simultanément. **Suivant** est désactivé tant que chacun n’a pas choisi un camp différent. Chacun doit ensuite appuyer sur **Suivant**.
+3. Les deux écrans montrent la même sélection plein écran : Vikings à gauche, Chevaliers à droite. Les illustrations gardent leurs proportions et préservent les têtes des personnages. Le titre reste centré au-dessus ; les informations du salon et les validations sont superposées en bas.
+4. Chacun peut maintenir et déplacer son propre pion. Un clic sur l’illustration ou les touches Entrée/Espace offrent aussi une commande sans glisser. Un joueur ne peut pas déplacer le pion de l’autre. Le camp réagit au survol ; la prise soulève le pion et son ombre. Le déplacement normalisé est partagé entre les deux écrans. Un dépôt hors zone ramène le pion à sa place. On peut déposer son pion sur l’estrade pour annuler son choix. Les effets respectent la préférence de réduction des animations.
+5. Les deux pions peuvent se retrouver du même côté. Dans ce cas, un message demande de choisir chacun une équipe différente. **Suivant** est désactivé tant que chacun n’a pas choisi un camp différent. Chacun doit ensuite appuyer sur **Suivant**.
 6. Une confirmation indique le nom de la personne prenant chaque faction. Les deux joueurs doivent valider. Un retour annule les accords précédents pour les deux joueurs.
 7. Chacun crée son héros et choisit ses compagnons sur son propre écran, avec le créateur et l’introduction existants. Seul son groupe est affiché et modifiable. Le choix de couleur reste personnel, sans doublon avec celle du partenaire.
 8. Le premier groupe terminé attend l’autre. L’hôte construit la campagne avec les deux véritables héros, classes, sexes, visages, équipements initiaux et compagnons validés. Le prologue commence pour les deux joueurs lorsque les deux groupes sont prêts.
@@ -34,7 +34,7 @@ Les trophées exigeant une identité durable de partenaire restent préparés : 
 ## Ressources et mise en œuvre
 
 - `src/network/lobby.ts` : modèle de salon, deux accords, validation des héros et compagnons, couleurs et commandes liées au siège réel de l’expéditeur.
-- `src/ui/cooperative-lobby.ts` : écran immersif, images de groupes, trois variantes de pions, glisser-déposer et commandes alternatives.
+- `src/ui/cooperative-lobby.ts` : écran immersif, images de groupes, pions loup/ours et estrade en bois, glisser-déposer et commandes alternatives.
 - `src/assets/ui/cooperative-factions.png` : illustration originale de sélection, sans modification des terrains RRR/RRTT ni des sprites de jeu.
 - `src/network/room.ts`, `cooperative-session.ts`, `relay-settings.ts` : connexion, choix du relais, paquets de salon puis campagne existante.
 - `worker/index.ts` : relais WebSocket à deux places et routage des ressources ; `wrangler.jsonc` : configuration de production du site et du relais ; `worker/wrangler.jsonc` : configuration du relais seul pour les essais.
@@ -43,16 +43,14 @@ Les trophées exigeant une identité durable de partenaire restent préparés : 
 
 ## Vérifications
 
-353 tests Node réussis pour le moteur et les validations du salon/relais. Les huit parcours coopératifs ont été vérifiés : salon partagé, réservation des camps, variantes, créations séparées, couleurs, dialogues, initiative et combat partagé. Le test du salon a également vérifié deux pions déplacés simultanément pendant plus de dix secondes sans déconnexion. Les trois contrôles de la version compilée sous le Worker complet passent : ressources/API, deux navigateurs avec tours et sauvegardes identiques, puis nouveau salon et chargement des trois variantes. Ces essais utilisent le vrai relais Cloudflare local ; ils ne prouvent pas que le compte Cloudflare public a déjà déployé la dernière version.
+354 tests Node réussis pour le moteur et les validations du salon/relais. Les huit parcours coopératifs ont été vérifiés : salon partagé, même camp bloquant la suite, retour sur l’estrade, créations séparées, couleurs, dialogues, initiative et combat partagé. Le test du salon a également vérifié deux pions déplacés simultanément pendant plus de dix secondes sans déconnexion. Les trois contrôles de la version compilée sous le Worker complet passent : ressources/API, deux navigateurs avec tours et sauvegardes identiques, puis salon de quatre lettres et chargement des pions animaux et de l’estrade. Ces essais utilisent le vrai relais Cloudflare local ; ils ne prouvent pas que le compte Cloudflare public a déjà déployé la dernière version.
 
 La compilation TypeScript du client et du Worker, ainsi que l’empaquetage local du Worker avec Wrangler, ont réussi. Deux parcours supplémentaires vérifient le Worker complet avec les ressources du site compilé, la connexion de deux navigateurs indépendants, leurs activations et leurs sauvegardes. Ces vérifications locales ne constituent pas une vérification d’accès au domaine Cloudflare public, bloqué depuis l’environnement de développement.
 
-## Comparaison temporaire des pions
+## Écran de sélection définitif
 
-Le sélecteur **Essai des pions** change la variante pour les deux joueurs dans le même salon. Il conserve les factions et les validations déjà effectuées.
+Le loup et l’ours identifient les deux joueurs, indépendamment de leurs factions. Le sélecteur temporaire et les propositions de socles/étendards ont été retirés. Une estrade de bois porte le code et son bouton Copier, puis Suivant. Ses deux emplacements permettent de reprendre une position neutre. L’hôte peut essayer son pion en attendant son partenaire ; le double accord reste nécessaire pour démarrer la création.
 
-- **A · Socles évolutifs** : socles bronze et argent, hache ou épée indépendante qui vient se planter selon la faction. Le pion redevient neutre quand on le saisit.
-- **B · Loup et ours** : figurines sculptées sur socles, taille et importance comparables, petite rotation et impact à la pose.
-- **C · Étendards** : tissus ocre et ardoise, plantation puis mouvement discret.
+Les illustrations occupent chaque moitié sans bord flou et sans déformation ; le recadrage est aligné en haut pour préserver les têtes. La pose anime la figurine avec une rotation, une chute brève et de la poussière. Les mouvements et le retour sont partagés entre les écrans. Les préférences de réduction des animations restent respectées.
 
-Les huit PNG transparents sont séparés dans `src/assets/ui/lobby-pawns/`. Les armes ne sont pas fusionnées aux socles. Aucun de ces objets ne remplace les illustrations de personnages ni les ressources tactiques. Le sélecteur est provisoire et pourra être retiré après validation visuelle.
+Les nouveaux codes comportent quatre lettres majuscules. Le client et le Worker acceptent encore les anciens codes de dix caractères pour les salons déjà ouverts. Un code occupé ne permet jamais de remplacer son hôte ou son partenaire. Le Worker Cloudflare doit être redéployé avec la mise à jour des routes de quatre lettres.

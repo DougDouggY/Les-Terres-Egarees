@@ -8722,3 +8722,40 @@ textarea,
 .pawn-retiring .pawn-weapon {animation:weapon-lift .18s ease-out both;}
 /* Do not inherit the global solid button hover behind transparent game pieces. */
 .shared-faction-lobby .lobby-pawn:hover:not(:disabled) {background:transparent;border-color:transparent;}
+/* Final faction table: animal pieces, a wooden return tray and no duplicate labels. */
+body:has(.shared-faction-lobby) .coop-banner {display:none;}
+.shared-faction-lobby .faction-group-art::before {display:none;}
+.shared-faction-lobby .faction-group-art svg {width:100%;height:100%;}
+.shared-faction-lobby>header {top:24px;}
+.shared-faction-lobby .lobby-faction-heading {top:125px;}
+.shared-faction-lobby .lobby-faction {cursor:pointer;}
+.shared-faction-lobby .lobby-pawn {min-height:160px;}
+.shared-faction-lobby .pawn-slot.neutral-pawn {bottom:calc(40px + clamp(135px,17vw,175px) - 50px);z-index:7;}
+.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="1"] {left:calc(50% - min(260px,26vw));}
+.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="2"] {left:calc(50% + min(260px,26vw));}
+.lobby-pieces:has(.chosen-north[data-slot="1"]):has(.chosen-north[data-slot="2"]) .chosen-north[data-slot="1"] {left:19%;}
+.lobby-pieces:has(.chosen-north[data-slot="1"]):has(.chosen-north[data-slot="2"]) .chosen-north[data-slot="2"] {left:31%;}
+.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(.chosen-knight[data-slot="2"]) .chosen-knight[data-slot="1"] {left:69%;}
+.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(.chosen-knight[data-slot="2"]) .chosen-knight[data-slot="2"] {left:81%;}
+.shared-faction-lobby>footer.lobby-dais {bottom:40px;width:min(900px,94vw);height:clamp(135px,17vw,175px);z-index:5;}
+.lobby-dais-art {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+.dais-rests {position:absolute;inset:0 6% 52%;display:flex;justify-content:space-between;}
+.dais-rests button {width:32%;border:0;background:transparent;opacity:1;cursor:pointer;}
+.dais-rests button:hover:not(:disabled) {background:radial-gradient(ellipse,#d8c79533,transparent 70%);}
+.dais-rests button:disabled {background:transparent;cursor:default;}
+.dais-controls {position:absolute;left:8%;right:8%;top:52%;bottom:16%;display:flex;align-items:center;justify-content:center;gap:40px;}
+.dais-controls .lobby-room {font-size:15px;text-shadow:0 2px 3px #000;}
+.dais-controls .lobby-room strong {font-size:23px;letter-spacing:.15em;}
+.dais-controls .lobby-room button {font-size:12px;padding:8px 12px;}
+.dais-controls .lobby-next {min-width:145px;font-size:15px;}
+.lobby-conflict {position:absolute;left:0;right:0;bottom:100%;font-size:15px;color:#ffe1a0;text-shadow:0 2px 4px #000;margin:0 0 7px;}
+.shared-faction-lobby .pawn-landing .pawn-figure {animation:none;}
+.shared-faction-lobby .pawn-landing .pawn-model {animation:animal-arrival 750ms cubic-bezier(.15,.7,.35,1) both;animation-delay:var(--pawn-landing-delay,0ms);}
+.shared-faction-lobby .pawn-landing .pawn-model::after {animation:animal-dust 750ms ease-out both;animation-delay:var(--pawn-landing-delay,0ms);background:radial-gradient(ellipse,#d5c19d99,transparent 70%);height:20px;}
+@keyframes animal-arrival {0%{transform:translateY(-42px) rotate(-8deg);filter:drop-shadow(0 22px 10px #0009)} 48%{transform:translateY(2px) rotate(2deg)} 65%{transform:translateY(-3px) rotate(-1deg)} 85%,100%{transform:none;filter:drop-shadow(0 8px 6px #000b)}}
+@keyframes animal-dust {0%,35%{opacity:0;transform:scale(.6)} 52%{opacity:.9} 100%{opacity:0;transform:scale(1.7,1.3)}}
+@media(max-width:700px){.dais-controls{gap:12px;left:5%;right:5%}.dais-controls .lobby-next{min-width:95px;font-size:13px}.dais-controls .lobby-room{font-size:11px;gap:5px}.dais-controls .lobby-room strong{font-size:17px}.lobby-conflict{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.shared-faction-lobby .pawn-landing .pawn-model {animation:none!important;}.shared-faction-lobby .pawn-landing .pawn-model::after {animation:none!important;opacity:0;}}
+
+.shared-faction-lobby .lobby-pieces {z-index:6;}
+.lobby-dais-art {object-fit:contain;}

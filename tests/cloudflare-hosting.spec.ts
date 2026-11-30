@@ -147,7 +147,7 @@ test("Worker complet : deux navigateurs jouent et sauvegardent via le relais du 
   }
 });
 
-test("Worker complet : nouveau salon et trois variantes graphiques sans ressources manquantes", async ({
+test("Worker complet : salon court, estrade et pions animaux sans ressources manquantes", async ({
   browser,
 }) => {
   const ca = await browser.newContext({
@@ -172,32 +172,35 @@ test("Worker complet : nouveau salon et trois variantes graphiques sans ressourc
     await b.locator("#coop-player-name").fill("Basile");
     await b.locator("#coop-code").fill(code);
     await b.locator('[data-action="coop-join"]').click();
-    await expect(a.locator('[data-lobby-choose="north"]')).toBeEnabled();
-    await a.locator('[data-lobby-choose="north"]').click();
-    await expect(b.locator('[data-lobby-choose="north"]')).toBeDisabled();
-    await b.locator('[data-lobby-choose="knight"]').click();
-    for (const variant of ["animals", "standards", "bases"]) {
-      await a.locator("select[data-pawn-variant]").selectOption(variant);
-      await expect(b.locator(".shared-faction-lobby")).toHaveAttribute(
-        "data-pawn-variant",
-        variant,
-      );
-      await expect
-        .poll(() =>
-          a
-            .locator(".pawn-model img")
-            .evaluateAll((imgs) =>
-              imgs.every(
-                (el) =>
-                  (el as HTMLImageElement).complete &&
-                  (el as HTMLImageElement).naturalWidth > 0,
-              ),
+    await expect(b.locator('[data-pawn="2"]')).toContainText("Basile");
+    expect(code).toMatch(/^[A-Z]{4}$/);
+    await a.screenshot({ path: "artifacts/coop-animal-dais.png" });
+    await a
+      .locator('[data-lobby-choose="north"]')
+      .click({ position: { x: 80, y: 220 } });
+    await b
+      .locator('[data-lobby-choose="north"]')
+      .click({ position: { x: 80, y: 220 } });
+    await expect(a.locator("[data-lobby-next]")).toBeDisabled();
+    await expect(b.locator(".lobby-conflict")).toBeVisible();
+    await b
+      .locator('[data-lobby-choose="knight"]')
+      .click({ position: { x: 80, y: 220 } });
+    await expect
+      .poll(() =>
+        a
+          .locator(".lobby-pawn img,.lobby-dais-art")
+          .evaluateAll((imgs) =>
+            imgs.every(
+              (el) =>
+                (el as HTMLImageElement).complete &&
+                (el as HTMLImageElement).naturalWidth > 0,
             ),
-        )
-        .toBe(true);
-      for (const p of [a, b])
-        await expect(p.locator("[data-lobby-next]")).toBeEnabled();
-    }
+          ),
+      )
+      .toBe(true);
+    for (const p of [a, b])
+      await expect(p.locator("[data-lobby-next]")).toBeEnabled();
     for (const f of ["north", "knight"]) {
       await expect(
         a.locator(`.faction-${f} .faction-group-art g`),

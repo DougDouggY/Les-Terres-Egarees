@@ -32,7 +32,7 @@ test("relais : une origine non autorisée est refusée avant l’accès au salon
       },
     },
   };
-  const request = new Request("https://relay.example/rooms/ABCDEF1234", {
+  const request = new Request("https://relay.example/rooms/ABCD", {
     headers: { Upgrade: "websocket", Origin: "https://intruder.example" },
   });
   assert.equal((await worker.fetch(request, env)).status, 403);
@@ -53,13 +53,13 @@ test("relais : le code détermine l’unique Durable Object du salon", async () 
     },
   };
   const response = await worker.fetch(
-    new Request("https://relay.example/rooms/ABCDEF1234", {
+    new Request("https://relay.example/rooms/ABCD", {
       headers: { Upgrade: "websocket", Origin: "https://game.example" },
     }),
     env,
   );
-  assert.equal(await response.text(), "ABCDEF1234");
-  assert.equal(code, "ABCDEF1234");
+  assert.equal(await response.text(), "ABCD");
+  assert.equal(code, "ABCD");
 });
 
 test("hébergement : les pages du jeu sont servies par ASSETS, les routes API invalides restent des 404", async () => {

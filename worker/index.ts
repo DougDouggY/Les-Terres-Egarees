@@ -33,7 +33,7 @@ export default {
       return env.ASSETS
         ? env.ASSETS.fetch(request)
         : new Response("Ressource inconnue", { status: 404 });
-    const match = url.pathname.match(/^\/rooms\/([A-Z0-9]{10})$/);
+    const match = url.pathname.match(/^\/rooms\/([A-Z]{4}|[A-Z0-9]{10})$/);
     if (!match || request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
       return new Response("Salon inconnu", { status: 404 });
     const origin = request.headers.get("Origin");

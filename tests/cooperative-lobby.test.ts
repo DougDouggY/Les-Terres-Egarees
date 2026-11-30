@@ -44,27 +44,20 @@ test("salon : noms obligatoires, bornés et distincts des noms des héros", () =
   assert.deepEqual(s.names, ["Alice", null]);
   assert.deepEqual(s.choices, [null, null]);
 });
-test("salon : le camp réservé ne peut pas être pris, même par une commande concurrente", () => {
+test("salon : les deux pions peuvent choisir le même camp mais ne peuvent pas continuer", () => {
   let s = apply(newLobby("Alice"), 2, { kind: "join", name: "Basile" });
   s = apply(s, 1, { kind: "choose", faction: "north" });
-  assert.throws(
-    () => apply(s, 2, { kind: "choose", faction: "north" }),
-    /réservé/,
-  );
-  assert.deepEqual(s.choices, ["north", null]);
+  s = apply(s, 2, { kind: "choose", faction: "north" });
+  assert.deepEqual(s.choices, ["north", "north"]);
   assert.equal(complementaryFactions(s), false);
   assert.throws(() => apply(s, 1, { kind: "ready", assignment: s.assignment }));
+  s = apply(s, 2, { kind: "choose", faction: null });
+  assert.deepEqual(s.choices, ["north", null]);
 });
-test("salon : les trois variantes et les mouvements partagés conservent les accords", () => {
+test("salon : les mouvements partagés conservent les accords", () => {
   let s = chosen();
   const assignment = s.assignment;
   s = apply(s, 1, { kind: "ready", assignment });
-  for (const variant of ["bases", "animals", "standards"] as const) {
-    s = apply(s, 2, { kind: "pawn-variant", variant });
-    assert.deepEqual(s.choices, ["north", "knight"]);
-    assert.equal(s.assignment, assignment);
-    assert.equal(s.ready[0], true);
-  }
   s = apply(s, 2, { kind: "pawn-drag", position: { x: 0.8, y: 0.4 } });
   assert.deepEqual(s.pawnDrags, [null, { x: 0.8, y: 0.4 }]);
   assert.throws(() =>
@@ -165,4 +158,20 @@ test("salon : chaque couleur reste propre à son joueur et les doublons sont ref
   assert.equal(s.colors.player2, "orange");
   assert.throws(() => apply(s, 2, { kind: "color", color: "green" }));
   assert.equal(s.colors.player2, "orange");
+});
+
+test("salon : nouveaux codes de quatre lettres et anciens codes encore acceptés", async () => {
+  const { CoopRoom } = await import("../src/network/room");
+  const make = (code?: string) =>
+    new CoopRoom(
+      true,
+      code,
+      () => {},
+      () => {},
+    );
+  for (let i = 0; i < 20; i++) assert.match(make().code, /^[A-Z]{4}$/);
+  assert.equal(make("abcd").code, "ABCD");
+  assert.equal(make("ABCDEF1234").code, "ABCDEF1234");
+  assert.throws(() => make("1234"));
+  assert.throws(() => make("ABC"));
 });
