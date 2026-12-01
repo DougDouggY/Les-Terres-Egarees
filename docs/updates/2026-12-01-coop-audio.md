@@ -2,7 +2,7 @@
 
 ## Changements
 
-- Quatre musiques Pixabay : accueil, exploration, dialogue/attente et combat. Bruitages enregistrés pour armes, boucliers, projectiles, magie et pas. Suppression du générateur de bips ; sons servis localement et volumes indépendants dans Options. Provenance, licence et empreintes : `docs/audio/`.
+- Quatre musiques Pixabay : accueil, exploration, dialogue/attente et combat. Bruitages enregistrés pour armes, boucliers, projectiles, magie et pas. Suppression du générateur de bips ; sons servis localement et volumes indépendants dans Options. Volumes des enregistrements harmonisés avant mixage, fichiers audio versionnés par publication pour éviter un ancien cache. Provenance, licence et empreintes : `docs/audio/`.
 - Nouvelle affiche de tempête rouge sur l’accueil et les écrans d’attente.
 - Après le checkpoint commun des quatre illustrations, les joueurs lisent maintenant simultanément leurs dialogues personnels. Le combat ne démarre qu’après les deux fins de lecture.
 - Les dialogues communs se lisent localement, sans barrière à chaque réplique. La fin de chaque scène reste commune. Les effets de scénario sont appliqués par l’hôte une seule fois ; un acquittement ne reconstruit pas l’écran de lecture de l’autre joueur.

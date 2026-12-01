@@ -6,7 +6,7 @@ Licence consultée : [Pixabay Content License, texte complet](https://pixabay.co
 
 Les quatre musiques sont de **DeusLower**. Les pages des ressources choisies n'indiquaient pas d'enregistrement YouTube Content ID au téléchargement ; ce relevé ne garantit pas l'absence de réclamation future.
 
-Conversion MP3 → Ogg Vorbis pour l'intégration web. Les pas sont raccourcis à un appui pour éviter la superposition de boucles de marche. Les fichiers sont servis avec le jeu, sans connexion à Pixabay pendant la partie.
+Conversion MP3 → Ogg Vorbis pour l'intégration web. Musiques harmonisées à une cible de −20 LUFS avec crête vraie limitée à −1,5 dBTP ; bruitages harmonisés à une crête de −2 dBFS. Les pas sont raccourcis à un appui pour éviter la superposition de boucles de marche. Les fichiers sont servis avec le jeu, sans connexion à Pixabay pendant la partie.
 
 - Accueil : Fantasy Medieval Epic Music.
 - Carte : Fantasy Medieval Ambient.

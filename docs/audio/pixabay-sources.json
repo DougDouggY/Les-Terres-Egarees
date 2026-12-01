@@ -10,7 +10,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "9062abedbd5af5657f2e085ffab71b6ee20c96558853f0ca43c0d804e4a73510"
+    "sha256": "105f270923c88df9110ffae3684544b40da0affc7398a7376d69c74640aeba06",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
   },
   {
     "key": "music-explore",
@@ -23,7 +24,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "74a56eb70780c339cd3612096caf6de23b14af3aea2e19a3d72135b87cc748fc"
+    "sha256": "8b0a7a637b11f38ab62b934ee96cfa6d6bd38352ae9287d64cbfab479a9f6a9b",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
   },
   {
     "key": "music-story",
@@ -36,7 +38,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "b54cecb27c447367bd3b9a12f05fb79eaf3b4ec3bcd845f74e38e15ef7d99fae"
+    "sha256": "76d773c5b90782ac5c467f82dd09201c4fe79227739317d103f141dec7767cee",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
   },
   {
     "key": "music-battle",
@@ -49,7 +52,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "a6e47c304207e8318a495730c57521a72e6a8b7c430c6ec7e4792bc6bc14b134"
+    "sha256": "04303ad0ee868f451ec6012220bfb64cc8bd293df55d6bc92794d01c7c3e2e3b",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
   },
   {
     "key": "sword",
@@ -62,7 +66,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "ed53d83dd3db005ff18abaadfcf437e6a8a9337bc58ab39bd08e056edd03e62b"
+    "sha256": "f0f5263ae35b4992fa0f523d3ef6c3b6f903362a19a54e1e74b20a94c16e1664",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "shield",
@@ -75,7 +80,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "0a682c78a2827b6f959c948263058854437a47e553738d47e292aa773b44994e"
+    "sha256": "c5f975df031424325166b4c59e6b40a508b6db72e0f09749aafd08e064331d2b",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "arrow",
@@ -88,7 +94,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "3894f27e68a09e348e4a78cfc83aa6f638b7983cc85f1bcdd289340084b33afc"
+    "sha256": "ac15de9e04c928b4388619605052d7350bdc46fff9b94f18238465c1ef3df53e",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "step-armor",
@@ -101,7 +108,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "13239f3e655f2db270f7f79d981369040a09ef224974b1f5d336ee27b6af5e85"
+    "sha256": "36b6419da353956c9469d47a02814e5cb76691962aaeda9e22e38cb0104f9ab7",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "step",
@@ -114,7 +122,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "042abdcec4f1bbac3fdab591a525107b759e4248a55c9bdebe5837419705480a"
+    "sha256": "472c6879b5ef8773f4e88dea4f7d28a62a03722873bea5c04046768c19e5a68a",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "fire",
@@ -127,7 +136,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "f727a37e8f29bf86ce638a8d5818b85f5efb887fa05a4acf19daeb86922b8be8"
+    "sha256": "67bf3b6cb801f36488a5aa805e68ac500da55bc57dd0f3ce0442f6f66866a955",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "heal",
@@ -140,7 +150,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "0302eb0abf233eaa9997089a27199e31d7c273dd723da7d4abd54310231b4c95"
+    "sha256": "88fb59fdf8a896485dd02015e81c1b6af9469c85ef2786c99d3553837bac59d7",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "thunder",
@@ -153,7 +164,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "040e2b518b2ba027695f56ce3f6f01286e5f003997edfef403ee782e76431aef"
+    "sha256": "63df27ad3e6ee8e2064c56c99160e7f6ca30035302f17de54c111437794e772d",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "arrow-impact",
@@ -166,7 +178,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "1b4ccf706519459f5184a7dfa86e9136cccd681d85dc54ca6d436dfbd51738e3"
+    "sha256": "ee42bcaec360f9af8bec45ad55ae834b2c01a8b5d7c79d7979f77887b085a633",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "axe",
@@ -179,7 +192,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "60020264910038f91619b570090daf1470234e2d7dd7dfdbb19dd0843a778ffc"
+    "sha256": "7fd461b79629f7c513417687aed0376e7d180ad53a0f16eb74c1a875bf9320ac",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "swing",
@@ -192,7 +206,8 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "d8f02ccafc30149aa25437916c1234855799764bcf66cd3806c8dee1faadb6a8"
+    "sha256": "0913e558a8579a2b0fe0d55a11a3ac9eb24adae828f8c1013f66279b96bbb4fe",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   },
   {
     "key": "fire-whoosh",
@@ -205,6 +220,7 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "5f2d385ca9022a729a5999340317fdc4f8e2a168c2ebafde58135f233e002b04"
+    "sha256": "7cc2391548b49f73aba383fd43abb87c71ba43d640410a87fb48b7f0bd3453b8",
+    "processing": "Ogg Vorbis; peak normalized to -2 dBFS; single footstep trim where applicable"
   }
 ]

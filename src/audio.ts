@@ -82,7 +82,7 @@ export class GameAudio {
       requestAnimationFrame(fade);
     }
     this.music = new Audio(
-      `${import.meta.env.BASE_URL}audio/music-${scene}.ogg`,
+      `${import.meta.env.BASE_URL}audio/music-${scene}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
     );
     this.music.loop = true;
     this.music.volume = this.musicVolume;
@@ -96,7 +96,9 @@ export class GameAudio {
       this.voices.size >= 12
     )
       return;
-    const voice = new Audio(`${import.meta.env.BASE_URL}audio/${cue}.ogg`);
+    const voice = new Audio(
+      `${import.meta.env.BASE_URL}audio/${cue}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
+    );
     voice.volume = Math.min(1, this.effectsVolume * gain);
     this.voices.add(voice);
     const done = () => this.voices.delete(voice);
