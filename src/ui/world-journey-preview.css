@@ -192,3 +192,108 @@
     width: 46px;
   }
 }
+/* Place signs stay on the map; chapter numbers belong only to test controls. */
+.journey-node {
+  width: max-content;
+  max-width: 150px;
+  height: auto;
+  min-height: 27px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid #392514;
+  background: repeating-linear-gradient(
+    3deg,
+    #744b29 0 3px,
+    #795131 4px 7px,
+    #624123 8px 9px
+  );
+  color: #ffebba;
+  font: 600 14px var(--serif);
+  text-shadow: 0 1px 2px #160c05;
+  transform: translate(-50%, 13px);
+  box-shadow:
+    inset 0 0 0 2px #c0995c55,
+    1px 3px 4px #30231699;
+}
+.journey-node::after {
+  content: "";
+  position: absolute;
+  left: 47%;
+  top: 100%;
+  width: 5px;
+  height: 12px;
+  background: #654120;
+  border: 1px solid #392514;
+}
+.journey-node[aria-current="step"] {
+  background-color: #744b29;
+  color: #ffefbf;
+  border-color: #f0d496;
+}
+.journey-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.journey-night {
+  background: #08142e;
+  mix-blend-mode: multiply;
+}
+.journey-sunset {
+  background: linear-gradient(160deg, #ff8e47, #ecbd75 50%, #6e3754);
+  mix-blend-mode: multiply;
+}
+.journey-six[hidden],
+.journey-exit-full[hidden],
+.journey-cinematic-caption[hidden],
+.journey-cave[hidden] {
+  display: none;
+}
+.journey-preview .journey-six {
+  padding: 5px;
+  border: 1px solid #bea36d;
+}
+.journey-exit-full {
+  position: absolute;
+  z-index: 10;
+  top: 15px;
+  right: 15px;
+  background: #172019e8;
+}
+.journey-cinematic-caption {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 10px 24px;
+  background: #172019d9;
+  border: 1px solid #aa905b;
+  font: 22px var(--serif);
+  text-align: center;
+}
+.journey-preview.is-immersive {
+  display: block;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+}
+.journey-preview.is-immersive > header,
+.journey-preview.is-immersive > nav,
+.journey-preview.is-immersive > footer {
+  display: none;
+}
+.journey-preview.is-immersive .journey-scroll {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.journey-preview.is-immersive .journey-art {
+  margin: 0;
+}
+[data-journey-finish-six][hidden] {
+  display: none;
+}

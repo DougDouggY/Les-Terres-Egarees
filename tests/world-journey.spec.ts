@@ -100,3 +100,61 @@ test("deux équipes : elles restent ensemble hors séparation et partagent la d�
     );
   expect(coordinates[0]).toEqual(coordinates[1]);
 });
+
+test("vue plein écran, panneaux, lumières et deux fins possibles au chapitre 6", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".test-hub > summary").click();
+  await page.locator('[data-action="world-journey-trial"]').click();
+  const root = page.locator(".journey-preview");
+  await expect(root).toBeVisible();
+  const labels = await page.locator(".journey-node").allTextContents();
+  expect(labels.every((label) => !/^\d/.test(label))).toBe(true);
+  await page.locator("[data-journey-fog]").uncheck();
+  await page.locator("[data-journey-light]").selectOption("0");
+  await expect(root).toHaveAttribute("data-light", "Nuit");
+  await page.locator("[data-journey-full]").click();
+  await expect(root).toHaveClass(/is-immersive/);
+  const size = await page.locator(".journey-scroll").boundingBox();
+  expect(size?.width).toBe(page.viewportSize()!.width);
+  expect(size?.height).toBe(page.viewportSize()!.height);
+  await page.screenshot({ path: "/tmp/lte-journey2-night-fullscreen.png" });
+  await page.locator("[data-journey-exit-full]").click();
+  await page.locator("[data-journey-light]").selectOption("19");
+  await expect(root).toHaveAttribute("data-light", "Coucher du jour");
+  await page.screenshot({ path: "/tmp/lte-journey2-dusk.png" });
+  await page.locator("[data-journey-light]").selectOption("6");
+  await expect(root).toHaveAttribute("data-light", "Lever du jour");
+  await page.locator("[data-journey-light]").selectOption("auto");
+  await page.locator("[data-journey-speed]").selectOption("8");
+  for (const first of ["castle", "ambush"]) {
+    await page.locator('.journey-chapters [data-journey-to="6"]').click();
+    const winner = page.locator(`[data-journey-winner="${first}"]`);
+    await expect(winner).toBeVisible();
+    await winner.click();
+    const finish = page.locator("[data-journey-finish-six]");
+    await expect(finish).toBeVisible();
+    const positions = await page
+      .locator(".journey-banner")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => [n.getAttribute("data-x"), n.getAttribute("data-y")]),
+      );
+    expect(positions[0]).toEqual(positions[1]);
+    expect(Number(positions[0][0])).toBeCloseTo(
+      first === "castle" ? 0.21 : 0.14,
+    );
+    await finish.click();
+    await expect(root).toHaveAttribute("data-moving", "false");
+    await expect(page.locator('[data-party="wolf"]')).toHaveAttribute(
+      "data-x",
+      "0.14000",
+    );
+    await expect(page.locator('[data-party="bear"]')).toHaveAttribute(
+      "data-x",
+      "0.14000",
+    );
+    await expect(finish).toBeHidden();
+    await page.locator("[data-journey-reset]").click();
+  }
+});

@@ -7,6 +7,7 @@ import {
   worldStops,
   chapterRoute,
   worldDistance,
+  journeyLight,
 } from "../src/data/world-journey";
 import { mixedMusicVolume, mixedEffectVolume } from "../src/audio-mix";
 const finish = (j: {
@@ -106,4 +107,100 @@ test("deux groupes : séparation aux chapitres 4 et 6, attente et réunion aux �
   assert.equal(j.separated, false);
   j.reset();
   assert.equal(j.trail.length, 1);
+});
+
+test("itinéraire : passage à la grotte, retours au château après ravitaillement et convoi", () => {
+  const j = new CooperativeWorldJourney();
+  const phases = new Map<string, { x: number; y: number }[]>();
+  j.travelTo(6);
+  for (let n = 0; j.moving && n < 10000; n++) {
+    j.update(0.1, 8);
+    if (!j.groups.some((g) => g.moving))
+      phases.set(
+        j.phaseLabel,
+        j.groups.map((g) => ({ ...g.position })),
+      );
+  }
+  assert.ok([...phases.keys()].some((s) => s.includes("refuge de Maëlys")));
+  const castle = worldStops[3];
+  for (const name of ["Ravitaillement terminé", "Convoi terminé"]) {
+    const entry = [...phases.entries()].find(([s]) => s.startsWith(name));
+    assert.ok(entry, name);
+    assert.ok(entry[1].every((p) => worldDistance(p, castle) < 0.001));
+  }
+  assert.equal(j.canResolveSix, true);
+});
+
+test("chapitre 6 : chaque ordre de victoire rejoint l’autre équipe puis revient au château sans rejouer la séquence", () => {
+  for (const first of ["castle", "ambush"] as const) {
+    const j = new CooperativeWorldJourney();
+    j.travelTo(6);
+    finish(j);
+    const wolf = { ...j.groups[0].position },
+      bear = { ...j.groups[1].position };
+    assert.equal(j.resolveChapterSix(first), true);
+    j.update(0.1, 1);
+    if (first === "castle") {
+      assert.deepEqual(j.groups[0].position, wolf);
+      assert.notDeepEqual(j.groups[1].position, bear);
+    } else {
+      assert.notDeepEqual(j.groups[0].position, wolf);
+      assert.deepEqual(j.groups[1].position, bear);
+    }
+    finish(j);
+    assert.equal(j.canResolveSix, false);
+    assert.equal(j.resolveChapterSix(first), false);
+    assert.equal(j.canFinishSix, true);
+    const support = first === "castle" ? wolf : bear;
+    assert.ok(
+      j.groups.every((g) => worldDistance(g.position, support) < 0.001),
+    );
+    assert.equal(j.finishChapterSix(), true);
+    finish(j);
+    assert.equal(j.canFinishSix, false);
+    assert.ok(
+      j.groups.every((g) => worldDistance(g.position, worldStops[3]) < 0.001),
+    );
+    j.travelTo(7);
+    assert.match(j.phaseLabel, /Départ commun du château/);
+    finish(j);
+    assert.equal(j.separated, false);
+  }
+});
+
+test("halte facultative : sur la route entre port et pont, la nuit, les deux choix reprennent au même endroit", () => {
+  const port = worldStops[10],
+    event = worldStops[11],
+    bridge = worldStops[12];
+  assert.ok(port.x < event.x && event.x < bridge.x);
+  for (const choice of ["combat", "continue"] as const) {
+    const j = new CooperativeWorldJourney();
+    j.encounterChoice = choice;
+    j.travelTo(11);
+    finish(j);
+    assert.ok(j.hour % 24 < 5 || j.hour % 24 > 20);
+    assert.match(
+      j.phaseLabel,
+      choice === "combat" ? /arrêt pour le combat/ : /sans combat/,
+    );
+    j.travelTo(12);
+    finish(j);
+    assert.ok(j.groups.every((g) => worldDistance(g.position, bridge) < 0.001));
+  }
+});
+
+test("lumière : aube et crépuscule progressifs, pause du voyage sans avancer l’heure", () => {
+  assert.ok(journeyLight(0).night > journeyLight(12).night);
+  assert.ok(journeyLight(6).warm > journeyLight(12).warm);
+  assert.ok(journeyLight(19).warm > 0);
+  assert.ok(
+    Math.abs(journeyLight(18.99).night - journeyLight(19.01).night) < 0.01,
+  );
+  const j = new CooperativeWorldJourney();
+  j.travelTo(4);
+  j.update(0.1, 1);
+  j.paused = true;
+  const hour = j.hour;
+  j.update(100, 8);
+  assert.equal(j.hour, hour);
 });

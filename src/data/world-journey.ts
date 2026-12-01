@@ -9,6 +9,9 @@ export type WorldStop = WorldPoint & {
 };
 const point = (x: number, y: number): WorldPoint => ({ x, y });
 /** Cartographic layout for the independent review. This does not author missions. */
+export const homeCastle = point(0.14, 0.55);
+export const maelysCave = point(0.2, 0.39);
+export const ambushClearing = point(0.21, 0.64);
 const locations: {
   id: string;
   x: number;
@@ -16,133 +19,112 @@ const locations: {
   via?: [number, number][];
   labelOffset?: [number, number];
 }[] = [
-  { id: "prologue", x: 0.19, y: 0.79 },
+  { id: "prologue", x: 0.18, y: 0.79 },
   {
     id: "1",
-    x: 0.22,
-    y: 0.69,
+    x: 0.2,
+    y: 0.51,
     via: [
-      [0.22, 0.77],
-      [0.26, 0.74],
-      [0.26, 0.72],
+      [0.17, 0.73],
+      [0.16, 0.65],
+      [0.18, 0.58],
     ],
   },
   {
     id: "2",
-    x: 0.265,
-    y: 0.55,
+    x: 0.31,
+    y: 0.36,
     via: [
-      [0.2, 0.64],
-      [0.23, 0.59],
+      [0.2, 0.39],
+      [0.25, 0.39],
     ],
   },
   {
     id: "3",
-    x: 0.17,
-    y: 0.46,
+    ...homeCastle,
     via: [
-      [0.24, 0.52],
-      [0.2, 0.5],
+      [0.26, 0.42],
+      [0.22, 0.47],
+      [0.18, 0.5],
     ],
-    labelOffset: [-22, -18],
   },
   {
     id: "4",
-    x: 0.315,
-    y: 0.45,
+    x: 0.29,
+    y: 0.62,
     via: [
-      [0.21, 0.46],
-      [0.26, 0.47],
+      [0.18, 0.6],
+      [0.23, 0.63],
     ],
+    labelOffset: [0, -15],
   },
   {
     id: "5",
-    x: 0.355,
-    y: 0.36,
+    x: 0.32,
+    y: 0.75,
     via: [
-      [0.3, 0.42],
-      [0.33, 0.39],
+      [0.18, 0.6],
+      [0.2, 0.7],
+      [0.26, 0.75],
     ],
   },
   {
     id: "6",
-    x: 0.17,
-    y: 0.46,
+    ...homeCastle,
     via: [
-      [0.31, 0.35],
-      [0.26, 0.39],
-      [0.22, 0.43],
+      [0.26, 0.75],
+      [0.2, 0.7],
+      [0.18, 0.6],
     ],
     labelOffset: [20, 15],
   },
   {
     id: "7",
-    x: 0.33,
-    y: 0.245,
+    x: 0.35,
+    y: 0.83,
     via: [
-      [0.2, 0.41],
-      [0.25, 0.35],
-      [0.285, 0.31],
+      [0.18, 0.6],
+      [0.2, 0.7],
+      [0.26, 0.75],
+      [0.32, 0.78],
     ],
   },
   {
     id: "8",
-    x: 0.458,
-    y: 0.425,
+    x: 0.44,
+    y: 0.6,
     via: [
-      [0.36, 0.27],
-      [0.39, 0.31],
-      [0.41, 0.35],
-      [0.43, 0.39],
+      [0.39, 0.76],
+      [0.41, 0.69],
     ],
   },
-  {
-    id: "9",
-    x: 0.58,
-    y: 0.405,
-    via: [
-      [0.49, 0.42],
-      [0.535, 0.425],
-    ],
-  },
-  {
-    id: "10",
-    x: 0.675,
-    y: 0.415,
-    via: [
-      [0.62, 0.415],
-      [0.66, 0.43],
-    ],
-  },
+  { id: "9", x: 0.55, y: 0.59, via: [[0.5, 0.59]] },
+  { id: "10", x: 0.64, y: 0.6, via: [[0.6, 0.59]] },
   {
     id: "10.5",
-    x: 0.775,
-    y: 0.56,
+    x: 0.74,
+    y: 0.59,
     via: [
-      [0.7, 0.47],
-      [0.74, 0.51],
+      [0.68, 0.58],
+      [0.71, 0.58],
     ],
   },
   {
     id: "11",
-    x: 0.835,
-    y: 0.395,
+    x: 0.82,
+    y: 0.66,
     via: [
-      [0.79, 0.52],
-      [0.8, 0.46],
-      [0.805, 0.405],
+      [0.78, 0.6],
+      [0.8, 0.64],
     ],
   },
   {
     id: "12",
     x: 0.92,
-    y: 0.185,
+    y: 0.81,
     via: [
-      [0.87, 0.39],
-      [0.88, 0.36],
-      [0.91, 0.31],
-      [0.94, 0.26],
-      [0.925, 0.22],
+      [0.87, 0.67],
+      [0.9, 0.73],
     ],
   },
 ];
@@ -221,6 +203,12 @@ export class WorldJourney {
     this.paused = false;
     return true;
   }
+  followPath(path: readonly WorldPoint[], chapter = this.reached) {
+    this.destination = this.leg = chapter;
+    this.steps = path.map((p) => point(p.x, p.y));
+    if (!this.steps.length) this.steps.push({ ...this.position });
+    this.paused = false;
+  }
   private revealSegment(a: WorldPoint, b: WorldPoint) {
     const steps = Math.max(1, Math.ceil(worldDistance(a, b) / 5));
     for (let i = 1; i <= steps; i++) {
@@ -273,40 +261,54 @@ export class WorldJourney {
   }
 }
 
-/** Review layout for the two missions whose teams separate in the existing plan. */
+/** Provisional assignment for the preview: wolf travels, bear defends. */
 export const worldGroupStops: readonly WorldStop[][] = [
   worldStops.map((s) =>
-    s.id === "6"
-      ? { ...s, x: 0.26, y: 0.39, via: [point(0.31, 0.35)] }
-      : s.id === "7"
-        ? { ...s, via: [point(0.22, 0.43), point(0.17, 0.46), ...s.via] }
-        : { ...s },
+    s.id === "6" ? { ...s, ...ambushClearing } : { ...s },
   ),
   worldStops.map((s) =>
-    s.id === "4"
-      ? { ...s, x: worldStops[3].x, y: worldStops[3].y, via: [] }
-      : { ...s },
+    s.id === "4" ? { ...s, ...homeCastle, via: [] } : { ...s },
   ),
 ];
-/** Both parties reach the chapter before its transition completes; fog is shared. */
+export type FirstCombat = "castle" | "ambush";
+type JourneyPhase = {
+  chapter: number;
+  label: string;
+  paths: WorldPoint[][];
+  hours: number;
+};
+const routeLength = (start: WorldPoint, path: WorldPoint[]) =>
+  path.reduce((v, p, i) => v + worldDistance(i ? path[i - 1] : start, p), 0);
+/** Preview choreography only. Never mutates campaign choices or starts real battles. */
 export class CooperativeWorldJourney {
   readonly groups = worldGroupStops.map((stops) => new WorldJourney(stops));
   trail: WorldPoint[] = [{ ...this.groups[0].position }];
   private cursors = [1, 1];
-  private direction = 1;
   private target = 0;
+  private current = 0;
+  private queue: JourneyPhase[] = [];
+  private phase?: JourneyPhase;
+  private length = 1;
+  private travelled = 0;
+  private startHour = 10;
+  private hold = 0;
+  private resolvedSix = false;
+  private sixFirstFinished = false;
+  firstCombat: FirstCombat = "castle";
+  encounterChoice: "combat" | "continue" = "combat";
+  hour = 10;
+  phaseLabel = "Lisière des bois";
   get position() {
     return this.groups[0].position;
   }
   get reached() {
-    const reached = this.groups.map((g) => g.reached);
-    return this.direction > 0 ? Math.min(...reached) : Math.max(...reached);
+    return this.current;
   }
   get destination() {
     return this.target;
   }
   get moving() {
-    return this.groups.some((g) => g.moving) || this.reached !== this.target;
+    return !!this.phase || this.queue.length > 0;
   }
   get paused() {
     return this.groups[0].paused;
@@ -317,12 +319,187 @@ export class CooperativeWorldJourney {
   get separated() {
     return worldDistance(this.groups[0].position, this.groups[1].position) > 12;
   }
+  get canResolveSix() {
+    return (
+      !this.moving &&
+      this.current === 6 &&
+      !this.resolvedSix &&
+      !this.sixFirstFinished
+    );
+  }
+  get canFinishSix() {
+    return (
+      !this.moving &&
+      this.current === 6 &&
+      this.sixFirstFinished &&
+      !this.resolvedSix
+    );
+  }
   reset() {
     this.groups.forEach((g) => g.reset());
     this.trail = [{ ...this.groups[0].position }];
     this.cursors = [1, 1];
-    this.direction = 1;
-    this.target = 0;
+    this.target = this.current = 0;
+    this.queue = [];
+    this.phase = undefined;
+    this.resolvedSix = false;
+    this.sixFirstFinished = false;
+    this.hour = 10;
+    this.phaseLabel = "Lisière des bois";
+    this.hold = 0;
+  }
+  private add(
+    chapter: number,
+    label: string,
+    a: WorldPoint[],
+    b = a,
+    hours = 2,
+  ) {
+    this.queue.push({ chapter, label, paths: [a, b], hours });
+  }
+  private firstOutcomeSix() {
+    if (this.firstCombat === "castle")
+      this.add(
+        6,
+        "Défense terminée · renforts vers l’embuscade",
+        [ambushClearing],
+        [point(0.18, 0.6), ambushClearing],
+        0.8,
+      );
+    else
+      this.add(
+        6,
+        "Embuscade terminée · retour pour défendre le château",
+        [point(0.18, 0.6), homeCastle],
+        [],
+        0.8,
+      );
+  }
+  private finishOutcomeSix() {
+    if (this.firstCombat === "castle")
+      this.add(
+        6,
+        "Combats terminés · retour des deux groupes au château",
+        [point(0.18, 0.6), homeCastle],
+        undefined,
+        1,
+      );
+    else
+      this.add(
+        6,
+        "Défense terminée · les deux groupes sont au château",
+        [],
+        [],
+        0.2,
+      );
+  }
+  private aftermathSix() {
+    if (!this.sixFirstFinished) this.firstOutcomeSix();
+    this.finishOutcomeSix();
+  }
+  resolveChapterSix(first: FirstCombat) {
+    if (!this.canResolveSix) return false;
+    this.firstCombat = first;
+    this.sixFirstFinished = true;
+    this.firstOutcomeSix();
+    this.beginNext();
+    return true;
+  }
+  finishChapterSix() {
+    if (!this.canFinishSix) return false;
+    this.finishOutcomeSix();
+    this.beginNext();
+    return true;
+  }
+  private planForward(from: number, to: number) {
+    for (let i = from + 1; i <= to; i++) {
+      if (i === 2) {
+        this.add(
+          1,
+          "Après la rencontre · refuge de Maëlys",
+          [point(0.2, 0.46), maelysCave],
+          undefined,
+          1,
+        );
+        this.add(
+          2,
+          "Départ de la grotte · camp du Royaume",
+          [point(0.25, 0.39), worldStops[2]],
+          undefined,
+          2,
+        );
+      } else if (i === 4) {
+        this.add(
+          4,
+          "Ravitaillement · un groupe part, l’autre défend le château",
+          [point(0.18, 0.6), point(0.23, 0.63), worldStops[4]],
+          [],
+          9,
+        );
+      } else if (i === 5) {
+        this.add(
+          4,
+          "Ravitaillement terminé · retour au château",
+          [point(0.23, 0.63), point(0.18, 0.6), homeCastle],
+          [],
+          7,
+        );
+        this.add(
+          5,
+          "Départ commun · grande route du convoi",
+          [point(0.18, 0.6), point(0.2, 0.7), point(0.26, 0.75), worldStops[5]],
+          undefined,
+          4,
+        );
+      } else if (i === 6) {
+        this.add(
+          5,
+          "Convoi terminé · retour au château",
+          [point(0.26, 0.75), point(0.2, 0.7), point(0.18, 0.6), homeCastle],
+          undefined,
+          4,
+        );
+        this.add(
+          6,
+          "Nouvelle séparation · embuscade et défense du château",
+          [point(0.18, 0.6), ambushClearing],
+          [],
+          3,
+        );
+      } else if (i === 7) {
+        // If starting at 6, its aftermath may already have been played manually.
+        if (from < 6 || !this.resolvedSix) this.aftermathSix();
+        this.add(
+          7,
+          "Départ commun du château · forteresse ennemie",
+          [...worldStops[7].via, worldStops[7]],
+          undefined,
+          6,
+        );
+      } else {
+        const labels: Record<string, string> = {
+          "1": "Rencontre sur le chemin de la grotte",
+          "3": "Installation au château",
+          "8": "Vers le port",
+          "9": "Traversée en mer",
+          "10": "Arrivée au port abandonné",
+          "10.5": "Halte nocturne sur la route du pont · événement facultatif",
+          "11": "Reprise du trajet · le pont",
+          "12": "Vers la citadelle royale",
+        };
+        this.add(
+          i,
+          (i === 11
+            ? this.encounterChoice === "combat"
+              ? "Halte nocturne sur la route du pont · arrêt pour le combat"
+              : "Halte nocturne · choix de poursuivre sans combat"
+            : labels[worldStops[i].id]) ?? "Voyage",
+          [...worldStops[i].via, worldStops[i]],
+          undefined,
+          i === 12 ? 7 : i === 10 ? 5 : i === 9 ? 15 : i === 7 ? 6 : 2,
+        );
+      }
+    }
   }
   travelTo(index: number) {
     if (
@@ -330,27 +507,114 @@ export class CooperativeWorldJourney {
       !Number.isInteger(index) ||
       index < 0 ||
       index >= worldStops.length ||
-      index === this.reached
+      index === this.current
     )
       return false;
-    this.direction = index >= this.reached ? 1 : -1;
     this.target = index;
-    this.groups.forEach((g) => g.travelTo(this.reached + this.direction));
+    if (index > this.current) this.planForward(this.current, index);
+    else {
+      // Backtracking is a review tool, not a second execution of story outcomes.
+      for (let i = this.current - 1; i >= index; i--)
+        this.add(
+          i,
+          "Retour dans l’aperçu",
+          chapterRoute(i + 1, i, worldGroupStops[0]).slice(1),
+          chapterRoute(i + 1, i, worldGroupStops[1]).slice(1),
+          1,
+        );
+      this.resolvedSix = false;
+      this.sixFirstFinished = false;
+    }
+    this.paused = false;
+    this.beginNext();
     return true;
   }
+  private beginNext() {
+    this.phase = this.queue.shift();
+    if (!this.phase) return;
+    this.phaseLabel = this.phase.label;
+    this.startHour = this.hour;
+    this.travelled = 0;
+    this.hold = 0;
+    this.length = Math.max(
+      1,
+      ...this.groups.map((g, i) =>
+        routeLength(g.position, this.phase!.paths[i]),
+      ),
+    );
+    this.groups.forEach((g, i) =>
+      g.followPath(this.phase!.paths[i], this.phase!.chapter),
+    );
+  }
   update(seconds: number, speed = 1) {
-    if (this.paused) return;
+    if (!this.phase || this.paused || !Number.isFinite(seconds) || seconds <= 0)
+      return;
+    const dt = Math.min(seconds, 0.1);
+    let distance = 0;
     this.groups.forEach((g, i) => {
-      g.update(seconds, speed);
+      const old = { ...g.position };
+      g.update(dt, speed);
+      distance = Math.max(distance, worldDistance(old, g.position));
       this.trail.push(...g.trail.slice(this.cursors[i]));
       this.cursors[i] = g.trail.length;
     });
-    if (!this.groups.some((g) => g.moving) && this.reached !== this.target) {
-      const next = this.reached + this.direction;
-      this.groups.forEach((g) => g.travelTo(next));
+    this.travelled += distance;
+    this.hour =
+      this.startHour +
+      this.phase.hours * Math.min(1, this.travelled / this.length);
+    if (!this.groups.some((g) => g.moving)) {
+      this.hour = this.startHour + this.phase.hours;
+      this.hold += dt * Math.max(0.25, Math.min(8, speed));
+      if (this.hold < 0.85) return;
+      this.current = this.phase.chapter;
+      if (
+        this.phase.label.startsWith("Défense terminée · les deux") ||
+        this.phase.label.startsWith("Combats terminés")
+      )
+        this.resolvedSix = true;
+      this.phase = undefined;
+      this.beginNext();
     }
   }
   revealed(p: WorldPoint) {
     return this.trail.some((t) => worldDistance(t, p) < 58);
   }
+}
+
+export const worldPlaceNames: Record<string, string> = {
+  prologue: "Lisière des bois",
+  "1": "Chemin forestier",
+  "2": "Camp du Royaume",
+  "3": "Château abandonné",
+  "4": "Villages",
+  "5": "Grande route",
+  "6": "Château abandonné",
+  "7": "Forteresse",
+  "8": "Port occidental",
+  "9": "Détroit",
+  "10": "Port abandonné",
+  "10.5": "Route du pont",
+  "11": "Pont de pierre",
+  "12": "Citadelle royale",
+};
+/** Continuous lighting, shared by both markers; values can also be previewed manually. */
+export function journeyLight(hour: number) {
+  const h = ((hour % 24) + 24) % 24;
+  const daylight = Math.max(0, Math.min(1, (h - 5) / 2, (20 - h) / 2));
+  const dawn = Math.max(0, 1 - Math.abs(h - 6) / 1.8);
+  const dusk = Math.max(0, 1 - Math.abs(h - 19) / 1.8);
+  return {
+    night: (1 - daylight) * 0.53,
+    warm: Math.max(dawn, dusk) * 0.25,
+    label:
+      h < 5 || h >= 21
+        ? "Nuit"
+        : h < 8
+          ? "Lever du jour"
+          : h < 17
+            ? "Jour"
+            : h < 21
+              ? "Coucher du jour"
+              : "Nuit",
+  };
 }
