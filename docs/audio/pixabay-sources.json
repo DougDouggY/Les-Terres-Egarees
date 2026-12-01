@@ -58,16 +58,16 @@
   {
     "key": "music-battle",
     "file": "audio/music-battle.ogg",
-    "title": "Mountain Knight Castle (Medieval Fantasy orchestral music)",
+    "title": "Fantasy Medieval Epic Music",
     "author": "DeusLower",
-    "source": "https://pixabay.com/music/modern-classical-mountain-knight-castle-medieval-fantasy-orchestral-music-264986/",
-    "download": "https://cdn.pixabay.com/audio/2024/11/16/audio_bb58c0b23d.mp3",
+    "source": "https://pixabay.com/music/main-title-fantasy-medieval-epic-music-239599/",
+    "download": "https://cdn.pixabay.com/audio/2024/09/10/audio_ca769cf626.mp3",
     "license": "Pixabay Content License",
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
-    "sha256": "04303ad0ee868f451ec6012220bfb64cc8bd293df55d6bc92794d01c7c3e2e3b",
-    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
+    "sha256": "105f270923c88df9110ffae3684544b40da0affc7398a7376d69c74640aeba06",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP; full reference recording; shared complete reference used for quiet battle background"
   },
   {
     "key": "sword",

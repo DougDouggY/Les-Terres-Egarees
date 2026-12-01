@@ -1,11 +1,12 @@
+import { mixedMusicVolume, mixedEffectVolume } from "../audio-mix";
 import sources from "../../docs/audio/pixabay-sources.json";
 import type { GameAudio } from "../audio";
 const labels: Record<string, string> = {
   "music-title": "Accueil · extrait calme (1 min 10)",
   "music-title-full": "Accueil · piste complète de référence",
-  "music-explore": "Exploration",
+  "music-explore": "Voyage et exploration",
   "music-story": "Dialogues et attente du partenaire",
-  "music-battle": "Combat",
+  "music-battle": "Combat · piste complète, fond discret",
   sword: "Coup d’épée",
   shield: "Parade au bouclier",
   arrow: "Départ de flèche",
@@ -71,8 +72,14 @@ export function openAudioPreview(
     selection = key;
     audio.src = `${import.meta.env.BASE_URL}${recording.file}?v=${import.meta.env.VITE_APP_REVISION || "local"}`;
     audio.volume = recording.key.startsWith("music-")
-      ? gameAudio.settings().music
-      : gameAudio.settings().effects;
+      ? mixedMusicVolume(
+          gameAudio.settings().music,
+          recording.key === "music-title-full"
+            ? "title"
+            : (recording.key.replace("music-", "") as
+                "title" | "explore" | "story" | "battle"),
+        )
+      : mixedEffectVolume(gameAudio.settings().effects, recording.key);
     status.textContent = "Chargement…";
     root.querySelector("[data-audio-name]")!.textContent =
       labels[key] ?? recording.title;

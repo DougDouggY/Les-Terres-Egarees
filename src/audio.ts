@@ -1,3 +1,4 @@
+import { mixedMusicVolume, mixedEffectVolume } from "./audio-mix";
 import type { Unit } from "./game/types";
 import { activeWeapon, unitClass } from "./game/classes";
 import { attackEffect } from "./ui/combat-effects";
@@ -60,7 +61,10 @@ export class GameAudio {
     } else if (this.previewDepth) {
       return;
     } else if (this.music) {
-      this.music.volume = this.musicVolume;
+      this.music.volume = mixedMusicVolume(
+        this.musicVolume,
+        this.scene ?? this.desired,
+      );
       if (this.unlocked) void this.music.play().catch(() => {});
     } else this.setScene(this.desired);
   }
@@ -117,7 +121,10 @@ export class GameAudio {
       `${import.meta.env.BASE_URL}audio/music-${scene}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
     );
     this.music.loop = true;
-    this.music.volume = this.musicVolume;
+    this.music.volume = mixedMusicVolume(
+      this.musicVolume,
+      this.scene ?? this.desired,
+    );
     void this.music.play().catch(() => {});
   }
   play(cue: SoundCue, gain = 1) {
@@ -132,7 +139,7 @@ export class GameAudio {
     const voice = new Audio(
       `${import.meta.env.BASE_URL}audio/${cue}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
     );
-    voice.volume = Math.min(1, this.effectsVolume * gain);
+    voice.volume = mixedEffectVolume(this.effectsVolume, cue, gain);
     this.voices.add(voice);
     const done = () => this.voices.delete(voice);
     voice.onended = done;

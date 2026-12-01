@@ -8,10 +8,11 @@ Les quatre musiques sont de **DeusLower**. Les pages des ressources choisies n'i
 
 Conversion MP3 → Ogg Vorbis pour l'intégration web. Musiques harmonisées à une cible de −20 LUFS avec crête vraie limitée à −1,5 dBTP ; bruitages harmonisés à une crête de −2 dBFS. Les pas sont raccourcis à un appui pour éviter la superposition de boucles de marche. Les fichiers sont servis avec le jeu, sans connexion à Pixabay pendant la partie.
 
-- Accueil : les 70 premières secondes de Fantasy Medieval Epic Music, avec fondu final de 66,5 à 70 secondes et lecture en boucle. La piste complète est conservée uniquement comme référence dans les essais de sons.
-- Carte : Fantasy Medieval Ambient.
+- Accueil : les 70 premières secondes de Fantasy Medieval Epic Music, avec fondu final de 66,5 à 70 secondes et lecture en boucle. La piste complète est aussi utilisée pour les batailles.
+- Test de voyage : Fantasy Medieval Ambient.
 - Dialogues et attente : Fantasy Medieval Mystery Ambient.
-- Combat : Mountain Knight Castle.
+- Carte tactique et combat : Fantasy Medieval Epic Music, piste complète, sans redémarrage à chaque duel.
+- Mixage contextuel : accueil inchangé ; voyage ×0,45, dialogues ×0,35, bataille ×0,4 sur le volume choisi. Impacts atténués individuellement ; pas inchangés. Le lecteur d’essai respecte ces niveaux.
 - Bruitages : coups d'épée et de hache, souffle des armes, impact de flèche, parade au bouclier, départ de flèche, pas légers/lourds, feu, soins, tonnerre.
 
 La première interaction souris ou clavier autorise la lecture audio conformément aux règles du navigateur. Les volumes musique et bruitages sont indépendants dans Options. L'onglet masqué met sa musique en pause : deux onglets de test ne doivent pas jouer deux musiques simultanément.

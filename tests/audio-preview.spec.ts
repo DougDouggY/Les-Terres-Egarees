@@ -210,3 +210,47 @@ test("invocation sur carte : un seul squelette, émergence et PV conservés", as
   expect(summoned[0].hp).toBe(10);
   expect([summoned[0].x, summoned[0].y]).toEqual([target.x, target.y]);
 });
+
+test("mixage : fond de bataille discret, pas conservés et réglage de volume appliqué au contexte", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("lte-volume-music", "0.8");
+    const Native = window.Audio;
+    (window as any).__mixAudio = [];
+    (window as any).Audio = function (src?: string) {
+      const a = new Native(src);
+      (window as any).__mixAudio.push(a);
+      return a;
+    };
+  });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const { GameAudio } = await import(String("/src/audio.ts"));
+    (window as any).__mix = new GameAudio();
+    (window as any).__mix.setScene("battle");
+  });
+  await page.locator(".test-hub > summary").click();
+  const volume = () =>
+    page.evaluate(() => {
+      const list = (window as any).__mixAudio as HTMLAudioElement[];
+      return list.filter((a) => a.src.includes("music-battle.ogg")).at(-1)
+        ?.volume;
+    });
+  await expect.poll(volume).toBeCloseTo(0.32, 5);
+  await page.evaluate(() => (window as any).__mix.configure(true, 0.5, 0.65));
+  await expect.poll(volume).toBeCloseTo(0.2, 5);
+  await page.evaluate(() => {
+    (window as any).__mix.play("step", 0.48);
+    (window as any).__mix.play("sword", 0.8);
+  });
+  const levels = await page.evaluate(() => {
+    const list = (window as any).__mixAudio as HTMLAudioElement[];
+    return {
+      step: list.filter((a) => a.src.includes("/step.ogg")).at(-1)!.volume,
+      sword: list.filter((a) => a.src.includes("/sword.ogg")).at(-1)!.volume,
+    };
+  });
+  expect(levels.step).toBeCloseTo(0.65 * 0.48, 5);
+  expect(levels.sword).toBeLessThan(0.65 * 0.8);
+});
