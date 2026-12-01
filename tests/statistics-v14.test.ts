@@ -1,3 +1,4 @@
+import * as E from "../src/engine";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeClassUnit } from "../src/game/units";
@@ -65,5 +66,67 @@ test("chapter creation uses class profiles, preserves existing heroes and recrui
     (u) => u.owner === 0 && u.statRole === "ordinary",
   );
   assert.ok(new Set(soldiers.map((u) => u.initiative)).size > 1);
-  assert.equal(s.units.find((u) => u.id === "valdren-captain")!.level, 3);
+  assert.equal(s.units.find((u) => u.id === "valdren-captain")!.level, 5);
+});
+
+test("Maëlys : niveau 3 simulé, variation entre parties et conservation au rechargement", () => {
+  const values = [];
+  for (const seed of [42, 491, 12043, 7301]) {
+    const s = E.createCampaign(["north", "knight"]);
+    s.seed = seed;
+    E.beginForestChapter(s);
+    const u = s.units.find((u) => u.id === "story-witch")!;
+    assert.equal(u.level, 3);
+    assert.equal(u.statRole, "recruitable");
+    const expected = structuredClone(u);
+    generateStatistics(expected, {
+      role: "recruitable",
+      level: 3,
+      seed: u.statSeed,
+    });
+    for (const stat of growingStats) assert.equal(u[stat], expected[stat]);
+    values.push(growingStats.map((k) => u[k]).join(","));
+    const restored = E.decode(E.encode(s)).units.find((v) => v.id === u.id)!;
+    for (const stat of growingStats) assert.equal(restored[stat], u[stat]);
+  }
+  assert.ok(new Set(values).size > 1);
+});
+
+test("croissance : 10000 simulations par classe respectent les cinq probabilités, initiative comprise", async () => {
+  const { baseBalance, rules } = await import("../src/data/balance");
+  const { gainLevel } = await import("../src/game/progression");
+  const rng = { seed: 784151 };
+  for (const [cls, balance] of Object.entries(baseBalance)) {
+    if (!E.classes[cls]) continue;
+    const base = E.makeClassUnit(
+      "growth-sample",
+      1,
+      1,
+      cls,
+      "Test",
+      10,
+      10,
+      "male",
+      cls === "squire" ? ["man_at_arms", "spearman"] : undefined,
+    );
+    base.originClassId = cls;
+    const sums = growingStats.map(() => 0),
+      n = 10000;
+    for (let i = 0; i < n; i++) {
+      const u = { ...base };
+      const gains = gainLevel(rng, u);
+      growingStats.forEach((k, j) => (sums[j] += gains[k] ?? 0));
+    }
+    const empty = balance.growth.reduce((p, g) => p * (1 - g / 100), 1);
+    const fallback = Math.pow(empty, rules.growthMaxRerolls);
+    growingStats.forEach((k, j) => {
+      const expected =
+        ((balance.growth[j] / 100) * (1 - fallback)) / (1 - empty) +
+        fallback / 5;
+      assert.ok(
+        Math.abs(sums[j] / n - expected) < 0.025,
+        `${cls} ${k}: ${sums[j] / n} vs ${expected}`,
+      );
+    });
+  }
 });

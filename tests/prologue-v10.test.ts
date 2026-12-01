@@ -253,3 +253,34 @@ test("brume : découvrir un ennemi engage le déplacement et interdit un second 
   assert.ok(s.players[0].visible.includes(E.key(b.x, b.y)));
   assert.throws(() => E.move(s, a, c.x + 1, c.y), /déjà engagé/);
 });
+
+test("ruines bloquées : cinq gardes traversent la sortie occupée et finissent sur des cases libres", async () => {
+  const { spawnSanctuaryGuards } = await import("../src/game/prologue-enemies");
+  E.activateMap("prologue");
+  const s = E.createCampaign(["north", "knight"]);
+  s.units = E.map
+    .filter((c) => c.walk && E.distance(c, E.village.entry) <= 1)
+    .map((c, i) =>
+      E.makeClassUnit(`block-${i}`, 1, 1, "raider", "Allié", c.x, c.y),
+    );
+  const before = s.units.map((u) => [u.id, u.x, u.y]);
+  const ids = spawnSanctuaryGuards(s);
+  assert.equal(ids.length, 5);
+  assert.deepEqual(
+    s.units.slice(0, before.length).map((u) => [u.id, u.x, u.y]),
+    before,
+  );
+  assert.equal(
+    new Set(s.units.map((u) => E.key(u.x, u.y))).size,
+    s.units.length,
+  );
+  for (const id of ids) {
+    const u = s.units.find((u) => u.id === id)!;
+    assert.ok(E.cell(u.x, u.y)?.walk);
+    assert.equal(u.arriving, false);
+    const route = E.cinematicRoute(s, E.village.entry, u, [], true)!;
+    assert.ok(route.length > 1);
+    assert.equal(route[0], E.key(E.village.entry.x, E.village.entry.y));
+  }
+  assert.deepEqual(spawnSanctuaryGuards(s), []);
+});

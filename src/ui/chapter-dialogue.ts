@@ -1,5 +1,8 @@
+import wolfPawn from "../assets/ui/lobby-pawns/wolf.png?url";
+import bearPawn from "../assets/ui/lobby-pawns/bear.png?url";
 import {
   routePose,
+  cinematicRoute,
   rescueDuration,
   waveDuration,
   MEETING_STEP_MS,
@@ -105,6 +108,7 @@ export class ChapterDirector {
     0,
     "female",
   );
+  private witchRoute: number[] = [];
   private monster = makeClassUnit(
     "chapter-ambush",
     0,
@@ -168,6 +172,20 @@ export class ChapterDirector {
       this.staging = new PatrolStaging(s);
     this.witch.owner = chapterOwnerForFaction(s, "knight");
     this.witch.front = this.witch.owner;
+    if (p.id === "alliance") {
+      this.witch.neutralTeam = true;
+      const center = this.meetingCenter();
+      const destination = map
+        .filter(
+          (c) =>
+            c.walk &&
+            !s.units.some((u) => u.hp > 0 && u.x === c.x && u.y === c.y),
+        )
+        .sort((a, b) => distance(a, center) - distance(b, center))[0];
+      if (destination)
+        this.witchRoute =
+          cinematicRoute(s, village.entry, destination, [], true) ?? [];
+    }
     if (p.id === "c1-ambush") {
       const a = maelysAmbush(s);
       const route = map
@@ -251,8 +269,12 @@ export class ChapterDirector {
   private staged() {
     return ["meeting", "alliance"].includes(this.s.chapter1!.pending!.id);
   }
+  private renderedPage = "";
   refresh() {
     const p = this.s.chapter1!.pending!;
+    const pageKey = `${p.id}:${p.page}`;
+    if (this.renderedPage === pageKey && p.id !== "c1-choice") return;
+    this.renderedPage = pageKey;
     this.lines = chapterLines(this.s, p.id);
     if (p.id === "c1-ambush") {
       this.renderAmbush();
@@ -471,7 +493,13 @@ export class ChapterDirector {
     const shownRevision = this.s.forestChapter!.voteRevision ?? 0,
       shownChoice = votes[1];
     this.root.classList.remove("cave-scene");
-    this.root.innerHTML = `<section class="patrol-choice" role="dialog" aria-modal="true" aria-label="Choix commun face à Valdren"><h2>Que répondez-vous ?</h2><p class="patrol-hint">Mettez-vous d’accord.</p><div class="patrol-voters">${owners.map((owner) => `<section aria-label="Choix du joueur ${owner}"><h3>Joueur ${owner} · ${this.s.factions[owner - 1] === "north" ? "Vikings" : "Chevaliers"}</h3>${(["travelers", "storm"] as const).map((choice) => `<button data-patrol-owner="${owner}" data-patrol-choice="${choice}" aria-pressed="${votes[owner] === choice}" ${controlsOwner(owner) ? "" : "disabled"}>${choice === "travelers" ? "Nous sommes de simples vagabonds." : "Nous sommes arrivés par une tempête rouge."}</button>`).join("")}</section>`).join("")}</div><p class="patrol-status ${disagree ? "disagree" : ""}" role="status">${disagree ? "Vous n’êtes pas d’accord. Chacun peut modifier son choix." : agreed ? (confirmed ? "En attente de la confirmation de l’autre joueur…" : "Accord trouvé. Cliquez sur Valider.") : Object.keys(votes).length ? "En attente du choix de l’autre joueur…" : "Choisissez votre réponse."}</p><button class="primary patrol-confirm" data-patrol-confirm ${!agreed || confirmed ? "disabled" : ""}>Valider</button></section>`;
+    const label = (choice: PatrolChoice) =>
+      choice === "travelers"
+        ? "Nous sommes de simples vagabonds."
+        : "Nous sommes arrivés par une tempête rouge.";
+    const name = (owner: 1 | 2) =>
+      this.s.playerNames?.[owner - 1] ?? `Joueur ${owner}`;
+    this.root.innerHTML = `<section class="patrol-choice council-vote" role="dialog" aria-modal="true" aria-label="Choix commun face à Valdren"><h2>Que répondez-vous ?</h2><div class="council-answers">${(["travelers", "storm"] as const).map((choice) => `<article class="council-answer" data-vote-answer="${choice}"><h3>${label(choice)}</h3><div class="council-pawns">${([1, 2] as const).map((owner) => (votes[owner] === choice ? `<figure data-vote-player="${owner}"><img src="${owner === 1 ? wolfPawn : bearPawn}" alt="${owner === 1 ? "Loup" : "Ours"}"><figcaption>${esc(name(owner))}</figcaption></figure>` : "")).join("")}</div>${owners.map((owner) => `<button data-patrol-owner="${owner}" data-patrol-choice="${choice}" aria-pressed="${votes[owner] === choice}" ${controlsOwner(owner) ? "" : "disabled"}>${v.mode === "local" ? esc(name(owner)) + " · " : ""}Choisir</button>`).join("")}</article>`).join("")}</div><p class="patrol-status ${disagree ? "disagree" : ""}" role="status">${disagree ? "Vous n’êtes pas d’accord. Chacun peut modifier son choix." : agreed ? (confirmed ? "En attente de la confirmation de l’autre joueur…" : "Accord trouvé. Cliquez sur Valider.") : "Choisissez votre réponse."}</p><button class="primary patrol-confirm" data-patrol-confirm ${!agreed || confirmed ? "disabled" : ""}>Valider</button></section>`;
     this.root
       .querySelectorAll<HTMLButtonElement>("[data-patrol-choice]")
       .forEach((b) =>
@@ -538,6 +566,8 @@ export class ChapterDirector {
   private lock(l: DialogueLine) {
     const p = this.s.chapter1?.pending;
     if (p?.id.startsWith("c2-camp-")) return 0;
+    if (l.cue === "witch")
+      return Math.max(1600, (this.witchRoute.length - 1) * MEETING_STEP_MS);
     if (p?.id === "c2-depart") return 2300;
     if (p?.id === "c1-deploy")
       return patrolDuration(this.s, "deployment") + 2800;
@@ -868,11 +898,20 @@ export class ChapterDirector {
         pending.id === "alliance" &&
         this.lines.slice(0, pending.page + 1).some((l) => l.cue === "witch");
       if (witchVisible) {
-        const walk = l.cue === "witch" ? ease(elapsed / 1600) : 1;
+        const duration = Math.max(
+          1600,
+          (this.witchRoute.length - 1) * MEETING_STEP_MS,
+        );
+        const walk = l.cue === "witch" ? Math.min(1, elapsed / duration) : 1;
+        const pose = this.witchRoute.length
+          ? routePose(this.witchRoute, walk * duration)
+          : village.entry;
+        frame.reveal.push(...this.witchRoute);
         frame.actors.push({
           unit: this.witch,
-          x: this.meetingCenter().x - 8 + walk * 5 + depart * distance,
-          y: this.meetingCenter().y + depart * distance * 0.75,
+          x: pose.x + depart * distance,
+          y: pose.y + depart * distance * 0.75,
+          flip: pose.x > this.meetingCenter().x,
           animation:
             depart >= 1 ? "idle" : walk < 1 || depart ? "move" : "idle",
           frame: walk < 1 || depart ? Math.floor(time / 140) : 0,
@@ -1042,7 +1081,7 @@ export class ChapterDirector {
   private renderAmbush() {
     const a = this.ambush!;
     this.root.classList.remove("cave-scene");
-    this.root.innerHTML = `<section class="story-ambush-duel combat-screen" hidden data-scripted-combat="maelys"><div class="duel-stage game-duel" style="--battle-art:url('${import.meta.env.BASE_URL}assets/battle-2.png')"><div class="combat-hud">${combatHud([a.guard, a.witch].map((u) => ({ id: u.id, name: u.name, weapon: weaponName(u), hp: u.hp, maxHp: u.maxHp, hit: null, damage: null, crit: null, color: teamPalette[colorForOwner(this.s.teamColors, u.owner)].rgb })) as unknown as Parameters<typeof combatHud>[0])}</div><canvas id="combat" width="960" height="600" aria-label="Le garde attaque Maëlys"></canvas><div class="scripted-result" aria-live="polite"></div></div></section>`;
+    this.root.innerHTML = `<section class="story-ambush-duel combat-screen" hidden data-scripted-combat="maelys"><div class="duel-stage game-duel" style="--battle-art:url('${import.meta.env.BASE_URL}assets/battle-2.png')"><div class="combat-hud">${combatHud([a.guard, a.witch].map((u) => ({ id: u.id, name: u.name, weapon: weaponName(u), hp: u.hp, maxHp: u.maxHp, hit: u.id === a.guard.id ? 82 : 100, damage: u.id === a.guard.id ? 6 : a.guard.hp, crit: u.id === a.guard.id ? 0 : 100, color: teamPalette[colorForOwner(this.s.teamColors, u.owner)].rgb })) as unknown as Parameters<typeof combatHud>[0])}</div><canvas id="combat" width="960" height="600" aria-label="Le garde attaque Maëlys"></canvas><div class="scripted-result" aria-live="polite"></div></div></section>`;
   }
   private tickAmbush(time: number) {
     const a = this.ambush!;

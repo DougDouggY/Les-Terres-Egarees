@@ -40,6 +40,7 @@ export function cinematicRoute(
   from: { x: number; y: number },
   to: { x: number; y: number },
   ignored: string[] = [],
+  scriptedPassage = false,
 ) {
   const occupied = new Set(
     s.units
@@ -49,8 +50,15 @@ export function cinematicRoute(
   const start = key(from.x, from.y),
     end = key(to.x, to.y);
   return gridPath(W, H, start, end, (k) =>
-    map[k]?.walk && (!occupied.has(k) || k === start || k === end)
-      ? map[k].cost
+    (map[k]?.walk ||
+      (scriptedPassage &&
+        map[k] &&
+        map[k].x >= village.x &&
+        map[k].x < village.x + village.w &&
+        map[k].y >= village.y &&
+        map[k].y < village.y + village.h)) &&
+    (scriptedPassage || !occupied.has(k) || k === start || k === end)
+      ? Math.min(map[k].cost, 2)
       : null,
   )?.steps;
 }
@@ -66,7 +74,7 @@ export function createMeeting(
       !s.units.some((u) => u.hp > 0 && u.x === c.x && u.y === c.y),
   );
   const approach = adjacent
-    .map((c) => ({ c, route: cinematicRoute(s, village.entry, c) }))
+    .map((c) => ({ c, route: cinematicRoute(s, village.entry, c, [], true) }))
     .filter((p) => p.route)
     .sort((a, b) => a.route!.length - b.route!.length)[0];
   const monster = makeClassUnit(
@@ -88,7 +96,7 @@ export function createMeeting(
           (u) => u.hp > 0 && u.id !== north.id && u.x === c.x && u.y === c.y,
         ),
     )
-    .map((c) => cinematicRoute(s, north, c, [north.id]))
+    .map((c) => cinematicRoute(s, north, c, [north.id], true))
     .filter((r): r is number[] => !!r)
     .sort((a, b) => a.length - b.length)[0] ?? [key(north.x, north.y)];
   return {

@@ -87,7 +87,12 @@ test("V8 ennemis : huit au départ, quatre armes et un archer sur chaque front, 
   for (const g of guards) {
     const target = heroes[0];
     Object.assign(g, { x: target.x + 1, y: target.y });
-    assert.equal(E.ai(s, g).target, undefined);
+    assert.equal(g.arriving, false);
+    const action = E.ai(s, g);
+    if (action.target) {
+      const target = s.units.find((u) => u.id === action.target)!;
+      assert.ok(E.canAttack({ ...g, x: action.x, y: action.y }, target));
+    }
   }
   s.common.round = 3;
   E.advance(s);

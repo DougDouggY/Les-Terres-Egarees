@@ -138,3 +138,44 @@ test("liaison : une réponse à la sonde annule la coupure", () => {
   w.observe(190000);
   assert.equal(w.tick(192000), "wait");
 });
+
+test("lecture : acquittement de scène idempotent, arrivée parallèle, autorité inchangée avant les deux fins", async () => {
+  const { acknowledgeScene } = await import("../src/network/story-reading");
+  const f = fixture();
+  const s = f.get();
+  s.scene = "chapter1:arrival-1";
+  s.chapter1!.pending = { id: "arrival-1", owner: 1, page: 0 };
+  assert.equal(acknowledgeScene(s, 2, "arrival-1", 0), false);
+  assert.equal(acknowledgeScene(s, 2, "arrival-1", 0), false);
+  assert.deepEqual(s.chapter1!.pending.sceneReadBy, [2]);
+  assert.equal(acknowledgeScene(s, 1, "arrival-1", 3), false);
+  assert.equal(acknowledgeScene(s, 1, "arrival-1", 0), true);
+  assert.equal(s.chapter1!.pending.page, 0);
+  s.chapter1!.pending = { id: "ruins-1", owner: 1, page: 0 };
+  assert.equal(acknowledgeScene(s, 2, "ruins-1", 0), false);
+  assert.equal(acknowledgeScene(s, 1, "ruins-1", 0), true);
+});
+
+test("coop : un snapshot inchangé ne supprime pas le déplacement provisoire de l’invité", () => {
+  const f = fixture(2);
+  f.session.owner = 2;
+  const authoritative = JSON.stringify(f.get());
+  const actor = f.get().units.find((u) => u.id === "p2a")!;
+  const oldX = actor.x;
+  actor.x++;
+  f.wire.receive({
+    kind: "snapshot",
+    build: "test",
+    revision: 0,
+    raw: authoritative,
+  });
+  assert.equal(f.get().units.find((u) => u.id === actor.id)!.x, oldX + 1);
+  // A genuinely newer authoritative revision still applies.
+  f.wire.receive({
+    kind: "snapshot",
+    build: "test",
+    revision: 1,
+    raw: authoritative,
+  });
+  assert.equal(f.get().units.find((u) => u.id === actor.id)!.x, oldX);
+});

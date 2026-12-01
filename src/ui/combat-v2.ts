@@ -90,6 +90,7 @@ export class CombatSceneV2 {
   readonly missing = new Set<string>();
   lastFrames: Record<string, unknown>[] = [];
   private applied = new Set<number>();
+  private launched = new Set<number>();
   private finished = false;
   private initialHp = new Map<string, number>();
   private deathAt = new Map<string, number>();
@@ -157,6 +158,7 @@ export class CombatSceneV2 {
   }
   resetPresentation() {
     this.applied.clear();
+    this.launched.clear();
     this.finished = false;
     this.deathAt.clear();
     for (const actor of this.actors)
@@ -357,6 +359,7 @@ export class CombatSceneV2 {
     elapsed: number,
     onImpact?: (index: number) => void,
     onDone?: () => void,
+    onLaunch?: (index: number) => void,
   ) {
     if (this.previewResult && elapsed >= this.previewResult.at) {
       this.previewResult.scene.mirror = this.mirror;
@@ -369,6 +372,12 @@ export class CombatSceneV2 {
       return;
     }
     const sample = sampleV2Timeline(this.timeline, elapsed);
+    for (const beat of this.timeline.beats) {
+      if (elapsed >= beat.at - 320 && !this.launched.has(beat.index)) {
+        this.launched.add(beat.index);
+        onLaunch?.(beat.index);
+      }
+    }
     for (const beat of this.timeline.beats)
       if (elapsed >= beat.at && !this.applied.has(beat.index)) {
         this.applied.add(beat.index);

@@ -102,9 +102,28 @@ export function dialogueCast(
       name: u?.name ?? "La sorcière",
       asset,
       side,
-      teamColor: u ? colorForUnit(s.teamColors, u) : undefined,
+      teamColor: u
+        ? colorForUnit(s.teamColors, u)
+        : l.speaker === "witch"
+          ? "white"
+          : undefined,
     };
     if (i === index) current = key;
+  }
+  // The Kingdom confrontation changes interlocutors when Maëlys intervenes.
+  // Retire the heroes from that exchange instead of stacking them behind her.
+  if (
+    s.chapter1?.pending?.id === "c1-travelers" &&
+    lines.slice(0, index + 1).some((l) => l.speaker === "witch")
+  ) {
+    const witch = storyUnit(s, "witch"),
+      captain = storyUnit(s, "captain");
+    const witchKey = witch?.portraitIdentity ?? witch?.id ?? "witch";
+    const captainKey = captain?.portraitIdentity ?? captain?.id ?? "captain";
+    for (const [key, portrait] of Object.entries(slots)) {
+      if (key !== witchKey && key !== captainKey) delete slots[key];
+      else portrait.side = key === witchKey ? "left" : "right";
+    }
   }
   if (lines[index].speaker === "narrator") return [];
   const cast: DialoguePortrait[] = Object.values(slots).map((p) => ({

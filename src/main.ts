@@ -1,3 +1,9 @@
+import { GameAudio } from "./audio";
+import {
+  acknowledgeScene,
+  readingScene,
+  sameReadingScene,
+} from "./network/story-reading";
 import {
   newLobby,
   playerName,
@@ -128,6 +134,7 @@ let isPanning = false;
 let developerCleanup: (() => void) | null = null;
 let developerRequest = 0;
 let chapterDirector: ChapterDirector | undefined;
+let localReading: Campaign | undefined;
 let introductionScene: IntroductionScene | undefined;
 let chapterFrame: ChapterMapFrame | null = null;
 let pendingReward: (() => void) | null = null;
@@ -175,28 +182,8 @@ function toast(msg: string) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.remove(), 4200);
 }
-function audio(type = "hit") {
-  if (!sound) return;
-  try {
-    const A =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    const ctx = new A();
-    const o = ctx.createOscillator(),
-      g = ctx.createGain();
-    o.type = type === "storm" ? "sawtooth" : "triangle";
-    o.frequency.setValueAtTime(type === "hit" ? 170 : 65, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + 0.25);
-    g.gain.setValueAtTime(0.07, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.35);
-    o.onended = () => void ctx.close();
-  } catch {}
-}
+const gameAudio = new GameAudio();
+
 let chapterTestStart: string | null = null;
 installPortraitMasks(app);
 installPortraitNames();
@@ -290,7 +277,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -299,7 +286,7 @@ function modeChoice() {
 function options() {
   const modal = document.createElement("div");
   modal.className = "modal-back";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">VOTRE AVENTURE</span><h2>Options</h2><label>Vitesse des combats<select id="speed"><option value="1">Cinématique</option><option value="2">Rapide ×2</option><option value="5">Express ×5</option></select></label><label>Effets sonores<input id="sound" type="checkbox" ${sound ? "checked" : ""}></label><label>Afficher la grille<input id="grid-option" type="checkbox" ${showGrid ? "checked" : ""}></label>${button("Couleurs des équipes", "team-colors")}${button("Trophées", "trophies")}${button("Enregistrer", "close-options", "primary")}</section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">VOTRE AVENTURE</span><h2>Options</h2><label>Vitesse des combats<select id="speed"><option value="1">Cinématique</option><option value="2">Rapide ×2</option><option value="5">Express ×5</option></select></label><label>Ambiance sonore<input id="sound" type="checkbox" ${sound ? "checked" : ""}></label><label>Musique<input id="music-volume" type="range" min="0" max="100" value="${Math.round(gameAudio.settings().music * 100)}"></label><label>Bruitages<input id="effects-volume" type="range" min="0" max="100" value="${Math.round(gameAudio.settings().effects * 100)}"></label><label>Afficher la grille<input id="grid-option" type="checkbox" ${showGrid ? "checked" : ""}></label>${button("Couleurs des équipes", "team-colors")}${button("Trophées", "trophies")}${button("Enregistrer", "close-options", "primary")}</section>`;
   app.append(modal);
   (document.querySelector("#speed") as HTMLSelectElement).value = String(speed);
 }
@@ -350,6 +337,8 @@ function startConfiguredCampaign() {
     return;
   try {
     state = E.createCampaign(factions, heroDrafts, companionDrafts);
+    // One new run seed, generated by the host and carried by every snapshot/save.
+    state.seed = crypto.getRandomValues(new Uint32Array(1))[0] || 92481;
     E.upgradeCampaignEquipment(state);
     E.beginTrophyJournal(state, crypto.randomUUID());
     E.setPlayableTeamColors(
@@ -625,7 +614,6 @@ function advanceNetworkChapter(
     expected ?? { id: s.chapter1!.pending!.id, page: oldPage },
   );
   if (!finished && s.chapter1?.pending?.page === oldPage) {
-    chapterDirector?.refresh();
     return;
   }
   if (!finished) {
@@ -664,7 +652,12 @@ function advanceNetworkChapter(
     else finishTurn();
   } else battleUI();
 }
+function showPartnerWait(detail = "Il a peut-être encore un choix à faire.") {
+  screen = "chapter-wait";
+  app.innerHTML = `<main class="partner-wait poster-screen"><section role="status"><h1>En attente de votre partenaire…</h1><p>${esc(detail)}</p></section></main>`;
+}
 function chapterCinematic() {
+  localReading = undefined;
   chapterDirector?.dispose();
   chapterDirector = undefined;
   const s = state!;
@@ -688,13 +681,13 @@ function chapterCinematic() {
   if (
     view.mode === "coop" &&
     !E.sharedChapterScene(s.chapter1.pending.id) &&
-    s.chapter1.pending.owner !== view.owner
+    s.chapter1.pending.owner !== view.owner &&
+    !(network.active && s.chapter1.pending.id === "arrival-1")
   ) {
     chapterFrame = null;
     busy = true;
     screen = "chapter-wait";
-    app.innerHTML =
-      '<main class="chapter-screen"><canvas id="waiting-map" aria-label="Votre carte tactique"></canvas><aside class="peer-reading" role="status">Votre compagnon poursuit sa conversation…</aside></main>';
+    showPartnerWait("Votre partenaire poursuit sa conversation.");
     return;
   }
   busy = true;
@@ -704,13 +697,35 @@ function chapterCinematic() {
   aim = null;
   app.innerHTML =
     '<main class="chapter-screen"><canvas id="story-map" aria-label="Mise en scène sur la carte tactique"></canvas><div id="chapter-overlay"></div><button class="story-save" data-action="story-save">Sauvegarder</button></main>';
+  const independent = network.active && readingScene(s.chapter1.pending.id);
+  const reading = independent ? structuredClone(s) : s;
+  if (independent) {
+    localReading = reading;
+    if (s.chapter1.pending.id === "arrival-1") {
+      reading.chapter1!.pending = {
+        id: network.owner === 1 ? "arrival-1" : "arrival-2",
+        owner: network.owner,
+        page: 0,
+      };
+    }
+  }
   chapterDirector = new ChapterDirector(
     app.querySelector("#chapter-overlay")!,
-    network.active && !network.host ? structuredClone(s) : s,
+    reading,
     () => {
       const p = state?.chapter1?.pending;
       if (!p) return;
-      if (network.active)
+      if (independent) {
+        const local = reading.chapter1!.pending!;
+        if (local.page + 1 < E.chapterLines(reading, local.id).length) {
+          E.advanceChapterLine(reading);
+          chapterDirector?.refresh();
+        } else {
+          local.readBy = [network.owner];
+          showPartnerWait("Votre partenaire termine cette conversation.");
+          network.story({ kind: "scene-read", id: p.id, page: p.page });
+        }
+      } else if (network.active)
         network.story({ kind: "next", id: p.id, page: p.page });
       else
         advanceNetworkChapter(
@@ -1104,6 +1119,14 @@ function showLeaderChoice() {
 }
 /** Apply a validated peer snapshot without replacing this player's camera. */
 export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
+  if (network.active && localReading && sameReadingScene(state, snapshot)) {
+    const camera = state?.players[owner - 1].camera;
+    state = snapshot;
+    state.active = owner;
+    if (camera) state.players[owner - 1].camera = camera;
+    return;
+  }
+  localReading = undefined;
   introductionScene?.dispose();
   introductionScene = undefined;
   onlineLobby = undefined;
@@ -1301,7 +1324,7 @@ const terrainNames: Record<E.Terrain, string> = {
   water: "Mer",
   forest: "Sous-bois",
   tree: "Forêt dense",
-  rock: "Rochers",
+  rock: "Montagnes",
   wall: "Mur de pierre",
   ruin: "Ruines",
   floor: "Entrée sud du village",
@@ -2121,6 +2144,21 @@ function animation(time: number) {
     if (view.mode === "coop" && canvas) renderMap(canvas, view.owner, time);
   }
   if (combatAnim) renderCombat(time);
+  gameAudio.setScene(
+    combatAnim ||
+      document.querySelector(".remote-combat, .story-ambush-duel:not([hidden])")
+      ? "battle"
+      : screen === "battle"
+        ? "explore"
+        : [
+              "chapter",
+              "departure",
+              "chapter-wait",
+              "online-party-wait",
+            ].includes(screen)
+          ? "story"
+          : "title",
+  );
 }
 requestAnimationFrame(animation);
 async function animateMove(u: Unit, x: number, y: number) {
@@ -2143,7 +2181,16 @@ async function animateMove(u: Unit, x: number, y: number) {
     duration: Math.max(160, (p.steps.length * 130) / speed),
   };
   if (screen === "battle") battleUI();
-  await new Promise((r) => setTimeout(r, moveAnim!.duration));
+  gameAudio.footsteps(u);
+  const stepsSound = setInterval(
+    () => gameAudio.footsteps(u),
+    Math.max(180, 260 / speed),
+  );
+  try {
+    await new Promise((r) => setTimeout(r, moveAnim!.duration));
+  } finally {
+    clearInterval(stepsSound);
+  }
   E.move(s, u, p.destination.x, p.destination.y);
   u.movedDistance = p.steps.length - 1;
   if (p.interrupted) {
@@ -2617,6 +2664,7 @@ async function rewards(
   };
   if (!E.controlsOwner(actingOwner) || actingOwner !== state!.active) return;
   if (!result.xp.length && !healing) return;
+  if (healing) gameAudio.play("heal", 0.65);
   const levels = result.xp.filter((e) => {
     const u = state!.units.find((u) => u.id === e.id)!;
     return (before.get(u.id)?.level ?? u.level - (e.level ? 1 : 0)) < u.level;
@@ -2715,7 +2763,10 @@ function renderCombat(time: number) {
       const strike = anim.battle.strikes[index];
       const oldHp = state!.units.find((u) => u.id === strike.defender)!.hp;
       E.applyStrike(state!, strike);
-      audio();
+      gameAudio.impact(
+        state!.units.find((u) => u.id === strike.attacker),
+        strike,
+      );
       const attacker = state!.units.find((u) => u.id === strike.attacker)!,
         defender = state!.units.find((u) => u.id === strike.defender)!;
       const side =
@@ -2747,6 +2798,12 @@ function renderCombat(time: number) {
       combatAnim = null;
       setTimeout(anim.done, 700);
     },
+    (index) =>
+      gameAudio.launch(
+        anim.scene.actors.find(
+          (a) => a.unit.id === anim.battle.strikes[index].attacker,
+        )?.unit,
+      ),
   );
 }
 
@@ -3248,6 +3305,15 @@ app.addEventListener("click", async (e) => {
     });
     return;
   }
+  if (action === "spell-trial") {
+    await menuLoad(el, async () => {
+      developerCleanup?.();
+      const preview = await import("./ui/spell-preview");
+      screen = "developer";
+      developerCleanup = preview.openSpellPreview(app, title);
+    });
+    return;
+  }
   if (action === "contact-trial") {
     await menuLoad(el, async () => {
       const request = ++developerRequest;
@@ -3613,6 +3679,15 @@ app.addEventListener("click", async (e) => {
     localStorage.setItem("lte-speed", String(speed));
     localStorage.setItem("lte-animation-v2-speed", String(speed));
     localStorage.setItem("lte-sound", sound ? "on" : "off");
+    gameAudio.configure(
+      sound,
+      Number(
+        (document.querySelector("#music-volume") as HTMLInputElement).value,
+      ) / 100,
+      Number(
+        (document.querySelector("#effects-volume") as HTMLInputElement).value,
+      ) / 100,
+    );
     el.closest(".modal-back")?.remove();
   } else if (action.startsWith("faction-")) {
     if (screen !== "config" || creationFlow.step !== 1) return;
@@ -3963,7 +4038,7 @@ function renderOwnCreationWait() {
   )
     return;
   screen = "online-party-wait";
-  app.innerHTML = `<main class="own-creation-wait"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>${onlineLobby.stage === "departure" ? "Votre traversée est terminée" : "Votre groupe est prêt"}</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} ${onlineLobby.stage === "departure" ? "termine son introduction." : "prépare son groupe."}</p><p>${onlineLobby.stage === "departure" ? "Le prologue commencera lorsque les deux introductions seront terminées." : "Les cinématiques commenceront lorsque les deux groupes seront prêts."}</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
+  app.innerHTML = `<main class="own-creation-wait poster-screen"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>${onlineLobby.stage === "departure" ? "Votre traversée est terminée" : "Votre groupe est prêt"}</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} ${onlineLobby.stage === "departure" ? "termine son introduction." : "prépare son groupe."}</p><p>${onlineLobby.stage === "departure" ? "Le prologue commencera lorsque les deux introductions seront terminées." : "Les cinématiques commenceront lorsque les deux groupes seront prêts."}</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
 }
 function renderOnlineLobby() {
   const lobby = onlineLobby;
@@ -4127,7 +4202,10 @@ async function presentRemoteCombat(event: unknown) {
           (i) => {
             const strike = e.result.strikes[i],
               defender = e.participants.find((u) => u.id === strike.defender);
-            audio();
+            gameAudio.impact(
+              e.participants.find((u) => u.id === strike.attacker),
+              strike,
+            );
             if (defender && strike.hit)
               defender.hp = Math.max(0, defender.hp - strike.damage);
             layer.querySelector(".combat-hud")!.innerHTML = gameCombatHud(
@@ -4140,6 +4218,12 @@ async function presentRemoteCombat(event: unknown) {
             finished = true;
             setTimeout(resolve, 700);
           },
+          (index) =>
+            gameAudio.launch(
+              e.participants.find(
+                (u) => u.id === e.result.strikes[index].attacker,
+              ),
+            ),
         );
         if (!finished) requestAnimationFrame(frame);
       };
@@ -4176,6 +4260,23 @@ const network = new CooperativeSession({
   apply: (raw, owner) => applyCooperativeSnapshot(E.decode(raw), owner),
   story: (owner, command) => {
     if (!state?.chapter1?.pending) return;
+    if (command.kind === "scene-read") {
+      if (!acknowledgeScene(state, owner, command.id, command.page)) return;
+      const finish = (id: string) => {
+        while (state?.chapter1?.pending?.id === id) {
+          const p = state.chapter1.pending;
+          if (p.page + 1 >= E.chapterLines(state, p.id).length) {
+            advanceNetworkChapter();
+            break;
+          }
+          E.advanceChapterLine(state);
+        }
+      };
+      localReading = undefined;
+      finish(command.id);
+      if (command.id === "arrival-1") finish("arrival-2");
+      return;
+    }
     if (command.kind === "next")
       advanceNetworkChapter(owner, {
         id: command.id as ChapterSceneId,

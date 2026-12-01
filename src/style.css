@@ -8807,3 +8807,167 @@ body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-cre
 .departure-caption nav {justify-content:space-between;}
 .departure-caption nav button {padding:8px 17px;font-size:13px;}
 @media(max-height:650px){.departure-scene .departure-caption{bottom:12px;padding:12px 17px}.departure-scene .departure-caption p{font-size:16px;margin-bottom:8px}}
+
+/* One full-resolution illustration for the title and cooperative checkpoints. */
+.title-art {
+  background-image: url("./assets/ui/title-tempest.webp") !important;
+  background-size: cover;
+  background-position: center;
+}
+.poster-screen {
+  min-height: 100dvh;
+  width: 100%;
+  background:
+    linear-gradient(#07110c33, #07110c66),
+    url("./assets/ui/title-tempest.webp") center / cover;
+}
+.partner-wait {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.poster-screen > section {
+  padding: clamp(24px, 4vw, 56px);
+  background: #0c1715d9;
+  border: 1px solid #bca56a;
+  box-shadow: 0 15px 70px #0009;
+  max-width: min(840px, 90vw);
+}
+.remote-combat .game-duel {
+  width: min(1400px, calc(100vw - 32px), calc((100dvh - 190px) * 2));
+  max-height: calc(100dvh - 20px);
+}
+.remote-combat canvas {
+  display: block;
+  width: 100%;
+  height: min(700px, calc(100dvh - 190px), calc((100vw - 32px) * 0.625));
+}
+.initiative-entry canvas {
+  image-rendering: auto;
+}
+.initiative-strip .initiative-entry canvas {
+  image-rendering: auto;
+}
+.council-vote {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  width: min(1050px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 28px;
+  background: radial-gradient(ellipse at top, #3f4a38, #111e19 75%);
+  border: 3px double #bca56a;
+  box-shadow: 0 20px 100px #000b;
+  text-align: center;
+}
+.council-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.council-answer {
+  padding: 20px;
+  border: 1px solid #9a8255;
+  background: linear-gradient(100deg, #332c2080, #78604650, #332c2080);
+  border-radius: 6px;
+}
+.council-answer h3 {
+  min-height: 2.8em;
+  font: 24px var(--serif);
+  color: #ffe4ab;
+}
+.council-pawns {
+  min-height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  border-bottom: 5px solid #785232;
+  box-shadow: 0 6px 6px #0008;
+  margin-bottom: 22px;
+}
+.council-pawns figure {
+  margin: 0 8px;
+  width: 110px;
+  animation: council-arrive 0.35s ease-out;
+}
+.council-pawns img {
+  width: 96px;
+  height: 110px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 3px #0008);
+}
+.council-pawns figcaption {
+  color: #ffe8bc;
+  font-size: 15px;
+  padding: 5px 0;
+}
+.council-answer button {
+  margin: 4px;
+}
+@keyframes council-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 650px) {
+  .council-answers {
+    gap: 8px;
+  }
+  .council-vote {
+    padding: 12px;
+  }
+  .council-answer {
+    padding: 8px;
+  }
+  .council-answer h3 {
+    font-size: 18px;
+  }
+  .council-pawns img {
+    width: 65px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .council-pawns figure {
+    animation: none;
+  }
+}
+.spell-preview {
+  min-height: 100dvh;
+  padding: 18px;
+  background: #101f1a;
+  color: #ead9ac;
+}
+.spell-preview header,
+.spell-preview nav,
+.spell-preview footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.spell-preview h1 {
+  margin: 0 0 0 20px;
+  font-size: 30px;
+}
+.spell-preview nav {
+  margin: 18px 0;
+}
+.spell-preview canvas {
+  display: block;
+  width: min(1100px, 100%);
+  max-height: 65dvh;
+  object-fit: contain;
+  border: 1px solid #a48d59;
+  margin: auto;
+}
+.spell-preview [data-spell-result] {
+  text-align: center;
+  min-height: 2em;
+  font-size: 20px;
+}

@@ -7,7 +7,7 @@ async function status(p: Page) {
 }
 async function prepareHost(
   p: Page,
-  story: boolean | "shared" | "combat" = false,
+  story: boolean | "shared" | "combat" | "undo" = false,
   relay = false,
 ) {
   await p.goto("/");
@@ -15,7 +15,7 @@ async function prepareHost(
     const E = await import(String("/src/engine.ts"));
     let s = E.createCampaign(["north", "knight"]);
     E.beginPrologue(s);
-    if (story && story !== "combat") {
+    if (story && story !== "combat" && story !== "undo") {
       s.chapter1.pending = { id: "arrival-1", owner: 1, page: 0 };
       s.scene = "chapter1:arrival-1";
     } else {
@@ -38,6 +38,13 @@ async function prepareHost(
         ],
       };
       s.initiativeVersion = 2;
+    }
+    if (story === "undo") {
+      s.chapter1.started = true;
+      s.chapter1.complete = true;
+      s.merged = true;
+      s.common.index = 1;
+      s.units = s.units.filter((u: any) => u.owner !== 0 || u.id === "e2");
     }
     if (story === "shared") {
       const { createChapterTwoReview } = await import(
@@ -158,7 +165,19 @@ for (const relay of [false, true])
       if (relay) await cb.close();
     }
   });
-test("dialogues personnels : lecteur propriétaire et changement d’équipe", async ({
+async function readScene(p: Page, id: string) {
+  for (
+    let n = 0;
+    n < 180 && (await p.locator(`[data-story-scene="${id}"]`).count());
+    n++
+  ) {
+    const button = p.locator("[data-story-next]");
+    if (await button.isEnabled()) await button.click();
+    await p.waitForTimeout(70);
+  }
+  await expect(p.locator(`[data-story-scene="${id}"]`)).toHaveCount(0);
+}
+test("dialogues personnels simultanés : chacun lit sa faction, combat après les deux fins", async ({
   browser,
 }) => {
   const context = await browser.newContext(),
@@ -167,44 +186,22 @@ test("dialogues personnels : lecteur propriétaire et changement d’équipe", a
   try {
     const code = await prepareHost(a, true);
     await join(b, code);
-    await expect(b.locator(".peer-reading")).toBeVisible();
-    const clickNext = async (p: Page) => {
-      const before = (await status(p)).snapshot.chapter1.pending;
-      await expect(p.locator("[data-story-next]")).toBeEnabled();
-      await p.locator("[data-story-next]").click();
-      await p.waitForTimeout(80);
-      const after = (await status(p)).snapshot.chapter1.pending;
-      if (
-        after?.id === before.id &&
-        after.page === before.page &&
-        (await p
-          .locator("[data-story-next]")
-          .isEnabled()
-          .catch(() => false))
-      )
-        await p.locator("[data-story-next]").click();
-    };
-    while ((await status(a)).snapshot.chapter1.pending?.id === "arrival-1")
-      await clickNext(a);
-    await expect(a.locator(".peer-reading")).toBeVisible();
-    await expect(b.locator("[data-story-next]")).toBeVisible();
-    while ((await status(b)).snapshot.chapter1.pending?.id === "arrival-2") {
-      const old = (await status(b)).snapshot.chapter1.pending.page;
-      await clickNext(b);
-      await expect
-        .poll(async () => {
-          const p = (await status(b)).snapshot.chapter1.pending;
-          return !p || p.id !== "arrival-2" || p.page !== old;
-        })
-        .toBe(true);
-    }
+    await expect(a.locator('[data-story-scene="arrival-1"]')).toBeVisible();
+    await expect(b.locator('[data-story-scene="arrival-2"]')).toBeVisible();
+    await readScene(a, "arrival-1");
+    await expect(a.locator(".partner-wait")).toBeVisible();
+    await expect(b.locator('[data-story-scene="arrival-2"]')).toHaveAttribute(
+      "data-story-line",
+      "0",
+    );
+    expect((await status(a)).snapshot.chapter1.pending.id).toBe("arrival-1");
+    await readScene(b, "arrival-2");
     for (const p of [a, b]) await expect(p.locator("#map")).toBeVisible();
   } finally {
     await context.close();
   }
 });
-
-test("réplique commune : deux lecteurs requis, double clic sans double progression", async ({
+test("dialogue commun : lecture indépendante, pas de réinitialisation par l’acquittement du partenaire", async ({
   browser,
 }) => {
   const context = await browser.newContext(),
@@ -219,26 +216,34 @@ test("réplique commune : deux lecteurs requis, double clic sans double progress
         "0",
       );
     await a.locator("[data-story-next]").click();
-    if (!(await status(a)).snapshot.chapter1.pending.readBy?.includes(1))
-      await a.locator("[data-story-next]").click();
-    await expect
-      .poll(async () =>
-        (await status(b)).snapshot.chapter1.pending.readBy?.includes(1),
-      )
-      .toBe(true);
-    expect((await status(b)).snapshot.chapter1.pending.page).toBe(0);
-    await expect(a.locator("[data-story-next]")).toBeDisabled();
-    await b.locator("[data-story-next]").click();
-    if (
-      (await status(b)).snapshot.chapter1.pending.page === 0 &&
-      (await b.locator("[data-story-next]").isEnabled())
-    )
-      await b.locator("[data-story-next]").click();
+    await a.locator("[data-story-next]").click();
+    await expect(a.locator('[data-story-scene="c2-cave"]')).toHaveAttribute(
+      "data-story-line",
+      "1",
+    );
+    await expect(b.locator('[data-story-scene="c2-cave"]')).toHaveAttribute(
+      "data-story-line",
+      "0",
+    );
+    // Preserve this exact DOM node and local page when the faster reader finishes.
+    await b.evaluate(
+      () =>
+        ((window as any).__readingNode =
+          document.querySelector(".chapter-dialogue")),
+    );
+    await readScene(a, "c2-cave");
+    await expect(a.locator(".partner-wait")).toBeVisible();
+    expect(
+      await b.evaluate(
+        () =>
+          (window as any).__readingNode ===
+          document.querySelector(".chapter-dialogue"),
+      ),
+    ).toBe(true);
+    expect((await status(b)).snapshot.chapter1.pending.id).toBe("c2-cave");
+    await readScene(b, "c2-cave");
     for (const p of [a, b])
-      await expect
-        .poll(async () => (await status(p)).snapshot.chapter1.pending.page)
-        .toBe(1);
-    await b.screenshot({ path: "artifacts/coop-shared-dialogue.png" });
+      await expect(p.locator('[data-story-scene="c2-visitors"]')).toBeVisible();
   } finally {
     await context.close();
   }
@@ -269,6 +274,15 @@ test("combat partagé : animation chez le partenaire, PV et XP appliqués une se
     });
     await a.locator('[data-action="confirm-attack-network-foe"]').click();
     await expect(b.locator(".remote-combat canvas")).toBeVisible();
+    const sizes = [];
+    for (const p of [a, b]) {
+      const stage = await p.locator(".game-duel").boundingBox();
+      const viewport = p.viewportSize()!;
+      expect(stage!.width).toBeLessThanOrEqual(viewport.width);
+      expect(stage!.height).toBeLessThanOrEqual(viewport.height);
+      sizes.push(stage!.width);
+    }
+    expect(Math.abs(sizes[0] - sizes[1])).toBeLessThan(2);
     await expect(a.locator('[data-action="close-reward"]')).toBeVisible();
     await a.locator('[data-action="close-reward"]').click();
     await expect
@@ -319,5 +333,72 @@ test("arrière-plan : un onglet gelé plus de trente secondes reste dans le salo
       .catch(() => {});
     await ca.close();
     await cb.close();
+  }
+});
+
+test("déplacement coop : l’invité peut annuler deux mouvements ordinaires sans les publier", async ({
+  browser,
+}) => {
+  const context = await browser.newContext(),
+    a = await context.newPage(),
+    b = await context.newPage();
+  try {
+    const code = await prepareHost(a, "undo");
+    await join(b, code);
+    const initial = (await status(b)).snapshot.units.find(
+      (u: any) => u.id === "p2a",
+    );
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await b.locator('[data-action="focus-p2a"]').first().click();
+      await b.locator('[data-action="close-unit"]').click();
+      const target = await b.evaluate(async () => {
+        const E = await import(String("/src/engine.ts"));
+        const M = await import(String("/src/main.ts"));
+        const s = M.cooperativeSessionStatus().snapshot,
+          u = s.units.find((u: any) => u.id === "p2a");
+        return E.map.find(
+          (c: any) =>
+            c.walk &&
+            E.distance(c, u) === 1 &&
+            !E.at(s, c.x, c.y) &&
+            E.path(s, u, c.x, c.y),
+        );
+      });
+      const canvas = b.locator("#map"),
+        box = (await canvas.boundingBox())!;
+      const cols = Number(await canvas.getAttribute("data-view-cols"));
+      const tile = box.width / cols;
+      await canvas.click({
+        position: {
+          x: box.width / 2 + (target.x - initial.x) * tile,
+          y: box.height / 2 + (target.y - initial.y) * tile,
+        },
+      });
+      await expect
+        .poll(async () => {
+          const u = (await status(b)).snapshot.units.find(
+            (u: any) => u.id === "p2a",
+          );
+          return [u.x, u.y];
+        })
+        .toEqual([target.x, target.y]);
+      expect(
+        (await status(a)).snapshot.units.find((u: any) => u.id === "p2a").x,
+      ).toBe(initial.x);
+      await canvas.click({
+        button: "right",
+        position: { x: box.width * 0.8, y: box.height * 0.8 },
+      });
+      await expect
+        .poll(async () => {
+          const u = (await status(b)).snapshot.units.find(
+            (u: any) => u.id === "p2a",
+          );
+          return [u.x, u.y];
+        })
+        .toEqual([initial.x, initial.y]);
+    }
+  } finally {
+    await context.close();
   }
 });

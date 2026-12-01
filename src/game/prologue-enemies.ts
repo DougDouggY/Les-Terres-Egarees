@@ -85,7 +85,7 @@ export function spawnSanctuaryGuards(s: Campaign) {
           distance(c, village.entry) <= 5 &&
           c.y >= village.entry.y,
       )
-      .map((c) => ({ c, route: cinematicRoute(s, village.entry, c) }))
+      .map((c) => ({ c, route: cinematicRoute(s, village.entry, c, [], true) }))
       .filter((p) => p.route)
       .sort(
         (a, b) =>
@@ -96,7 +96,8 @@ export function spawnSanctuaryGuards(s: Campaign) {
     const guard = chapterEnemy(id, i % 2 ? 2 : 1, types[i], c.c.x, c.c.y);
     for (let level = 1; level < (i % 2 ? 3 : 2); level++) gainLevel(s, guard);
     guard.hp = guard.maxHp;
-    guard.arriving = true;
+    // The cinematic has already brought this unit into battle.
+    guard.arriving = false;
     s.units.push(guard);
     ids.push(id);
     routes.push({ id, route: c.route! });

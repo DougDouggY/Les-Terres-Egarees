@@ -86,7 +86,7 @@ export const ruinsKnight = [
   ),
   line(
     "knight-chief",
-    "C’est impossible. Il n’y avait aucun bâtiment à cet endroit.",
+    "C’est impossible. Il n’y avait aucun village à cet endroit.",
   ),
   line("knight-companion", "Vous en êtes certain ?"),
   line(

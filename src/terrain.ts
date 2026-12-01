@@ -252,12 +252,15 @@ export class TerrainRenderer {
       const x = c.x * 32,
         y = c.y * 32;
       if (c.villagePart) continue;
-      if (c.terrain === "rock" && currentMapId !== "prologue")
+      if (
+        c.terrain === "rock" &&
+        !["prologue", "forest-compact"].includes(currentMapId)
+      )
         paintMountain(ctx, c);
       else if (c.terrain === "hill") this.stamp(ctx, 14, x, y);
       else if (c.prop) this.stamp(ctx, c.prop.sector === 1 ? 8 : 12, x, y);
     }
-    if (currentMapId === "prologue") {
+    if (["prologue", "forest-compact"].includes(currentMapId)) {
       ctx.save();
       ctx.scale(0.5, 0.5);
       regionalMountainSilhouettes(ctx, map, this.atlas, W, H);

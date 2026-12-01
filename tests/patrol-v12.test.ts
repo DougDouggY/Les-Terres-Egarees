@@ -48,11 +48,15 @@ test("V12 nomenclature, Maëlys, composition 4/3/2/1 + capitaine et marche compa
     enemies.every(
       (u) =>
         u.level ===
-        (u.id === "valdren-captain"
-          ? 3
-          : ["valdren-6", "valdren-9"].includes(u.id)
-            ? 2
-            : 1),
+        (u.id === "geraud"
+          ? 1
+          : u.id === "valdren-captain"
+            ? 5
+            : ["valdren-6", "valdren-9"].includes(u.id)
+              ? 4
+              : Number(u.id.split("-").at(-1)) % 2
+                ? 2
+                : 3),
     ),
   );
   assert.equal(heroes.find((u) => u.id === "story-witch")!.name, "Maëlys");

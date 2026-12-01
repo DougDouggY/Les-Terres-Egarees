@@ -59,6 +59,7 @@ export type Unit = {
   enemyAI?: import("./enemy-activation").EnemyBehavior;
   aiTargetId?: string;
   arriving?: boolean;
+  neutralTeam?: boolean;
   combatSkinId?: string;
   originClassId?: string;
   statRole?: "principal" | "recruitable" | "ordinary" | "boss";

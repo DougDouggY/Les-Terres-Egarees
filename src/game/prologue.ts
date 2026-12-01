@@ -37,6 +37,7 @@ export type PrologueProgress = {
     owner: 1 | 2;
     page: number;
     readBy?: (1 | 2)[];
+    sceneReadBy?: (1 | 2)[];
   };
   alerted?: boolean;
   prepared?: Partial<Record<1 | 2, string>>;

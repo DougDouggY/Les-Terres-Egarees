@@ -261,7 +261,11 @@ export function decode(raw: string): Campaign {
       (p.readBy !== undefined &&
         (!Array.isArray(p.readBy) ||
           p.readBy.some((id: unknown) => id !== 1 && id !== 2) ||
-          new Set(p.readBy).size !== p.readBy.length))
+          new Set(p.readBy).size !== p.readBy.length)) ||
+      (p.sceneReadBy !== undefined &&
+        (!Array.isArray(p.sceneReadBy) ||
+          p.sceneReadBy.some((id: unknown) => id !== 1 && id !== 2) ||
+          new Set(p.sceneReadBy).size !== p.sceneReadBy.length))
     )
       throw Error("Scène de chapitre invalide");
   } else if (s.scene && s.scene !== "meeting" && s.scene !== "ending")

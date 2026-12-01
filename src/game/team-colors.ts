@@ -75,8 +75,9 @@ export function setPlayableTeamColors(
 /** Allies remain diplomatically friendly while their uniforms form a distinct third team. */
 export function colorForUnit(
   colors: TeamColors | undefined,
-  unit: { owner: number; campAlly?: boolean },
+  unit: { owner: number; campAlly?: boolean; neutralTeam?: boolean },
 ): TeamColor {
+  if (unit.neutralTeam) return "white";
   if (!unit.campAlly) return colorForOwner(colors, unit.owner);
   const c = colors ?? defaultTeamColors;
   return (["green", "purple", "orange", "white", "black"] as TeamColor[]).find(

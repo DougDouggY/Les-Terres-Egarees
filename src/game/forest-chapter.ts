@@ -1,3 +1,4 @@
+import { hashSeed } from "./rng";
 import { namedRecruitPaths } from "../data/recruit-paths";
 import { beginChapterTwo } from "./chapter2";
 import { ensurePortraits } from "./portraits";
@@ -79,6 +80,11 @@ export function recruitWitch(s: Campaign) {
     free.y,
     "female",
   );
+  generateStatistics(witch, {
+    role: "recruitable",
+    level: 3,
+    seed: hashSeed(`${s.seed}:${witch.id}`),
+  });
   s.units.push(witch);
   ensurePortraits(s);
   discoverUnit(s, witch, true);
@@ -128,6 +134,7 @@ export function beginForestChapter(s: Campaign) {
       cls === "squire" ? [...namedRecruitPaths.geraud.choices] : undefined,
     );
     generateStatistics(u, {
+      seed: hashSeed(`${s.seed}:${u.id}`),
       role:
         id === "geraud"
           ? "recruitable"
@@ -135,11 +142,15 @@ export function beginForestChapter(s: Campaign) {
             ? "boss"
             : "ordinary",
       level:
-        id === "valdren-captain"
-          ? 3
-          : ["valdren-6", "valdren-9"].includes(id)
-            ? 2
-            : 1,
+        id === "geraud"
+          ? 1
+          : id === "valdren-captain"
+            ? 5
+            : ["valdren-6", "valdren-9"].includes(id)
+              ? 4
+              : Number(id.split("-").at(-1)) % 2
+                ? 2
+                : 3,
     });
     u.hasPersonalName = id === "geraud" || id === "valdren-captain";
     if (id !== "geraud") u.factionLabel = "Valdren";

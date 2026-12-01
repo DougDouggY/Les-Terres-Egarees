@@ -54,17 +54,17 @@ test("Squire level-ten promotion exceeds the new class reference while retaining
     assert.equal(u.move, E.classes[cls].stats.move);
   }
 });
-test("exactly two rear soldiers level two and captain level three", () => {
+test("two veteran soldiers level four, captain level five, other soldiers levels two and three", () => {
   const s = E.createCampaign(["north", "knight"]);
   E.beginForestChapter(s);
   const enemies = s.units.filter((u) => u.owner === 0);
   assert.deepEqual(
     enemies
-      .filter((u) => u.level === 2)
+      .filter((u) => u.level === 4)
       .map((u) => u.id)
       .sort(),
     ["valdren-6", "valdren-9"],
   );
-  assert.equal(enemies.find((u) => u.id === "valdren-captain")!.level, 3);
+  assert.equal(enemies.find((u) => u.id === "valdren-captain")!.level, 5);
   assert.equal(enemies.find((u) => u.id === "geraud")!.level, 1);
 });

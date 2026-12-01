@@ -36,7 +36,7 @@ export function initiativeMarkup(s: Campaign) {
             if (!u || u.hp <= 0) return "";
             const known = seen(s, s.active, u),
               current = cycle === f && i === f.index;
-            return `<button class="initiative-entry${current ? " current" : ""}" ${current ? 'aria-current="step"' : ""} ${known ? `data-action="focus-${esc(u.id)}" title="${esc(u.name)}"` : 'aria-label="Présence dans la brume" title="Présence dans la brume"'}>${known ? `<canvas data-initiative="${esc(u.id)}" width="64" height="64" aria-hidden="true"></canvas>` : '<span aria-hidden="true">?</span>'}</button>`;
+            return `<button class="initiative-entry${current ? " current" : ""}" ${current ? 'aria-current="step"' : ""} ${known ? `data-action="focus-${esc(u.id)}" title="${esc(u.name)}"` : 'aria-label="Présence dans la brume" title="Présence dans la brume"'}>${known ? `<canvas data-initiative="${esc(u.id)}" width="256" height="256" aria-hidden="true"></canvas>` : '<span aria-hidden="true">?</span>'}</button>`;
           })
           .join("")}`,
     )
@@ -133,7 +133,10 @@ export function bindInitiative(
       const u = s.units.find((u) => u.id === c.dataset.initiative);
       if (!u || !seen(s, s.active, u)) continue;
       const ctx = c.getContext("2d")!;
+      ctx.setTransform(4, 0, 0, 4, 0, 0);
       ctx.clearRect(0, 0, 64, 64);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       const profile = unitSpriteProfile(u),
         clip = resolveClip(profile, "idle");
       const reference =
@@ -150,7 +153,7 @@ export function bindInitiative(
         0,
         58,
         58,
-        true,
+        false,
         colorForUnit(s.teamColors, u),
         "world",
         reference ? { scale: body / reference } : undefined,

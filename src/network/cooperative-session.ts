@@ -6,6 +6,7 @@ import { current } from "../game/campaign";
 import { sharedChapterScene } from "../game/cooperation";
 export type StoryCommand =
   | { kind: "next"; id: string; page: number }
+  | { kind: "scene-read"; id: string; page: number }
   | { kind: "vote"; choice: "storm" | "travelers" }
   | { kind: "confirm"; choice: "storm" | "travelers"; revision: number };
 export function campaignFingerprint(s: Campaign) {
@@ -178,6 +179,15 @@ export class CooperativeSession {
           Number(m.revision) < this.revision
         )
           return;
+        // A redundant host snapshot must not erase a guest's tentative move.
+        // Its origin belongs to the local UI until the action is committed.
+        if (
+          this.initialized &&
+          !this.pending &&
+          Number(m.revision) === this.revision &&
+          campaignFingerprint(JSON.parse(m.raw) as Campaign) === this.last
+        )
+          return;
         this.applying = true;
         this.hooks.apply(m.raw, 2);
         const s = this.hooks.get()!;
@@ -227,17 +237,21 @@ export class CooperativeSession {
         this.hooks.get()?.chapter1?.pending
       ) {
         const c = m.command as StoryCommand;
-        if (!c || !["next", "vote", "confirm"].includes(c.kind)) return;
+        if (!c || !["next", "scene-read", "vote", "confirm"].includes(c.kind))
+          return;
         const p = this.hooks.get()!.chapter1!.pending!;
         if (
-          c.kind === "next" &&
+          (c.kind === "next" || c.kind === "scene-read") &&
           (c.id !== p.id ||
             c.page !== p.page ||
-            (!sharedChapterScene(p.id) && p.owner !== 2))
+            (!sharedChapterScene(p.id) &&
+              p.owner !== 2 &&
+              !(c.kind === "scene-read" && p.id === "arrival-1")))
         )
           return;
         if (
           c.kind !== "next" &&
+          c.kind !== "scene-read" &&
           (p.id !== "c1-choice" || !["storm", "travelers"].includes(c.choice))
         )
           return;
