@@ -252,6 +252,14 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
     await expect(a.locator("#hero-name-1")).toHaveValue("Élise");
     await completeIntroduction(a, 0, "knight", "C01", ["gaspard"]);
     await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(a.locator(".own-creation-wait h1")).toHaveText(
+      "En attente de votre partenaire…",
+    );
+    expect(
+      await a
+        .locator(".own-creation-wait")
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+    ).toContain("title-tempest");
     await expect(a.locator(".departure-scene")).toHaveCount(0);
     await expect(
       a.locator('.own-creation-wait [data-action="coop-menu"]'),
@@ -280,6 +288,14 @@ test("relais Cloudflare : factions inversées, créations indépendantes et dém
       );
     await completeDeparture(a, "knight");
     await expect(a.locator(".own-creation-wait")).toBeVisible();
+    await expect(a.locator(".own-creation-wait h1")).toHaveText(
+      "En attente de votre partenaire…",
+    );
+    expect(
+      await a
+        .locator(".own-creation-wait")
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+    ).toContain("title-tempest");
     await expect(b.locator(".departure-scene")).toHaveAttribute(
       "data-departure-page",
       "0",

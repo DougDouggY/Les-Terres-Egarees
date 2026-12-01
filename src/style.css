@@ -8971,3 +8971,17 @@ body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-cre
   min-height: 2em;
   font-size: 20px;
 }
+.audio-preview { min-height: 100dvh; padding: clamp(18px, 3vw, 44px); background: #10211b; color: #ead9ac; }
+.audio-preview header { display: flex; align-items: center; gap: 24px; }
+.audio-preview h1 { font: 38px var(--serif); margin: 0; }
+.audio-library { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px; margin: 25px 0; }
+.audio-library section, .audio-player { padding: 22px; border: 1px solid #aa925f; background: #172a22; }
+.audio-library h2 { margin: 0 0 16px; }
+.audio-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 9px; }
+.audio-choices button { min-height: 48px; text-align: left; }
+.audio-choices button[aria-pressed="true"] { background: #bca56a; color: #14221a; }
+.audio-player audio { display: block; width: min(800px,100%); margin-bottom: 20px; }
+.audio-player > div { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+.audio-player a { color: #e4ce8c; }
+.poster-screen h1 { font-size: clamp(30px, 3.2vw, 48px); line-height: 1.2; }
+@media (max-width: 760px) { .audio-library { grid-template-columns: 1fr; } }

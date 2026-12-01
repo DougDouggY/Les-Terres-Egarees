@@ -24,7 +24,8 @@
     "coop:deploy": "npm run build && wrangler deploy --config wrangler.jsonc",
     "coop:check": "tsc -p worker/tsconfig.json",
     "coop:deploy:standalone": "wrangler deploy --config worker/wrangler.jsonc",
-    "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts"
+    "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts",
+    "test:audio": "playwright test --config=playwright.audio.config.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",

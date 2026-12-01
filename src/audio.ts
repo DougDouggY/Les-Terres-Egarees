@@ -18,6 +18,7 @@ export type SoundCue =
 /** Local licensed recordings. No remote requests or oscillator stand-ins at runtime. */
 export class GameAudio {
   private unlocked = false;
+  private previewDepth = 0;
   private scene?: MusicScene;
   private music?: HTMLAudioElement;
   private fading: HTMLAudioElement[] = [];
@@ -35,7 +36,7 @@ export class GameAudio {
     window.addEventListener("keydown", unlock, { once: true });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.music?.pause();
-      else if (this.enabled && this.unlocked)
+      else if (this.enabled && this.unlocked && !this.previewDepth)
         void this.music?.play().catch(() => {});
     });
   }
@@ -56,14 +57,44 @@ export class GameAudio {
     if (!enabled) {
       this.music?.pause();
       for (const voice of this.voices) voice.pause();
+    } else if (this.previewDepth) {
+      return;
     } else if (this.music) {
       this.music.volume = this.musicVolume;
       if (this.unlocked) void this.music.play().catch(() => {});
     } else this.setScene(this.desired);
   }
+  pauseForPreview() {
+    this.previewDepth++;
+    this.music?.pause();
+    this.fading.forEach((a) => a.pause());
+    this.voices.forEach((a) => a.pause());
+    this.voices.clear();
+    let resumed = false;
+    return () => {
+      if (resumed) return;
+      resumed = true;
+      this.previewDepth--;
+      if (
+        !this.previewDepth &&
+        this.enabled &&
+        this.unlocked &&
+        !document.hidden
+      ) {
+        this.scene = undefined;
+        this.setScene(this.desired);
+      }
+    };
+  }
   setScene(scene: MusicScene) {
     this.desired = scene;
-    if (!this.enabled || !this.unlocked || scene === this.scene) return;
+    if (
+      !this.enabled ||
+      !this.unlocked ||
+      this.previewDepth ||
+      scene === this.scene
+    )
+      return;
     this.scene = scene;
     if (this.music) {
       const old = this.music,
@@ -73,7 +104,8 @@ export class GameAudio {
       const fade = () => {
         const t = Math.min(1, (performance.now() - start) / 700);
         old.volume = volume * (1 - t);
-        if (t < 1 && this.enabled) requestAnimationFrame(fade);
+        if (t < 1 && this.enabled && !this.previewDepth)
+          requestAnimationFrame(fade);
         else {
           old.pause();
           this.fading = this.fading.filter((x) => x !== old);
@@ -91,6 +123,7 @@ export class GameAudio {
   play(cue: SoundCue, gain = 1) {
     if (
       !this.enabled ||
+      this.previewDepth > 0 ||
       !this.unlocked ||
       document.hidden ||
       this.voices.size >= 12

@@ -10,8 +10,22 @@
     "licenseUrl": "https://pixabay.com/service/terms/",
     "downloaded": "2026-12-01",
     "contentId": false,
+    "sha256": "b7a18b60fc58c1789a25dcc8c4a7540fe028f497d3306706d62be061ce8f825b",
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP; calm title excerpt 0-70 seconds, fade in 0-0.35s, fade out 66.5-70s"
+  },
+  {
+    "key": "music-title-full",
+    "file": "audio/music-title-full.ogg",
+    "title": "Fantasy Medieval Epic Music",
+    "author": "DeusLower",
+    "source": "https://pixabay.com/music/main-title-fantasy-medieval-epic-music-239599/",
+    "download": "https://cdn.pixabay.com/audio/2024/09/10/audio_ca769cf626.mp3",
+    "license": "Pixabay Content License",
+    "licenseUrl": "https://pixabay.com/service/terms/",
+    "downloaded": "2026-12-01",
+    "contentId": false,
     "sha256": "105f270923c88df9110ffae3684544b40da0affc7398a7376d69c74640aeba06",
-    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP"
+    "processing": "Ogg Vorbis; musical loudness target -20 LUFS, true peak -1.5 dBTP; full reference recording"
   },
   {
     "key": "music-explore",

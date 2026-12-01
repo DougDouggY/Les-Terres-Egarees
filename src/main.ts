@@ -1,3 +1,4 @@
+import { drawSummoning } from "./ui/summoning-effect";
 import { GameAudio } from "./audio";
 import {
   acknowledgeScene,
@@ -277,7 +278,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -1414,6 +1415,7 @@ let tacticalAction: {
   fps: number;
   durationMs?: number;
   restored?: number;
+  summonedId?: string;
   target?: { x: number; y: number; hp: number; maxHp: number; before: number };
 } | null = null;
 /** Presentation of an already validated action; never advances initiative itself. */
@@ -1443,6 +1445,7 @@ async function playTacticalAction(
     animation: "idle",
     start: performance.now(),
     fps: 2,
+    summonedId: animation === "summon" ? target?.id : undefined,
   };
   positionContextMenu();
   try {
@@ -1467,7 +1470,9 @@ async function playTacticalAction(
           ? 1100
           : ["banner", "fortify", "transform"].includes(animation)
             ? 1100
-            : 0,
+            : animation === "summon"
+              ? 1650
+              : 0,
       ) / speed;
     tacticalAction = {
       sprite,
@@ -1485,6 +1490,7 @@ async function playTacticalAction(
         before: hpBefore ?? target.hp - (restored ?? 0),
       },
       restored,
+      summonedId: animation === "summon" ? target?.id : undefined,
     };
     await new Promise((resolve) => setTimeout(resolve, durationMs));
   } finally {
@@ -1922,26 +1928,39 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
       E.unitClass(u).mounted ||
       unitSpriteProfile(displayUnit)?.classId === "sans_rider";
     const spriteSize = mounted ? 52 : 38;
-    drawSprite(
-      ctx,
-      finalCapability ? u : (action?.sprite ?? displayUnit),
-      x + 16 - spriteSize / 2,
-      y + 12 - spriteSize / 2 - 0.384 * (spriteSize - 38),
-      spriteSize,
-      finalCapability
-        ? idleAnimationFrame(unitSpriteProfile(displayUnit), time)
-        : frame,
-      false,
-      false,
-      finalCapability
-        ? "idle"
-        : (action?.visualAnimation ??
-            action?.animation ??
-            (moveAnim?.id === u.id ? "move" : "idle")),
-      finalCapability
-        ? combatSkin(unitSpriteProfile(displayUnit))?.profile
-        : action?.profile,
-    );
+    const paintUnit = () =>
+      drawSprite(
+        ctx,
+        finalCapability ? u : (action?.sprite ?? displayUnit),
+        x + 16 - spriteSize / 2,
+        y + 12 - spriteSize / 2 - 0.384 * (spriteSize - 38),
+        spriteSize,
+        finalCapability
+          ? idleAnimationFrame(unitSpriteProfile(displayUnit), time)
+          : frame,
+        false,
+        false,
+        finalCapability
+          ? "idle"
+          : (action?.visualAnimation ??
+              action?.animation ??
+              (moveAnim?.id === u.id ? "move" : "idle")),
+        finalCapability
+          ? combatSkin(unitSpriteProfile(displayUnit))?.profile
+          : action?.profile,
+      );
+    if (tacticalAction?.summonedId === u.id) {
+      drawSummoning(
+        ctx,
+        tacticalAction.animation === "summon"
+          ? (time - tacticalAction.start) * speed
+          : 0,
+        x + 16,
+        y + 32,
+        38,
+        paintUnit,
+      );
+    } else paintUnit();
     if (u.id === cur?.id || selected === u.id) {
       ctx.strokeStyle = selected === u.id ? "#ecddac99" : "#ecd5a066";
       ctx.lineWidth = 0.7;
@@ -2270,9 +2289,9 @@ async function clickCell(x: number, y: number) {
       }
       if (aim === "summon") {
         const sprite = structuredClone(u);
-        E.summon(s, u, x, y);
+        const summoned = E.summon(s, u, x, y);
         aim = null;
-        await playTacticalAction(sprite, "summon");
+        await playTacticalAction(sprite, "summon", summoned);
         finishTurn();
         return;
       }
@@ -3305,6 +3324,15 @@ app.addEventListener("click", async (e) => {
     });
     return;
   }
+  if (action === "audio-trial") {
+    await menuLoad(el, async () => {
+      developerCleanup?.();
+      const preview = await import("./ui/audio-preview");
+      screen = "developer";
+      developerCleanup = preview.openAudioPreview(app, title, gameAudio);
+    });
+    return;
+  }
   if (action === "spell-trial") {
     await menuLoad(el, async () => {
       developerCleanup?.();
@@ -4038,7 +4066,7 @@ function renderOwnCreationWait() {
   )
     return;
   screen = "online-party-wait";
-  app.innerHTML = `<main class="own-creation-wait poster-screen"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>${onlineLobby.stage === "departure" ? "Votre traversée est terminée" : "Votre groupe est prêt"}</h1><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} ${onlineLobby.stage === "departure" ? "termine son introduction." : "prépare son groupe."}</p><p>${onlineLobby.stage === "departure" ? "Le prologue commencera lorsque les deux introductions seront terminées." : "Les cinématiques commenceront lorsque les deux groupes seront prêts."}</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
+  app.innerHTML = `<main class="own-creation-wait poster-screen"><section><span class="eyebrow">${esc(onlinePlayerName)}</span><h1>En attente de votre partenaire…</h1><h2>${onlineLobby.stage === "departure" ? "Votre traversée est terminée" : "Votre groupe est prêt"}</h2><p>${esc(onlineLobby.names[2 - network.owner] ?? "Votre partenaire")} ${onlineLobby.stage === "departure" ? "termine son introduction." : "prépare son groupe."}</p><p>${onlineLobby.stage === "departure" ? "Le prologue commencera lorsque les deux introductions seront terminées." : "Les cinématiques commenceront lorsque les deux groupes seront prêts."}</p></section><footer class="own-wait-exit">${button("Quitter la partie", "coop-confirm-leave", "quiet")}</footer></main>`;
 }
 function renderOnlineLobby() {
   const lobby = onlineLobby;

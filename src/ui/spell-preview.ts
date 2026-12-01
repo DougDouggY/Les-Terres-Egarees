@@ -1,3 +1,4 @@
+import { drawSummoning } from "./summoning-effect";
 import { drawSpell, drawHealing, preloadEffects } from "./combat-effects";
 import { createSandbox } from "../game/sandbox";
 import { makeClassUnit } from "../game/units";
@@ -16,9 +17,9 @@ import {
   unitSpriteProfile,
 } from "../sprites/resources";
 const spells = [
-  ["fire", "Boule de feu", "sorcerer"],
-  ["lightning", "Foudre", "volva"],
-  ["area", "Feu de zone", "archmage"],
+  ["fire", "Boule de feu · Royaume", "sorcerer"],
+  ["lightning", "Foudre · Vikings", "volva"],
+  ["area", "Feu de zone · Archimage", "archmage"],
   ["heal", "Soins", "shaman"],
   ["summon", "Invocation", "necromancer"],
   ["bear", "Transformation en ours", "hamrammr"],
@@ -147,10 +148,14 @@ export function openSpellPreview(root: HTMLElement, back: () => void) {
             false,
             u.owner === 0 ? "pink" : "blue",
           );
+        const elapsed = (now - start) * speed;
         pose(actor, 260);
         pose(target, 820);
-        if (extra) pose(extra, id === "area" ? 680 : 490);
-        const elapsed = (now - start) * speed;
+        if (extra) {
+          if (id === "summon")
+            drawSummoning(ctx, elapsed, 490, 420, 215, () => pose(extra!, 490));
+          else pose(extra, id === "area" ? 680 : 490);
+        }
         if (id === "heal" || id === "buff")
           drawHealing(ctx, elapsed, 820, 420, 220);
         else if (id === "area") {
@@ -180,8 +185,7 @@ export function openSpellPreview(root: HTMLElement, back: () => void) {
             { x: 820, y: 300 },
             190,
           );
-        else if (id === "summon" || id === "bear")
-          drawHealing(ctx, elapsed, id === "bear" ? 260 : 490, 420, 220);
+        else if (id === "bear") drawHealing(ctx, elapsed, 260, 420, 220);
         if (elapsed < 2100) raf = requestAnimationFrame(draw);
       };
       raf = requestAnimationFrame(draw);
