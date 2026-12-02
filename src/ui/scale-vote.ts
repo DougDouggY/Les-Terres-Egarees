@@ -23,6 +23,9 @@ export function renderScaleVote(
     onConfirm: () => void;
   },
 ) {
+  const priorBalance = Number(
+    root.querySelector<HTMLElement>(".scale-vote")?.dataset.balance ?? 0,
+  );
   const { votes, owner } = options;
   const agreed = votes[1] !== undefined && votes[1] === votes[2];
   const counts = [0, 0];
@@ -44,6 +47,36 @@ export function renderScaleVote(
     .join(
       "",
     )}<div class="scale-rest">${([1, 2] as const).map((n) => (votes[n] === undefined ? pawn(n) : "")).join("")}</div><footer><p role="status">${agreed ? "Accord trouvé." : votes[1] !== undefined && votes[2] !== undefined ? "Vous avez choisi deux réponses différentes." : "Déposez vos socles sur les plateaux."}</p><button class="primary patrol-confirm" data-patrol-confirm ${!agreed || options.confirmed ? "disabled" : ""}>${options.confirmed ? "En attente…" : "Valider"}</button></footer></section>`;
+  if (
+    priorBalance !== difference &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    for (const [selector, factor] of [
+      [".scale-pan-left, .scale-answer-0 .scale-pawns", 1.25],
+      [".scale-pan-right, .scale-answer-1 .scale-pawns", -1.25],
+    ] as const) {
+      root
+        .querySelectorAll<HTMLElement>(selector)
+        .forEach((el) =>
+          el.animate(
+            [
+              { transform: `translateY(${priorBalance * factor}vh)` },
+              { transform: `translateY(${difference * factor}vh)` },
+            ],
+            { duration: 650, easing: "cubic-bezier(.22,.7,.25,1)" },
+          ),
+        );
+    }
+    root
+      .querySelector<HTMLElement>(".scale-beam")!
+      .animate(
+        [
+          { transform: `rotate(${priorBalance * -1.5}deg)` },
+          { transform: `rotate(${difference * -1.5}deg)` },
+        ],
+        { duration: 650, easing: "cubic-bezier(.22,.7,.25,1)" },
+      );
+  }
   function pawn(n: 1 | 2) {
     return `<button class="scale-pawn" data-vote-player="${n}" draggable="${!owner || owner === n}" ${owner && owner !== n ? "disabled" : ""} aria-label="Socle ${n === 1 ? "loup" : "ours"} de ${esc(options.names[n - 1])}"><img draggable="false" src="${n === 1 ? wolf : bear}" alt=""><span>${esc(options.names[n - 1])}</span></button>`;
   }

@@ -33,6 +33,13 @@ test("balance : plateau demi-charge, équilibre, accord et validation", async ({
   await page.locator(".test-hub > summary").click();
   await page.locator("[data-action=vote-trial]").click();
   await drag(page, '[data-vote-player="1"]', '[data-scale-drop="0"]');
+  expect(
+    await page
+      .locator(".scale-pan-left")
+      .evaluate((el) =>
+        el.getAnimations().some((a) => a.effect?.getTiming().duration === 650),
+      ),
+  ).toBe(true);
   await expect(page.locator(".scale-vote")).toHaveAttribute(
     "data-balance",
     "1",
