@@ -10408,7 +10408,7 @@ body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
 .scale-apparatus {
   position: absolute;
   left: 22%;
-  top: 26%;
+  top: 36%;
   width: 56%;
   height: 56%;
 }
@@ -10439,7 +10439,7 @@ body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
 }
 .scale-caption {
   position: absolute;
-  top: 66%;
+  top: 79%;
   width: 29%;
   text-align: center;
 }
@@ -10458,4 +10458,18 @@ body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
 .scale-caption button {
   background: #151c17c9;
   padding: 5px 12px;
+}
+
+.scale-vote footer {
+  bottom: 1.5%;
+  left: 32%;
+  width: 36%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 12px;
+}
+.scale-vote footer p {
+  margin: 0;
 }
