@@ -1,3 +1,4 @@
+import { addArmyRecruit, armyRoster } from "./army";
 import type { Campaign, Unit } from "./types";
 import { makeClassUnit } from "./units";
 import { generateStatistics, gainLevel } from "./progression";
@@ -18,6 +19,7 @@ export type AlliancePostlude = {
   claims: Record<string, 1 | 2>;
   ready: (1 | 2)[];
   name: string;
+  version?: 2;
 };
 import { normaliseAllianceName } from "./alliance-name";
 export { normaliseAllianceName, allianceCastleName } from "./alliance-name";
@@ -30,8 +32,17 @@ const recruits = [
   ["Alix", "spearman", "female"],
   ["Lucien", "crossbowman", "male"],
   ["Jeanne", "sorcerer", "female"],
+  ["Runa", "nordic_blade", "female"],
+  ["Sébastien", "swordsman", "male"],
 ] as const;
-export function beginAlliancePostlude(s: Campaign, quota = 2) {
+export function recruitmentLevel(s: Campaign) {
+  const levels = armyRoster(s)
+    .filter((u) => u.hp > 0)
+    .map((u) => u.level)
+    .sort((a, b) => a - b);
+  return Math.max(1, levels[Math.floor(levels.length / 2)] ?? 5);
+}
+export function beginAlliancePostlude(s: Campaign, quota = 3) {
   if (
     ![2, 3].includes(quota) ||
     s.alliancePostlude ||
@@ -49,14 +60,14 @@ export function beginAlliancePostlude(s: Campaign, quota = 2) {
             1,
             cls,
             name,
-            2 + (i % 4) * 4,
-            19 + Math.floor(i / 4) * 3,
+            1 + i,
+            18,
             gender,
             cls === "young_viking" ? ["raider", "north_warrior"] : undefined,
           );
           generateStatistics(u, {
             role: "recruitable",
-            level: cls === "young_viking" ? 1 : 3,
+            level: cls === "young_viking" ? 1 : recruitmentLevel(s),
             seed: hashSeed(`c2:${s.seed}:${i}`),
           });
           u.potions = 0;
@@ -67,6 +78,7 @@ export function beginAlliancePostlude(s: Campaign, quota = 2) {
         })
       : [];
   s.alliancePostlude = {
+    version: 2,
     stage: candidates.length ? "recruit" : "name",
     quota,
     revision: 0,
@@ -76,6 +88,29 @@ export function beginAlliancePostlude(s: Campaign, quota = 2) {
     name: "",
   };
   return true;
+}
+/** Upgrade only a choice not yet committed. Existing soldiers are never rerolled. */
+export function upgradeAlliancePostlude(s: Campaign) {
+  const p = s.alliancePostlude;
+  if (!p || p.version === 2) return;
+  if (p.stage === "recruit" && p.candidates.length === 8) {
+    const fresh: Campaign = { ...s, alliancePostlude: undefined };
+    beginAlliancePostlude(fresh, 3);
+    for (const u of p.candidates) {
+      generateStatistics(u, {
+        role: "recruitable",
+        level: u.classId === "young_viking" ? 1 : recruitmentLevel(s),
+        seed: u.statSeed,
+      });
+      u.x = 1 + Number(u.id.split("-").at(-1));
+      u.y = 18;
+    }
+    p.candidates.push(...fresh.alliancePostlude!.candidates.slice(8));
+    p.quota = 3;
+    p.ready = [];
+    p.revision++;
+  }
+  p.version = 2;
 }
 export function applyPostludeIntent(
   s: Campaign,
@@ -141,13 +176,13 @@ export function applyPostludeIntent(
       for (const u of p.candidates) {
         const assigned = p.claims[u.id];
         if (assigned) {
-          if (s.units.some((t) => t.id === u.id)) continue;
+          if (armyRoster(s).some((t) => t.id === u.id)) continue;
           u.owner = assigned;
           u.front = assigned;
           u.campAlly = false;
           u.neutralTeam = false;
           claimRecruit(s, { id: u.id, eligibility: "either" }, assigned);
-          s.units.push(structuredClone(u));
+          addArmyRecruit(s, structuredClone(u));
         }
       }
       p.stage = "standards";
@@ -220,7 +255,7 @@ export function validateAlliancePostlude(s: Campaign) {
     !Number.isInteger(p.revision) ||
     p.revision < 0 ||
     !Array.isArray(p.candidates) ||
-    ![0, 8].includes(p.candidates.length) ||
+    ![0, 8, 10].includes(p.candidates.length) ||
     !p.claims ||
     typeof p.claims !== "object" ||
     Array.isArray(p.claims) ||
@@ -251,7 +286,7 @@ export function validateAlliancePostlude(s: Campaign) {
     p.candidates.some(
       (u) =>
         !u ||
-        !/^c2-recruit-[0-7]$/.test(u.id) ||
+        !/^c2-recruit-[0-9]$/.test(u.id) ||
         !classes[u.classId ?? ""] ||
         !["male", "female"].includes(u.gender ?? ""),
     ) ||

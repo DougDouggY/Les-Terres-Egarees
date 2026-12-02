@@ -6,6 +6,7 @@ import { leadershipVacancies } from "../game/leadership";
 import { current } from "../game/campaign";
 import { sharedChapterScene } from "../game/cooperation";
 export type StoryCommand =
+  | { kind: "army"; unit: string; reserve: boolean }
   | { kind: "postlude"; revision: number; intent: PostludeIntent }
   | { kind: "next"; id: string; page: number }
   | { kind: "scene-read"; id: string; page: number }
@@ -236,8 +237,9 @@ export class CooperativeSession {
       if (
         m.kind === "story" &&
         this.host &&
-        this.hooks.get()?.alliancePostlude &&
-        (m.command as StoryCommand)?.kind === "postlude"
+        ((this.hooks.get()?.alliancePostlude &&
+          (m.command as StoryCommand)?.kind === "postlude") ||
+          (m.command as StoryCommand)?.kind === "army")
       ) {
         const command = m.command as StoryCommand;
         this.hooks.story(2, command);
@@ -252,7 +254,7 @@ export class CooperativeSession {
         const c = m.command as StoryCommand;
         if (!c || !["next", "scene-read", "vote", "confirm"].includes(c.kind))
           return;
-        if (c.kind === "postlude") return;
+        if (c.kind === "postlude" || c.kind === "army") return;
         const p = this.hooks.get()!.chapter1!.pending!;
         if (
           (c.kind === "next" || c.kind === "scene-read") &&

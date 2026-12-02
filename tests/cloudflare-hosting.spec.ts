@@ -107,13 +107,15 @@ test("Worker complet : deux navigateurs jouent et sauvegardent via le relais du 
     await a.goto("/");
     await a.evaluate((raw) => localStorage.setItem("lte-save", raw), fixture());
     await a.locator('[data-action="coop-menu"]').click();
-    await a.locator("#coop-player-name").fill("Alice");
+    await a.locator('[data-action="coop-host"]').click();
+  await a.locator("#coop-player-name").fill("Alice");
     await a.locator('[data-action="coop-load"]').click();
     await a.locator('[data-slot-legacy="lte-save"]').click();
     const code = (await a.locator(".coop-code").innerText()).trim();
     await b.goto("/");
     await b.locator('[data-action="coop-menu"]').click();
-    await b.locator("#coop-player-name").fill("Basile");
+    await b.locator('[data-action="coop-join-menu"]').click();
+  await b.locator("#coop-player-name").fill("Basile");
     await b.locator("#coop-code").fill(code);
     await b.locator('[data-action="coop-join"]').click();
     for (const p of [a, b]) await expect(p.locator("#map")).toBeVisible();
@@ -167,10 +169,12 @@ test("Worker complet : salon court, estrade et pions animaux sans ressources man
       await p.goto("/");
       await p.locator('[data-action="coop-menu"]').click();
     }
-    await a.locator("#coop-player-name").fill("Alice");
+    await a.locator('[data-action="coop-host"]').click();
+  await a.locator("#coop-player-name").fill("Alice");
     await a.locator('[data-action="coop-new"]').click();
     const code = (await a.locator(".lobby-room strong").innerText()).trim();
-    await b.locator("#coop-player-name").fill("Basile");
+    await b.locator('[data-action="coop-join-menu"]').click();
+  await b.locator("#coop-player-name").fill("Basile");
     await b.locator("#coop-code").fill(code);
     await b.locator('[data-action="coop-join"]').click();
     await expect(b.locator('[data-pawn="2"]')).toContainText("Basile");

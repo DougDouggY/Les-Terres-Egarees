@@ -1,3 +1,4 @@
+import { generateStatistics } from "./progression";
 /** Disposable end-of-chapter fixture. Never reads or writes real saves. */
 import { createChapterTwoReview } from "./chapter-two-review";
 import { beginChapterTwo } from "./chapter2";
@@ -18,6 +19,13 @@ export function createAllianceReview() {
   s.campBattle!.stage = "complete";
   s.campBattle!.prison = "freed";
   s.units.filter((u) => u.owner === 0).forEach((u) => (u.hp = 0));
+  for (const u of s.units.filter((u) => u.owner !== 0 && !u.campAlly))
+    generateStatistics(u, {
+      role: u.leader ? "principal" : "recruitable",
+      level: 5,
+      seed: u.statSeed,
+    });
+  s.campBattle!.burned = ["second-barracks", "stores", "main-barracks"];
   s.phase = "summary";
   return s;
 }

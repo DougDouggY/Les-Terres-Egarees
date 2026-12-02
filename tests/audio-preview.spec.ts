@@ -1,3 +1,4 @@
+import {unlockEditor} from "./editor-navigation";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const recordings = JSON.parse(
@@ -22,6 +23,7 @@ test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l�
     };
   });
   await page.goto("/");
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="audio-trial"]').click();
   await expect(
@@ -92,7 +94,7 @@ test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l�
     () => ((window as any).__previewAudio = document.querySelector("audio")),
   );
   await page.locator("[data-audio-back]").click();
-  await expect(page.locator(".title-screen")).toBeVisible();
+  await expect(page.locator(".editor-screen")).toBeVisible();
   expect(await page.evaluate(() => (window as any).__previewAudio.paused)).toBe(
     true,
   );
@@ -110,6 +112,7 @@ test("invocation : créature émergeant du sol, sans effet de soins ni changemen
   page,
 }) => {
   await page.goto("/");
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="spell-trial"]').click();
   await page.locator('[data-spell="summon"]').click();
@@ -242,6 +245,7 @@ test("mixage : fond de bataille discret, pas conservés et réglage de volume ap
     (window as any).__mix = new GameAudio();
     (window as any).__mix.setScene("battle");
   });
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   const volume = () =>
     page.evaluate(() => {

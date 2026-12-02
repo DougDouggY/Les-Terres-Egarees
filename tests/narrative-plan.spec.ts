@@ -1,3 +1,4 @@
+import {unlockEditor} from "./editor-navigation";
 import { test, expect } from "@playwright/test";
 
 test("Le Plan : édition, persistance, annulation, JSON et isolation de campagne", async ({
@@ -9,12 +10,13 @@ test("Le Plan : édition, persistance, annulation, JSON et isolation de campagne
   await page.evaluate(() =>
     localStorage.setItem("lte-save", "campaign-sentinel"),
   );
+  await unlockEditor(page);
   await page.getByRole("button", { name: "Le Plan", exact: true }).click();
   const nav = page.getByRole("navigation", { name: "Chapitres du Plan" });
   await expect(nav.getByRole("button")).toHaveCount(15);
   await expect(
     page.getByLabel("Avant le combat", { exact: true }),
-  ).toContainText("Odrine");
+  ).toContainText("terre inconnue");
   await page
     .getByLabel("Nom du chapitre", { exact: true })
     .fill("<b>Un nouveau titre</b>");
@@ -23,6 +25,7 @@ test("Le Plan : édition, persistance, annulation, JSON et isolation de campagne
     .fill("Une scène modifiée.");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await page.reload();
+  await unlockEditor(page);
   await page.getByRole("button", { name: "Le Plan", exact: true }).click();
   await expect(page.getByLabel("Nom du chapitre", { exact: true })).toHaveValue(
     "<b>Un nouveau titre</b>",
@@ -111,7 +114,7 @@ test("Le Plan : édition, persistance, annulation, JSON et isolation de campagne
   );
   await expect(
     page.getByLabel("Avant le combat", { exact: true }),
-  ).toContainText("Odrine");
+  ).toContainText("terre inconnue");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   expect(await page.evaluate(() => localStorage.getItem("lte-save"))).toBe(
     "campaign-sentinel",
@@ -130,6 +133,7 @@ test("Le Plan : téléphone, navigation et modifications non enregistrées", asy
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await unlockEditor(page);
   await page.getByRole("button", { name: "Le Plan", exact: true }).click();
   const nav = page.getByRole("navigation", { name: "Chapitres du Plan" });
   await nav.getByRole("button", { name: /Chapitre 10.5/ }).click();

@@ -2,7 +2,7 @@ import { mixedMusicVolume, mixedEffectVolume } from "./audio-mix";
 import type { Unit } from "./game/types";
 import { activeWeapon, unitClass } from "./game/classes";
 import { attackEffect } from "./ui/combat-effects";
-export type MusicScene = "title" | "explore" | "story" | "battle";
+export type MusicScene = "title" | "explore" | "story" | "battle" | "tension";
 export type SoundCue =
   | "menu-confirm"
   | "sword"

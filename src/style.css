@@ -8985,3 +8985,9 @@ body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-cre
 .audio-player a { color: #e4ce8c; }
 .poster-screen h1 { font-size: clamp(30px, 3.2vw, 48px); line-height: 1.2; }
 @media (max-width: 760px) { .audio-library { grid-template-columns: 1fr; } }
+.editor-screen .test-hub-actions {display:flex;flex-direction:column;gap:8px;}
+.editor-screen > section {width:min(760px,90vw);max-height:85dvh;overflow:auto;}
+.editor-gate input {width:100%;margin-top:8px;}
+.army-management {width:min(980px,94vw);max-width:980px;max-height:90dvh;overflow:auto;}
+.army-management article {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #b89c5c55;}
+.army-management article span {font-size:13px;color:#d4be85;}

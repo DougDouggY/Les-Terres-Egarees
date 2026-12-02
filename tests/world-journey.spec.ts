@@ -1,3 +1,4 @@
+import {unlockEditor} from "./editor-navigation";
 import { test, expect } from "@playwright/test";
 
 test("parchemin : parcours complet, brume, pause, zoom et aucun changement de sauvegarde", async ({
@@ -12,6 +13,7 @@ test("parchemin : parcours complet, brume, pause, zoom et aucun changement de sa
     localStorage.setItem("lte-save", save);
     return save;
   });
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="world-journey-trial"]').click();
   const root = page.locator(".journey-preview");
@@ -64,7 +66,7 @@ test("parchemin : parcours complet, brume, pause, zoom et aucun changement de sa
   await expect(page.locator('[data-journey-pin="13"]')).toBeHidden();
   await expect(root).toHaveAttribute("data-explored", "4");
   await page.locator("[data-journey-back]").click();
-  await expect(page.locator(".title-screen")).toBeVisible();
+  await expect(page.locator(".editor-screen")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lte-save"))).toBe(
     saved,
   );
@@ -75,6 +77,7 @@ test("deux équipes : elles restent ensemble hors séparation et partagent la d�
   page,
 }) => {
   await page.goto("/");
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="world-journey-trial"]').click();
   const root = page.locator(".journey-preview");
@@ -105,6 +108,7 @@ test("vue plein écran, panneaux, lumières et deux fins possibles au chapitre 6
   page,
 }) => {
   await page.goto("/");
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="world-journey-trial"]').click();
   const root = page.locator(".journey-preview");
@@ -169,6 +173,7 @@ test("plage nocturne, noms évolutifs, bouton discret et garnison alliée persis
     ),
   );
   await page.goto("/");
+  await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator('[data-action="world-journey-trial"]').click();
   const root = page.locator(".journey-preview");

@@ -4,9 +4,10 @@ export const musicSceneGain = {
   explore: 0.45,
   story: 0.35,
   battle: 0.4,
+  tension: 0.3,
 } as const;
 export const soundCueGain: Readonly<Record<string, number>> = {
-  "menu-confirm": 0.45,
+  "menu-confirm": 0.24,
   "armor-impact": 0.68,
   "shield-alternative": 0.75,
   "arrow-alternative": 0.8,
@@ -31,4 +32,25 @@ export function mixedMusicVolume(
 }
 export function mixedEffectVolume(volume: number, cue: string, gain = 1) {
   return Math.max(0, Math.min(1, volume * (soundCueGain[cue] ?? 1) * gain));
+}
+
+export function isTenseDialogue(
+  id: string | undefined,
+  lines: readonly { text: string }[] = [],
+) {
+  return (
+    !!id &&
+    ([
+      "c1-captain",
+      "c1-choice",
+      "c1-travelers",
+      "c1-storm",
+      "c1-ambush",
+      "c2-camp-officer",
+    ].includes(id) ||
+      (id === "c2-camp" &&
+        lines.some((l) =>
+          /porte une torche|prison brûle|on se fait attaquer/i.test(l.text),
+        )))
+  );
 }

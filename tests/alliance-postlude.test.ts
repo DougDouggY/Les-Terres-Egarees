@@ -11,7 +11,7 @@ import { encode, decode } from "../src/game/save";
 import { CooperativeSession } from "../src/network/cooperative-session";
 function fixture() {
   const s = createAllianceReview();
-  assert.equal(beginAlliancePostlude(s), true);
+  assert.equal(beginAlliancePostlude(s, 2), true);
   return s;
 }
 function act(
@@ -39,13 +39,13 @@ test("prisonniers : huit volontaires, jeune Viking niveau 1, autres niveaux simu
   const s = fixture(),
     initial = s.units.length;
   const p = s.alliancePostlude!;
-  assert.equal(p.candidates.length, 8);
+  assert.equal(p.candidates.length, 10);
   assert.equal(p.candidates[0].classId, "young_viking");
   assert.equal(p.candidates[0].level, 1);
   assert.ok(
     p.candidates
       .slice(1)
-      .every((u) => u.level === 3 && u.statRole === "recruitable"),
+      .every((u) => u.level === 5 && u.statRole === "recruitable"),
   );
   assert.equal(act(s, 1, { action: "ready" }), false);
   recruit(s);
@@ -172,7 +172,7 @@ test("quota alternatif : trois choix chacun, deux volontaires pour Rodéric", ()
     s.alliancePostlude!.candidates.filter(
       (u) => !s.alliancePostlude!.claims[u.id],
     ).length,
-    2,
+    4,
   );
 });
 

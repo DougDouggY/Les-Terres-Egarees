@@ -78,6 +78,7 @@ async function prepareHost(
     localStorage.setItem("lte-save", E.encode(s));
   }, story);
   await p.locator('[data-action="coop-menu"]').click();
+  await p.locator('[data-action="coop-host"]').click();
   await p.locator("#coop-player-name").fill("Alice");
   await p.locator(".coop-server-settings summary").click();
   await p.locator("#coop-local-only").setChecked(!relay);
@@ -91,6 +92,7 @@ async function prepareHost(
 async function join(p: Page, code: string, relay = false) {
   await p.goto("/");
   await p.locator('[data-action="coop-menu"]').click();
+  await p.locator('[data-action="coop-join-menu"]').click();
   await p.locator("#coop-player-name").fill("Basile");
   await p.locator(".coop-server-settings summary").click();
   await p.locator("#coop-local-only").setChecked(!relay);

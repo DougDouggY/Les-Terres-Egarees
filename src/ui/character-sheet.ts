@@ -57,6 +57,7 @@ const classTexts: Record<string, string> = {
 const tip = (text: string, body: string) =>
   `<span class="character-tip" tabindex="0" data-character-tip="${esc(text)}">${body}</span>`;
 export function biography(u: Unit, campaign?: E.Campaign) {
+  if(u.id.startsWith("c2-recruit-")) return u.classId === "young_viking" ? "Jeune Viking libéré du camp, il apprend encore le métier des armes." : "Libéré du camp du Royaume, ce volontaire souhaite prendre part à la lutte.";
   if (u.id === "geraud")
     return u.owner === 0
       ? "Écuyer de Valdren, il apprend encore le métier des armes."

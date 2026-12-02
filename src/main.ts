@@ -1,5 +1,9 @@
+import { armyRoster, setArmyReserve } from "./game/army";
+import { openArmy } from "./ui/army";
+import { isTenseDialogue } from "./audio-mix";
 import {
   beginAlliancePostlude,
+  upgradeAlliancePostlude,
   applyPostludeIntent,
 } from "./game/alliance-postlude";
 import { renderAlliancePostlude } from "./ui/alliance-postlude";
@@ -278,16 +282,83 @@ function title() {
   developerCleanup?.();
   developerCleanup = null;
   screen = "title";
+  armyOpen = false;
   state = null;
   busy = false;
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Fin du chapitre 2 · recrutement", "alliance-review", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Solo", "new", "primary")}${button("Coop", "coop-menu", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Options", "options", "quiet")}${button("Éditeur", "editor-menu", "quiet")}</div></section><div class="grain"></div></main>`;
+}
+let armyOpen = false;
+function armyMenu() {
+  if (!state) return;
+  armyOpen = true;
+  openArmy(
+    app,
+    state,
+    network.active ? network.owner : undefined,
+    (id, reserve) => {
+      if (network.active) network.story({ kind: "army", unit: id, reserve });
+      else {
+        const u = armyRoster(state!).find((t) => t.id === id);
+        if (u && setArmyReserve(state!, u.owner as 1 | 2, id, reserve)) {
+          summary();
+          armyMenu();
+        }
+      }
+    },
+    () => (armyOpen = false),
+  );
+}
+let editorUnlocked = false;
+const editorActions = new Set([
+  "narrative-plan",
+  "contact-trial",
+  "audio-trial",
+  "world-journey-trial",
+  "spell-trial",
+  "unit-review",
+  "chapter-two-review",
+  "chapter-two-review-storm",
+  "chapter-two-review-travelers",
+  "kingdom-camp",
+  "camp-battle-test",
+  "alliance-review",
+  "future-terrain",
+  "resume-chapter-one",
+]);
+function editorHome() {
+  if (!editorUnlocked) {
+    openEditorGate();
+    return;
+  }
+  title();
+  screen = "editor";
+  app.innerHTML = `<main class="mode-screen editor-screen"><button data-action="title">← Accueil</button><section><h1>Éditeur</h1>${button("Le Plan", "narrative-plan", "primary")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Fin du chapitre 2 · recrutement", "alliance-review", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></section></main>`;
+}
+function openEditorGate() {
+  document.querySelector(".editor-gate")?.remove();
+  const layer = document.createElement("div");
+  layer.className = "modal-back editor-gate";
+  layer.innerHTML = `<form class="modal" aria-label="Accès à l’éditeur"><h2>Éditeur</h2><label>Mot de passe<input type="password" name="editor-password" autocomplete="off" required></label><p role="status"></p><button type="submit">Ouvrir</button><button type="button" data-action="close-modal">Annuler</button></form>`;
+  app.append(layer);
+  layer.querySelector("form")!.onsubmit = (e) => {
+    e.preventDefault();
+    if (layer.querySelector<HTMLInputElement>("input")!.value !== "B") {
+      layer.querySelector('[role="status"]')!.textContent =
+        "Mot de passe incorrect.";
+      return;
+    }
+    editorUnlocked = true;
+    layer.remove();
+    editorHome();
+  };
+  layer.querySelector("input")!.focus();
 }
 function modeChoice() {
   screen = "mode";
-  app.innerHTML = `<main class="mode-screen"><button data-action="title">← Retour</button><section><h1>Nouvelle partie</h1><button class="primary" data-action="solo">Jouer solo</button><p>Vous contrôlez les deux équipes.</p><button data-action="coop-menu">Jouer avec un ami</button><small>Créer ou rejoindre un salon avec code</small></section></main>`;
+  app.innerHTML = `<main class="mode-screen solo-menu"><button data-action="title">← Accueil</button><section><h1>Solo</h1><p>Vous contrôlez les deux équipes sur le même écran. Tab permet d’alterner.</p>${button("Nouvelle partie", "solo", "primary")}${button("Charger une partie", "continue")}</section></main>`;
 }
 function options() {
   const modal = document.createElement("div");
@@ -1156,6 +1227,7 @@ export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
   busy = false;
   observer = false;
   battleUI();
+  if (armyOpen) armyMenu();
 }
 function updateHover(c: { x: number; y: number } | null) {
   hover = c ? E.key(c.x, c.y) : null;
@@ -2181,7 +2253,12 @@ function animation(time: number) {
               "chapter-wait",
               "online-party-wait",
             ].includes(screen)
-          ? "story"
+          ? isTenseDialogue(
+              state?.chapter1?.pending?.id,
+              state?.campBattle?.dialogue,
+            )
+            ? "tension"
+            : "story"
           : "title",
   );
 }
@@ -2903,7 +2980,10 @@ function summary() {
   screen = "summary";
   const s = state!;
   s.phase = "summary";
-  if (!network.active || network.host) beginAlliancePostlude(s);
+  if (!network.active || network.host) {
+    upgradeAlliancePostlude(s);
+    beginAlliancePostlude(s);
+  }
   if (s.alliancePostlude && s.alliancePostlude.stage !== "complete") {
     developerCleanup?.();
     developerCleanup = renderAlliancePostlude(
@@ -2931,7 +3011,7 @@ function summary() {
     )
     .join(
       "",
-    )}</div>${s.forestChapter?.stage === "complete" && !s.chapter2 ? button("Poursuivre · Chapitre II", "continue-chapter-two", "primary") : ""}${s.chapter1?.complete && !s.forestChapter ? button("Poursuivre · Chapitre 1", "continue-chapter-one", "primary") : ""}${s.developmentTest ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${s.chapter2?.stage === "awaiting-battle" && !s.campBattle ? button("Commencer la bataille du chapitre 2", "camp-battle-start", "primary") + button("Voir la carte du camp", "kingdom-camp") : ""}${button("Sauvegarder", "save", "primary")}${button("Menu principal", "title")}</section></main>`;
+    )}</div>${s.forestChapter?.stage === "complete" && !s.chapter2 ? button("Poursuivre · Chapitre II", "continue-chapter-two", "primary") : ""}${s.chapter1?.complete && !s.forestChapter ? button("Poursuivre · Chapitre 1", "continue-chapter-one", "primary") : ""}${s.developmentTest ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${s.chapter2?.stage === "awaiting-battle" && !s.campBattle ? button("Commencer la bataille du chapitre 2", "camp-battle-start", "primary") : ""}${button("Armée et réserve", "army")}${button("Sauvegarder", "save", "primary")}${button("Menu principal", "title")}</section></main>`;
 }
 function playerKnowledge() {
   const s = state!,
@@ -2971,13 +3051,29 @@ function pause() {
   const modal = document.createElement("div");
   if (document.querySelector(".pause-menu")) return;
   modal.className = "modal-back pause-menu";
-  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Coopération · 2 joueurs", "coop-menu", "", busy || !!origin)}${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Trophées", "trophies")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
+  modal.innerHTML = `<section class="modal"><span class="eyebrow">UNE HALTE DANS LA BRUME</span><h2>Votre aventure</h2><div class="pause-actions">${button("Reprendre", "close-modal", "primary")}<div class="pause-map-controls"><span>Carte · Joueur ${state!.active}</span>${!state!.unitReview && E.canSwitchExpedition() ? [1, 2].map((p) => button(`Joueur ${p}`, `perspective-${p}`, state!.active === p ? "active" : "", busy)).join("") + button(observer ? "Vue simple" : "Deux expéditions côte à côte", "observer", "", busy) : ""}${state!.unitReview ? "" : !state!.campBattle ? button(fogEnabled ? "Retirer la brume (test)" : "Rétablir la brume", "toggle-fog", "", busy) : ""}${state!.developmentTest && state!.forestChapter ? button("Recommencer la rencontre (test)", "restart-chapter-one") : ""}${button("Recentrer la carte", "recenter")}${E.canFinishBattleForTest(state!) ? button("Terminer le combat (test)", "finish-battle-test", "", busy) : ""}</div>${button("Coopération · 2 joueurs", "coop-menu", "", busy || !!origin)}${button("Armée et réserve", "army")}${button("Sauvegarder", "save", "", busy || !!origin)}${button("Options", "options")}${button("Trophées", "trophies")}${button("Couleurs des équipes", "team-colors")}${button("Menu principal", "title")}</div><section class="pause-commands"><h3>Commandes</h3><dl><dt>Échap</dt><dd>Ouvrir / fermer ce menu</dd><dt>D</dt><dd>Afficher / masquer les déplacements et attaques des ennemis visibles</dd><dt>Souris</dt><dd>Survoler un ennemi pour voir ses portées</dd><dt>Glisser</dt><dd>Déplacer la carte</dd><dt>Flèches</dt><dd>Déplacer la caméra</dd>${!state!.unitReview && E.canSwitchExpedition() ? "<dt>Tab</dt><dd>Changer d’expédition</dd>" : ""}</dl></section></section>`;
   app.append(modal);
 }
 app.addEventListener("click", async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!el || el.hasAttribute("disabled")) return;
   const action = el.dataset.action!;
+  if (action === "army") {
+    armyMenu();
+    return;
+  }
+  if (action === "editor-menu") {
+    if (editorUnlocked) editorHome();
+    else openEditorGate();
+    return;
+  }
+  if (
+    (editorActions.has(action) || action.startsWith("dev-")) &&
+    !editorUnlocked
+  ) {
+    openEditorGate();
+    return;
+  }
   if (screen !== "battle" && screen !== "developer")
     gameAudio.play("menu-confirm", 0.35);
   if (action.startsWith("coop-")) {
@@ -3013,7 +3109,7 @@ app.addEventListener("click", async (e) => {
     return;
   }
   if (action === "future-terrain") {
-    if (screen !== "title") return;
+    if (screen !== "editor") return;
     await menuLoad(el, async () => {
       const request = ++developerRequest;
       const { openFutureTerrain } = await import("./ui/future-terrain");
@@ -3022,13 +3118,13 @@ app.addEventListener("click", async (e) => {
       developerCleanup = openFutureTerrain(app, () => {
         developerCleanup?.();
         developerCleanup = null;
-        title();
+        editorHome();
       });
     });
     return;
   }
   if (action === "kingdom-camp") {
-    if (screen !== "title" && !(screen === "summary" && state?.chapter2))
+    if (screen !== "editor" && !(screen === "summary" && state?.chapter2))
       return;
     await menuLoad(el, async () => {
       const fromSummary = screen === "summary";
@@ -3040,13 +3136,13 @@ app.addEventListener("click", async (e) => {
         developerCleanup?.();
         developerCleanup = null;
         if (fromSummary && state) summary();
-        else title();
+        else editorHome();
       });
     });
     return;
   }
   if (action === "chapter-two-review") {
-    if (screen !== "title") return;
+    if (screen !== "editor") return;
     if (app.querySelector("#chapter-two-review-title")) return;
     const modal = document.createElement("div");
     modal.className = "modal-back";
@@ -3059,7 +3155,7 @@ app.addEventListener("click", async (e) => {
     action === "chapter-two-review-storm" ||
     action === "chapter-two-review-travelers"
   ) {
-    if (screen !== "title") return;
+    if (screen !== "editor") return;
     await menuLoad(el, async () => {
       const request = ++developerRequest;
       const { createChapterTwoReview } =
@@ -3085,7 +3181,7 @@ app.addEventListener("click", async (e) => {
   }
   if (action === "narrative-plan") {
     screen = "plan";
-    openNarrativePlan(app, title);
+    openNarrativePlan(app, editorHome);
     return;
   }
   if (
@@ -3370,7 +3466,7 @@ app.addEventListener("click", async (e) => {
       screen = "developer";
       developerCleanup = await preview.openWorldJourney(
         app,
-        title,
+        editorHome,
         state?.allianceName,
       );
     });
@@ -3381,7 +3477,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup?.();
       const preview = await import("./ui/audio-preview");
       screen = "developer";
-      developerCleanup = preview.openAudioPreview(app, title, gameAudio);
+      developerCleanup = preview.openAudioPreview(app, editorHome, gameAudio);
     });
     return;
   }
@@ -3390,7 +3486,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup?.();
       const preview = await import("./ui/spell-preview");
       screen = "developer";
-      developerCleanup = preview.openSpellPreview(app, title);
+      developerCleanup = preview.openSpellPreview(app, editorHome);
     });
     return;
   }
@@ -3401,7 +3497,7 @@ app.addEventListener("click", async (e) => {
       const preview = await import("./ui/contact-preview");
       if (request !== developerRequest) return;
       screen = "developer";
-      developerCleanup = preview.openContactPreview(app, title);
+      developerCleanup = preview.openContactPreview(app, editorHome);
     });
     return;
   }
@@ -3427,7 +3523,7 @@ app.addEventListener("click", async (e) => {
     if (action === "dev-tests") {
       const hub = await import("./dev/test-hub");
       if (request !== developerRequest) return;
-      developerCleanup = hub.openTestHub(app, title);
+      developerCleanup = hub.openTestHub(app, editorHome);
       return;
     }
     if (action === "dev-material-lab") {
@@ -3436,7 +3532,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup = view.openMaterialLab(app, () => {
         developerCleanup?.();
         void import("./dev/test-hub").then((h) => {
-          developerCleanup = h.openTestHub(app, title);
+          developerCleanup = h.openTestHub(app, editorHome);
         });
       });
       return;
@@ -3447,7 +3543,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup = view.openMapWorkshop(app, () => {
         developerCleanup?.();
         void import("./dev/test-hub").then((h) => {
-          developerCleanup = h.openTestHub(app, title);
+          developerCleanup = h.openTestHub(app, editorHome);
         });
       });
       return;
@@ -3458,7 +3554,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup = view.openCombatComparator(app, () => {
         developerCleanup?.();
         void import("./dev/test-hub").then((h) => {
-          developerCleanup = h.openTestHub(app, title);
+          developerCleanup = h.openTestHub(app, editorHome);
         });
       });
       return;
@@ -3471,7 +3567,7 @@ app.addEventListener("click", async (e) => {
         () => {
           developerCleanup?.();
           void import("./dev/test-hub").then((h) => {
-            developerCleanup = h.openTestHub(app, title);
+            developerCleanup = h.openTestHub(app, editorHome);
           });
         },
         action === "dev-parries" ? "parry" : "arena",
@@ -3484,7 +3580,7 @@ app.addEventListener("click", async (e) => {
       developerCleanup = view.openInitiativePreview(app, () => {
         void import("./dev/test-hub").then((h) => {
           developerCleanup?.();
-          developerCleanup = h.openTestHub(app, title);
+          developerCleanup = h.openTestHub(app, editorHome);
         });
       });
       return;
@@ -3492,7 +3588,7 @@ app.addEventListener("click", async (e) => {
     if (action === "dev-combat-preview") {
       const preview = await import("./dev/combat-preview");
       if (request !== developerRequest) return;
-      developerCleanup = preview.openCombatPreview(app, title);
+      developerCleanup = preview.openCombatPreview(app, editorHome);
       return;
     }
     if (action.startsWith("dev-workshop")) {
@@ -3509,8 +3605,8 @@ app.addEventListener("click", async (e) => {
     if (request !== developerRequest) return;
     developerCleanup =
       action === "dev-sprites"
-        ? tools.openGallery(app, title)
-        : tools.openSystems(app, title);
+        ? tools.openGallery(app, editorHome)
+        : tools.openSystems(app, editorHome);
   } else if (action.startsWith("focus-")) {
     const u = state?.units.find((u) => u.id === action.slice(6));
     if (u && !busy && E.seen(state!, state!.active, u)) {
@@ -3742,13 +3838,18 @@ app.addEventListener("click", async (e) => {
     creationFlow = E.newCreationFlow();
     modeChoice();
   } else if (action === "solo") {
+    observer = false;
+    E.setSessionView({ mode: "local" });
     configure();
   } else if (action === "title") {
     if (busy) return;
 
     title();
-  } else if (action === "continue") resume();
-  else if (action === "options") options();
+  } else if (action === "continue") {
+    observer = false;
+    E.setSessionView({ mode: "local" });
+    resume();
+  } else if (action === "options") options();
   else if (action === "close-options") {
     speed = Number(
       (document.querySelector("#speed") as HTMLSelectElement).value,
@@ -3947,9 +4048,11 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") {
     if (pendingReward) return;
-    if (document.querySelector(".modal-back"))
-      document.querySelector(".modal-back:last-child")?.remove();
-    else if (screen === "battle") {
+    if (document.querySelector(".modal-back")) {
+      const modal = document.querySelector(".modal-back:last-child");
+      if (modal?.classList.contains("army-modal")) armyOpen = false;
+      modal?.remove();
+    } else if (screen === "battle") {
       pause();
     }
     e.preventDefault();
@@ -4339,6 +4442,17 @@ const network = new CooperativeSession({
   stable: () => !origin && !pendingReward && !busy,
   apply: (raw, owner) => applyCooperativeSnapshot(E.decode(raw), owner),
   story: (owner, command) => {
+    if (command.kind === "army") {
+      if (
+        state &&
+        setArmyReserve(state, owner, command.unit, command.reserve)
+      ) {
+        const keep = armyOpen;
+        summary();
+        if (keep) armyMenu();
+      }
+      return;
+    }
     if (command.kind === "postlude") {
       if (
         state &&
@@ -4404,11 +4518,13 @@ function startOnlineHost() {
   app.innerHTML = `<main class="mode-screen coop-lobby"><section><h1>Votre salon coopératif</h1><p>Vous jouez l’équipe 1. Votre partenaire jouera l’équipe 2.</p><p>Dans l’autre onglet ou sur l’autre PC, ouvrez Coopération puis Rejoindre.</p><strong class="coop-code">${code}</strong><p data-coop-status>En attente du joueur 2…</p>${button("Copier le code", "coop-copy", "primary")}${button("Quitter le salon", "coop-leave")}</section></main>`;
   updateNetworkBanner();
 }
-function openCoopMenu() {
+function openCoopMenu(view: "choose" | "host" | "join" = "choose") {
   document.querySelector(".coop-dialog")?.remove();
   const modal = document.createElement("div");
   modal.className = "modal-back coop-dialog";
-  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Votre aventure à deux</h2>${network.active ? `<p>${esc(onlinePlayerName || `Joueur ${network.owner}`)} · Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p><p>Une déconnexion met la session en pause. Sauvegardez puis recréez un salon pour reprendre.</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : `<label>Votre nom de joueur<input id="coop-player-name" maxlength="32" value="${esc(localStorage.getItem("lte-player-name") ?? "")}" autocomplete="nickname" placeholder="Votre nom" required></label><p>Créez le salon, invitez votre partenaire, puis choisissez vos factions ensemble.</p>${button("Créer une partie à deux", "coop-new", "primary")}${button("Héberger une sauvegarde", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}<hr><label>Code du salon<input id="coop-code" maxlength="10" autocomplete="off" spellcheck="false" placeholder="4 lettres"></label>${button("Rejoindre une partie", "coop-join", "primary")}<details class="coop-server-settings"><summary>Connexion entre deux PC</summary><p>Les deux PC doivent utiliser le même serveur Cloudflare. Le serveur du jeu est préconfiguré. Pour un essai sans serveur, activez le mode local ci-dessous.</p><label><input id="coop-local-only" type="checkbox" ${localRelayOnly() ? "checked" : ""}> Test local : deux onglets du même navigateur</label><label>Adresse publique du serveur (facultatif)<input id="coop-relay" type="url" value="${esc(relayAddress())}" placeholder="Serveur du jeu préconfiguré"></label></details>`}${button("Fermer", "close-modal")}</section>`;
+  const settings = `<details class="coop-server-settings"><summary>Connexion entre deux PC</summary><label><input id="coop-local-only" type="checkbox" ${localRelayOnly() ? "checked" : ""}> Test local : deux onglets du même navigateur</label><label>Adresse du serveur<input id="coop-relay" type="url" value="${esc(relayAddress())}" placeholder="Serveur du jeu préconfiguré"></label></details>`;
+  const identity = `<label>Votre nom de joueur<input id="coop-player-name" maxlength="32" value="${esc(localStorage.getItem("lte-player-name") ?? "")}" autocomplete="nickname" required></label>`;
+  modal.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Coopération à deux"><h2>Coop</h2>${network.active ? `<p>Salon <strong>${network.room?.code}</strong></p><p data-coop-status>${esc(networkText)}</p>${button("Copier le code", "coop-copy")}${button("Quitter le salon", "coop-leave")}` : view === "choose" ? `${button("Héberger", "coop-host", "primary")}${button("Rejoindre", "coop-join-menu")}` : view === "host" ? `${identity}${button("Nouvelle partie", "coop-new", "primary")}${button("Charger une partie coop", "coop-load")}${state ? button("Partager cette partie", "coop-current", "", busy || !!origin) : ""}${settings}${button("← Coop", "coop-menu")}` : `${identity}<label>Code du salon<input id="coop-code" maxlength="10" autocomplete="off" placeholder="4 lettres"></label>${button("Rejoindre la partie", "coop-join", "primary")}${settings}${button("← Coop", "coop-menu")}`}${button("Fermer", "close-modal")}</section>`;
   app.append(modal);
 }
 function readOnlineIdentity() {
@@ -4425,6 +4541,14 @@ function readOnlineIdentity() {
   return name;
 }
 function handleCoopAction(action: string) {
+  if (action === "coop-host") {
+    openCoopMenu("host");
+    return;
+  }
+  if (action === "coop-join-menu") {
+    openCoopMenu("join");
+    return;
+  }
   if (action === "coop-menu") {
     openCoopMenu();
     return;

@@ -132,6 +132,7 @@ export type Perspective = {
   intro: number;
 };
 export type Campaign = {
+  armyReserve?: Unit[];
   allianceName?: string;
   resistanceRoster?: Unit[];
   alliancePostlude?: import("./alliance-postlude").AlliancePostlude;

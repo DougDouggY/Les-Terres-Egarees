@@ -65,8 +65,10 @@ export function ensurePortraits(s: Campaign) {
   // Heroes are allocated before companions, even in legacy saves.
   for (const u of [
     ...s.units,
+    ...(s.armyReserve ?? []),
     ...(s.chapter2?.visitors ?? []),
     ...(s.resistanceRoster ?? []),
+    ...(s.alliancePostlude?.candidates ?? []),
   ].sort((a, b) => Number(b.leader) - Number(a.leader))) {
     const identity = u.portraitIdentity ?? u.id;
     const reserved = Object.values(predefinedPortraits).find(

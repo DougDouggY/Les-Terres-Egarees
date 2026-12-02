@@ -8,6 +8,7 @@ async function status(p: Page) {
 async function openRoom(a: Page, b: Page, relay = false) {
   await a.goto("/");
   await a.locator('[data-action="coop-menu"]').click();
+  await a.locator('[data-action="coop-host"]').click();
   await a.locator("#coop-player-name").fill("Alice");
   await a.locator(".coop-server-settings summary").click();
   await a.locator("#coop-local-only").setChecked(!relay);
@@ -24,6 +25,7 @@ async function openRoom(a: Page, b: Page, relay = false) {
 
   await b.goto("/");
   await b.locator('[data-action="coop-menu"]').click();
+  await b.locator('[data-action="coop-join-menu"]').click();
   await b.locator("#coop-player-name").fill("Basile");
   await b.locator(".coop-server-settings summary").click();
   await b.locator("#coop-local-only").setChecked(!relay);
@@ -341,7 +343,8 @@ test("relais : un troisième joueur ne peut pas remplacer les deux joueurs du sa
     const code = await openRoom(a, b, true);
     await c.goto("/");
     await c.locator('[data-action="coop-menu"]').click();
-    await c.locator("#coop-player-name").fill("Troisième");
+    await c.locator('[data-action="coop-join-menu"]').click();
+  await c.locator("#coop-player-name").fill("Troisième");
     await c.locator(".coop-server-settings summary").click();
     await c.locator("#coop-relay").fill("http://127.0.0.1:9000");
     await c.locator("#coop-code").fill(code);

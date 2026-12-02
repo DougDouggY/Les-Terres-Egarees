@@ -862,13 +862,15 @@ export function validateCampBattle(s: Campaign) {
       (p) =>
         !p ||
         !validItems(p.items) ||
-        !s.units.some((u) => u.id === p.actor && u.owner !== 0) ||
+        ![...s.units, ...(s.armyReserve ?? [])].some(
+          (u) => u.id === p.actor && u.owner !== 0,
+        ) ||
         !s.units.some((u) => u.id === p.enemy && u.owner === 0 && u.hp <= 0),
     ) ||
     (c.visit &&
       (!ids.has(c.visit.building) ||
         !validItems(c.visit.items) ||
-        !s.units.some(
+        ![...s.units, ...(s.armyReserve ?? [])].some(
           (u) => u.id === c.visit!.actor && u.hp > 0 && u.owner !== 0,
         ))) ||
     (c.officerExit &&
