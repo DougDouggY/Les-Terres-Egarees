@@ -31,10 +31,15 @@ export function renderScaleVote(
   const counts = [0, 0];
   for (const v of Object.values(votes)) counts[v]++;
   const difference = counts[0] - counts[1];
-  root.innerHTML = `<section class="scale-vote" role="dialog" aria-label="Vote commun" style="--vote-art:url('${art}');--scale-art:url('${scale}');--balance:${difference}" data-balance="${difference}"><div class="scale-paint scale-pedestal" aria-hidden="true"></div><div class="scale-paint scale-pan-left" aria-hidden="true"></div><div class="scale-paint scale-pan-right" aria-hidden="true"></div><div class="scale-paint scale-beam" aria-hidden="true"></div><h2>${esc(options.question)}</h2>${options.answers
+  root.innerHTML = `<section class="scale-vote" role="dialog" aria-label="Vote commun" style="--vote-art:url('${art}');--scale-art:url('${scale}');--balance:${difference}" data-balance="${difference}"><div class="scale-apparatus"><div class="scale-paint scale-pedestal" aria-hidden="true"></div><div class="scale-paint scale-pan-left" aria-hidden="true"></div><div class="scale-paint scale-pan-right" aria-hidden="true"></div><div class="scale-paint scale-beam" aria-hidden="true"></div>${options.answers
     .map(
       (answer, i) =>
-        `<article class="scale-answer scale-answer-${i}" data-vote-answer="${i === 0 ? "travelers" : "storm"}" data-scale-drop="${i}"><h3>${esc(answer)}</h3><div class="scale-pawns">${([1, 2] as const).map((n) => (votes[n] === i ? pawn(n) : "")).join("")}</div>${(
+        `<article class="scale-answer scale-answer-${i}" data-vote-answer="${i === 0 ? "travelers" : "storm"}" data-scale-drop="${i}"><div class="scale-pawns">${([1, 2] as const).map((n) => (votes[n] === i ? pawn(n) : "")).join("")}</div></article>`,
+    )
+    .join("")}</div><h2>${esc(options.question)}</h2>${options.answers
+    .map(
+      (answer, i) =>
+        `<div class="scale-caption scale-caption-${i}"><h3>${esc(answer)}</h3>${(
           [1, 2] as const
         )
           .filter((n) => !owner || n === owner)
@@ -42,7 +47,7 @@ export function renderScaleVote(
             (n) =>
               `<button data-patrol-owner="${n}" data-patrol-choice="${i === 0 ? "travelers" : "storm"}" data-scale-choose="${i}" aria-pressed="${votes[n] === i}">${esc(options.names[n - 1])} · Choisir</button>`,
           )
-          .join("")}</article>`,
+          .join("")}</div>`,
     )
     .join(
       "",

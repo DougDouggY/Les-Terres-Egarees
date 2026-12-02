@@ -268,7 +268,7 @@
       "equipment": "training-sword",
       "state": "default",
       "referenceHeights": {
-        "tactical/novice-refresh-squire.png": 234
+        "tactical/novice-refresh-squire.png": 235
       },
       "note": "Nouvelle proposition de novice : une seule identité, appuis bas, arme à une main, carte et combat cohérents.",
       "clips": {

@@ -9,7 +9,7 @@ Les six lignes contiennent repos/garde, quatre pas courts, préparation/frappe, 
 Sources de génération :
 
 - Jeune Viking : `exec-13a5e657-6b12-4d00-aa1f-2805a3c81683.png`.
-- Écuyer : `exec-6188d556-f880-457d-9bc8-6c54d3b0bfff.png`, correction de la matière de l’épée sur la première proposition.
+- Écuyer : `exec-fb3ea6ad-aa16-401a-880e-2cdb696f6411.png`, épée en acier allongée à la demande du joueur, sans modifier les poses.
 - Cadre de vitalité : `exec-0a7cba20-029c-43c7-b9f6-2f6bae0101d4.png`, métal sombre, entrelacs bronze et pierre de tempête rouge. La fenêtre intérieure transparente accueille le remplissage dessiné par le jeu, sans déformation de l’illustration.
 
 Aucune statistique, progression, équipement ou règle de combat n’est modifiée. Les nouveaux graphismes sont proposés à la validation du joueur dans l’essai des novices ; une vérification automatique du découpage ne garantit pas à elle seule une animation artistiquement parfaite.
