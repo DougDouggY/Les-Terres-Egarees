@@ -202,7 +202,7 @@ test("plage nocturne, noms évolutifs, bouton discret et garnison alliée persis
   );
   await page.locator('.journey-chapters [data-journey-to="4"]').click();
   await expect(root).toHaveAttribute("data-chapter", "4");
-  await expect(root).toHaveAttribute("data-light", "Nuit");
+  await expect(root).toHaveAttribute("data-light", "Jour");
   await expect(page.locator('[data-journey-pin="3"]')).toHaveText(
     "Château de l’Alliance",
   );

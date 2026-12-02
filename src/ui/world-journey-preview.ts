@@ -17,13 +17,17 @@ import {
 import { readTeamPreferences } from "../team-preferences";
 import { colorForUnit, teamPalette } from "../game/team-colors";
 import "./world-journey-preview.css";
-export async function openWorldJourney(root: HTMLElement, back: () => void) {
+export async function openWorldJourney(
+  root: HTMLElement,
+  back: () => void,
+  allianceName?: string,
+) {
   const clouds = new Image();
   const atlasImage = new Image();
   atlasImage.src = atlas;
   clouds.src = fogTexture;
   await Promise.all([clouds.decode(), atlasImage.decode()]);
-  const journey = new CooperativeWorldJourney();
+  const journey = new CooperativeWorldJourney(allianceName);
   const allyColor =
     teamPalette[
       colorForUnit(readTeamPreferences(), { owner: 1, campAlly: true })

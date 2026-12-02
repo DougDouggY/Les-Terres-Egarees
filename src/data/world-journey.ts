@@ -1,3 +1,4 @@
+import { allianceCastleName } from "../game/alliance-name";
 import story from "./narrative-plan.json";
 export type WorldPoint = { x: number; y: number };
 export type WorldStop = WorldPoint & {
@@ -305,6 +306,7 @@ export class CooperativeWorldJourney {
   encounterChoice: "combat" | "continue" = "combat";
   hour = 22;
   phaseLabel = "Lisière des bois";
+  constructor(readonly allianceName = "L’Alliance") {}
   homeOccupied = false;
   fortressOccupied = false;
   get position() {
@@ -441,13 +443,27 @@ export class CooperativeWorldJourney {
         );
       } else if (i === 4) {
         this.add(
+          3,
+          "Deux jours de réparations et d’installation au château",
+          [],
+          [],
+          48,
+        );
+        this.add(
           4,
           "Ravitaillement · un groupe part, l’autre défend le château",
           [point(0.18, 0.6), point(0.23, 0.63), worldStops[4]],
           [],
-          9,
+          3,
         );
       } else if (i === 5) {
+        this.add(
+          4,
+          "Après 35 rounds de ravitaillement · nuit et repli impératif",
+          [],
+          [],
+          6,
+        );
         this.add(
           4,
           "Ravitaillement terminé · retour au château",
@@ -633,10 +649,14 @@ export const worldPlaceNames: Record<string, string> = {
 /** Occupation follows chapter events, rather than fog visibility or the selected target. */
 export function journeyPlaceName(
   id: string,
-  state: { homeOccupied: boolean; fortressOccupied: boolean },
+  state: {
+    homeOccupied: boolean;
+    fortressOccupied: boolean;
+    allianceName?: string;
+  },
 ) {
   if ((id === "3" || id === "6") && state.homeOccupied)
-    return "Château de l’Alliance";
+    return allianceCastleName(state.allianceName ?? "L’Alliance");
   if (id === "7" && state.fortressOccupied) return "Forteresse de l’Alliance";
   return worldPlaceNames[id];
 }

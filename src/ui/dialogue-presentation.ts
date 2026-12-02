@@ -24,7 +24,9 @@ export function dialogueCast(
     ...new Map(
       lines.flatMap((l) => {
         const u = l.unitId
-          ? s.units.find((u) => u.id === l.unitId)
+          ? [...s.units, ...(s.resistanceRoster ?? [])].find(
+              (u) => u.id === l.unitId,
+            )
           : storyUnit(s, l.speaker);
         return u && (u.hp > 0 || (l.allowDowned && u.campDowned))
           ? [[u.id, u] as const]
@@ -53,7 +55,9 @@ export function dialogueCast(
       continue;
     }
     const u = l.unitId
-      ? s.units.find((u) => u.id === l.unitId)
+      ? [...s.units, ...(s.resistanceRoster ?? [])].find(
+          (u) => u.id === l.unitId,
+        )
       : storyUnit(s, l.speaker);
     if (u && u.hp <= 0 && !(l.allowDowned && u.campDowned)) continue;
     const asset = u

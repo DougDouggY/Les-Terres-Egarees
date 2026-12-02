@@ -1,3 +1,5 @@
+> Historique : ce récapitulatif est remplacé pour les chapitres 2 à 6 par les nouvelles consignes consignées dans [la mise à jour alliance](../updates/2026-12-02-alliance-postlude.md) et dans `src/data/narrative-plan.json`.
+
 # Récapitulatif à relire — Prologue et chapitres 1 à 6
 
 État au 2 décembre 2026. Résumé des sources actuelles, enrichi des dernières consignes d’horaires et de trajets. Les scripts de dialogue précis existent pour le prologue et les chapitres 1 et 2. Les chapitres 3 à 6 ont un plan, des ressources/cartes d’essai et des trajets d’aperçu ; les répliques proposées ci-dessous ne sont pas intégrées ni présentées comme déjà validées.

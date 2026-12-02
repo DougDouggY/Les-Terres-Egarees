@@ -1,3 +1,8 @@
+import {
+  beginAlliancePostlude,
+  applyPostludeIntent,
+} from "./game/alliance-postlude";
+import { renderAlliancePostlude } from "./ui/alliance-postlude";
 import { drawSummoning } from "./ui/summoning-effect";
 import { GameAudio } from "./audio";
 import {
@@ -278,7 +283,7 @@ function title() {
   tacticalAction = null;
   chapterDirector?.dispose();
   chapterDirector = undefined;
-  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
+  app.innerHTML = `<main class="title-screen"><div class="title-art"></div><div class="mist mist-a"></div><div class="mist mist-b"></div><section class="title-copy"><h1>LES TERRES<br><em>ÉGARÉES</em></h1><div class="title-actions">${button("Nouvelle partie <span>→</span>", "new", "primary")}${button("Charger une partie", "continue", "quiet")}${button("Options <span>≡</span>", "options", "quiet")}${button("Trophées", "trophies", "quiet")}${button("Coopération · 2 joueurs", "coop-menu", "quiet")}${button("Le Plan", "narrative-plan", "quiet")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Fin du chapitre 2 · recrutement", "alliance-review", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></div><p class="title-version">Aperçu actuel : campement militaire</p></section><div class="grain"></div></main>`;
 }
 function modeChoice() {
   screen = "mode";
@@ -2898,7 +2903,27 @@ function summary() {
   screen = "summary";
   const s = state!;
   s.phase = "summary";
-  app.innerHTML = `<main class="summary-screen"><header class="brand">${mark}<span>LES TERRES ÉGARÉES<small>PROTOTYPE · BILAN TACTIQUE</small></span></header><section><h1>${s.chapter2 ? "Chapitre II — Un ennemi commun" : s.forestChapter?.stage === "complete" ? "Chapitre 1 — Pour ne pas oublier" : s.chapter1?.complete ? "Prologue — Les Terres Égarées" : "Fin du test tactique"}</h1><p>${s.campBattle ? (s.campBattle.prison === "freed" ? "Le camp est sécurisé et les prisonniers sont libres. Leur recrutement sera défini lors de la prochaine étape du scénario." : "Le camp est sécurisé, mais la prison a brûlé. Les prisonniers sont perdus.") : s.chapter2 ? "Le groupe a quitté la grotte avec ses alliés Écorcheurs. Ensemble, ils prennent la route du camp du Royaume. À suivre. Votre progression est conservée." : s.forestChapter?.stage === "complete" ? "Les recherches de la sorcière sont à l’abri. Les survivants ont récupéré leurs PV et se préparent à rencontrer les Écorcheurs. À suivre au chapitre 2." : s.chapter1?.complete ? "Les expéditions suivent la sorcière vers un autre lieu. Leur alliance reste fragile ; leur objectif est commun : comprendre les tempêtes rouges et trouver le chemin du retour. La route vers sa cachette forestière est ouverte." : "Les unités et leur progression sont conservées. Enregistrez ce bilan ou retournez au menu."}</p><div class="summary-units">${s.units
+  if (!network.active || network.host) beginAlliancePostlude(s);
+  if (s.alliancePostlude && s.alliancePostlude.stage !== "complete") {
+    developerCleanup?.();
+    developerCleanup = renderAlliancePostlude(
+      app,
+      s,
+      network.active ? network.owner : undefined,
+      (owner, intent) => {
+        const p = state!.alliancePostlude!;
+        if (network.active)
+          network.story({ kind: "postlude", revision: p.revision, intent });
+        else if (applyPostludeIntent(state!, owner, p.revision, intent))
+          summary();
+      },
+      save,
+    );
+    return;
+  }
+  developerCleanup?.();
+  developerCleanup = null;
+  app.innerHTML = `<main class="summary-screen"><header class="brand">${mark}<span>LES TERRES ÉGARÉES<small>PROTOTYPE · BILAN TACTIQUE</small></span></header><section><h1>${s.chapter2 ? "Chapitre II — Un ennemi commun" : s.forestChapter?.stage === "complete" ? "Chapitre 1 — Pour ne pas oublier" : s.chapter1?.complete ? "Prologue — Les Terres Égarées" : "Fin du test tactique"}</h1><p>${s.campBattle ? (s.campBattle.prison === "freed" ? "Le camp est sécurisé. Votre alliance se dirige vers le château indiqué par Rodéric, qui poursuit de son côté le rassemblement de sa résistance." : "Le camp est sécurisé, mais la prison a brûlé. Les prisonniers sont perdus.") : s.chapter2 ? "Le groupe a quitté la grotte avec ses alliés Écorcheurs. Ensemble, ils prennent la route du camp du Royaume. À suivre. Votre progression est conservée." : s.forestChapter?.stage === "complete" ? "Les recherches de la sorcière sont à l’abri. Les survivants ont récupéré leurs PV et se préparent à rencontrer les Écorcheurs. À suivre au chapitre 2." : s.chapter1?.complete ? "Les expéditions suivent la sorcière vers un autre lieu. Leur alliance reste fragile ; leur objectif est commun : comprendre les tempêtes rouges et trouver le chemin du retour. La route vers sa cachette forestière est ouverte." : "Les unités et leur progression sont conservées. Enregistrez ce bilan ou retournez au menu."}</p><div class="summary-units">${s.units
     .filter((u) => u.owner !== 0 && !u.summonedBy)
     .map(
       (u) =>
@@ -3091,6 +3116,17 @@ app.addEventListener("click", async (e) => {
   }
   if (action === "camp-load-retry") {
     if (state?.campBattle) void prepareCampDisplay(state);
+    return;
+  }
+  if (action === "alliance-review") {
+    if (network.active) {
+      toast("Quittez le salon pour ouvrir cet essai indépendant.");
+      return;
+    }
+    await menuLoad(el, async () => {
+      const { createAllianceReview } = await import("./game/alliance-review");
+      loadCampaign(createAllianceReview());
+    });
     return;
   }
   if (action === "camp-battle-test" || action === "camp-battle-start") {
@@ -3332,7 +3368,11 @@ app.addEventListener("click", async (e) => {
       developerCleanup?.();
       const preview = await import("./ui/world-journey-preview");
       screen = "developer";
-      developerCleanup = await preview.openWorldJourney(app, title);
+      developerCleanup = await preview.openWorldJourney(
+        app,
+        title,
+        state?.allianceName,
+      );
     });
     return;
   }
@@ -4299,6 +4339,14 @@ const network = new CooperativeSession({
   stable: () => !origin && !pendingReward && !busy,
   apply: (raw, owner) => applyCooperativeSnapshot(E.decode(raw), owner),
   story: (owner, command) => {
+    if (command.kind === "postlude") {
+      if (
+        state &&
+        applyPostludeIntent(state, owner, command.revision, command.intent)
+      )
+        summary();
+      return;
+    }
     if (!state?.chapter1?.pending) return;
     if (command.kind === "scene-read") {
       if (!acknowledgeScene(state, owner, command.id, command.page)) return;

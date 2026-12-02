@@ -149,7 +149,7 @@ export function chapterLines(s: Campaign, id: ChapterSceneId): DialogueLine[] {
   return allChapterLines(s, id).filter((l) => {
     if (l.speaker === "narrator" || l.speaker === "unknown") return true;
     if (l.unitId)
-      return s.units.some(
+      return [...s.units, ...(s.resistanceRoster ?? [])].some(
         (u) =>
           u.id === l.unitId && (u.hp > 0 || (l.allowDowned && u.campDowned)),
       );

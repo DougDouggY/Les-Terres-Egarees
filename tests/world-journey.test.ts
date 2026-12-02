@@ -217,7 +217,7 @@ test("côte et horaires : plage visible sans déplacer les pions, prologue noctu
   assert.equal(journeyLight(j.hour).label, "Jour");
   j.travelTo(4);
   finish(j);
-  assert.equal(journeyLight(j.hour).label, "Nuit");
+  assert.equal(journeyLight(j.hour).label, "Jour");
   j.travelTo(6);
   finish(j);
   assert.equal(journeyLight(j.hour).label, "Coucher du jour");

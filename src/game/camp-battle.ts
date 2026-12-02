@@ -351,7 +351,10 @@ export function beginCampBattle(s: Campaign) {
       u.hp > 0,
   );
   s.campBattle.dialogue = [
-    line(flayer, "Voilà le camp. Haldor et Soren sont parmi les prisonniers."),
+    line(
+      flayer,
+      "Voilà le camp. Plusieurs des nôtres y sont retenus prisonniers.",
+    ),
     line(
       witch ?? hero(s),
       "Restons groupés. Ne les laissons pas nous encercler.",
@@ -384,6 +387,24 @@ export function requestPillage(s: Campaign, u: Unit) {
     throw Error("Aucun bâtiment à visiter ici");
   if (b.id === "prison") {
     if (c.stage === "cleared" && c.prison === "locked") {
+      s.resistanceRoster ??= [];
+      for (const [i, contact] of ecorcheurs.prisoners.entries()) {
+        if (!s.resistanceRoster.some((u) => u.id === contact.id)) {
+          const person = makeClassUnit(
+            contact.id,
+            1,
+            1,
+            i === 0 ? "north_warrior" : "swordsman",
+            contact.name,
+            u.x,
+            u.y,
+            "male",
+          );
+          person.campAlly = true;
+          s.resistanceRoster.push(person);
+        }
+      }
+      ensurePortraits(s);
       c.prison = "freed";
       c.stage = "complete";
       say(s, [
@@ -397,7 +418,14 @@ export function requestPillage(s: Campaign, u: Unit) {
           ),
           "Haldor ! Soren ! Vous êtes en vie !",
         ),
-        line(undefined, "Rodéric ! On vous doit une fière chandelle."),
+        line(
+          s.resistanceRoster.find((u) => u.id === ecorcheurs.prisoners[0].id),
+          "Rodéric ! On vous doit une fière chandelle.",
+        ),
+        line(
+          s.resistanceRoster.find((u) => u.id === ecorcheurs.prisoners[1].id),
+          "On pensait ne plus vous revoir. Merci de nous avoir sortis de là.",
+        ),
         ...campRecoveryDialogue(s),
         line(
           s.units.find(

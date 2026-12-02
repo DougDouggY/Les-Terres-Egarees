@@ -1,3 +1,4 @@
+import { validateAlliancePostlude } from "./alliance-postlude";
 import { validateGear } from "./gear";
 import { validateEquipmentState } from "./equipment-balance";
 import { ecorcheurs } from "../data/ecorcheurs";
@@ -280,6 +281,7 @@ export function decode(raw: string): Campaign {
       }
   }
   validateCampBattle(s);
+  validateAlliancePostlude(s);
   upgradePrologue(s);
   hydratePrologueMeeting(s);
   ensurePortraits(s);

@@ -1,0 +1,146 @@
+.alliance-postlude {
+  height: 100dvh;
+  overflow: auto;
+  background: #172019;
+  color: #efdfb7;
+  padding: 18px 4vw;
+}
+.alliance-postlude header {
+  text-align: center;
+}
+.alliance-postlude h1 {
+  margin: 0;
+  font: 32px var(--serif);
+}
+.postlude-map {
+  position: relative;
+  width: min(100%, 1000px);
+  aspect-ratio: 2;
+  margin: 16px auto;
+  border: 1px solid #b99b63;
+  background: #292d22;
+}
+.postlude-map canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.prisoner {
+  position: absolute;
+  width: 15%;
+  height: 27%;
+  transform: translate(-50%, -55%);
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.prisoner:hover {
+  background: #edca6420;
+  outline: 1px solid #d5b862;
+}
+.prisoner-label {
+  position: absolute;
+  top: 72%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #142018e8;
+  border: 1px solid #b99b63;
+  padding: 3px 7px;
+  font: 16px var(--serif);
+}
+.prisoner-label small {
+  display: block;
+  font: 12px var(--sans);
+}
+.assigned-pawn {
+  position: absolute;
+  width: 42px;
+  height: 46px;
+  object-fit: contain;
+  right: 0;
+  top: 5%;
+}
+.postlude-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.recruit-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #b99b63;
+  padding: 8px;
+}
+.recruit-player img {
+  width: 44px;
+  height: 48px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.recruit-player .selected {
+  outline: 2px solid #e4c977;
+}
+.postlude-dialogue {
+  max-width: 1000px;
+  margin: 12px auto;
+  padding: 10px 24px;
+  border: 1px solid #b99b63;
+  background: #263025;
+}
+.resistance-standard {
+  position: absolute;
+  left: 75%;
+  top: 5%;
+  width: 30px;
+  height: 60px;
+  border-left: 3px solid #cfb675;
+  animation: plant-standard 0.8s ease-out;
+}
+.resistance-standard::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 28px;
+  height: 23px;
+  background: var(--ally-color);
+  border: 1px solid #d5b862;
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+}
+@keyframes plant-standard {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resistance-standard {
+    animation: none;
+  }
+}
+body:has(.alliance-postlude) .coop-banner {
+  top: 8px;
+  bottom: auto;
+  left: auto;
+  right: 8px;
+  transform: none;
+  max-width: 38vw;
+}
+.resistance-standard {
+  animation: none;
+}
+.resistance-standard.is-planting {
+  animation: plant-standard 0.8s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .resistance-standard.is-planting {
+    animation: none;
+  }
+}

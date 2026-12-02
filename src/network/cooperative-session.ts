@@ -1,3 +1,4 @@
+import type { PostludeIntent } from "../game/alliance-postlude";
 import { CoopRoom, type RoomMessage } from "./room";
 import type { Campaign } from "../game/types";
 import { isAutomaticUnit } from "../game/team-colors";
@@ -5,6 +6,7 @@ import { leadershipVacancies } from "../game/leadership";
 import { current } from "../game/campaign";
 import { sharedChapterScene } from "../game/cooperation";
 export type StoryCommand =
+  | { kind: "postlude"; revision: number; intent: PostludeIntent }
   | { kind: "next"; id: string; page: number }
   | { kind: "scene-read"; id: string; page: number }
   | { kind: "vote"; choice: "storm" | "travelers" }
@@ -234,11 +236,23 @@ export class CooperativeSession {
       if (
         m.kind === "story" &&
         this.host &&
+        this.hooks.get()?.alliancePostlude &&
+        (m.command as StoryCommand)?.kind === "postlude"
+      ) {
+        const command = m.command as StoryCommand;
+        this.hooks.story(2, command);
+        this.flush();
+        return;
+      }
+      if (
+        m.kind === "story" &&
+        this.host &&
         this.hooks.get()?.chapter1?.pending
       ) {
         const c = m.command as StoryCommand;
         if (!c || !["next", "scene-read", "vote", "confirm"].includes(c.kind))
           return;
+        if (c.kind === "postlude") return;
         const p = this.hooks.get()!.chapter1!.pending!;
         if (
           (c.kind === "next" || c.kind === "scene-read") &&

@@ -1,3 +1,5 @@
+import repairs from "../assets/ui/castle-repairs.webp?url";
+import clearance from "../assets/ui/castle-clearance.webp?url";
 import initial from "../data/narrative-plan.json";
 import "./narrative-plan.css";
 
@@ -78,7 +80,7 @@ export function openNarrativePlan(host: HTMLElement, back: () => void) {
   };
   function render() {
     const c = draft.chapters.find((c) => c.id === selected);
-    host.innerHTML = `<main class="narrative-plan"><header><div><span class="eyebrow">BIBLE NARRATIVE · ACTE I</span><h1>Le Plan</h1><p>Un espace de conception indépendant de vos parties.</p></div><button type="button" id="plan-back">Retour au menu principal</button></header><div class="plan-layout"><nav aria-label="Chapitres du Plan">${draft.chapters.map((c) => `<button type="button" data-plan-id="${c.id}" ${selected === c.id ? 'aria-current="page"' : ""}>${escape(label(c))}</button>`).join("")}<button type="button" data-plan-id="notes" ${selected === "notes" ? 'aria-current="page"' : ""}>Notes générales</button></nav><section class="plan-editor" aria-label="Éditeur de scénario"><h2>${c ? escape(label(c)) : "Notes générales"}</h2>${
+    host.innerHTML = `<main class="narrative-plan"><header><div><span class="eyebrow">BIBLE NARRATIVE · ACTE I</span><h1>Le Plan</h1><p>Un espace de conception indépendant de vos parties.</p></div><button type="button" id="plan-back">Retour au menu principal</button></header><div class="plan-layout"><nav aria-label="Chapitres du Plan">${draft.chapters.map((c) => `<button type="button" data-plan-id="${c.id}" ${selected === c.id ? 'aria-current="page"' : ""}>${escape(label(c))}</button>`).join("")}<button type="button" data-plan-id="notes" ${selected === "notes" ? 'aria-current="page"' : ""}>Notes générales</button></nav><section class="plan-editor" aria-label="Éditeur de scénario"><h2>${c ? escape(label(c)) : "Notes générales"}</h2>${selected === "3" ? `<div class="castle-repair-preview"><figure><img src="${repairs}" alt="Vikings et chevaliers réparant modestement le château"><figcaption>Premier jour · réparations et déblaiement</figcaption></figure><figure><img src="${clearance}" alt="Rangement des réserves et évacuation des restes des Sans-Repos"><figcaption>Deuxième jour · rangement et installation</figcaption></figure></div>` : ""}${
       c
         ? `<label for="plan-title">Nom du chapitre<input id="plan-title" aria-label="Nom du chapitre" data-plan-field="title" value="${escape(c.title)}"></label>${(
             [

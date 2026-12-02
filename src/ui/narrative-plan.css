@@ -159,3 +159,8 @@
     margin-top: 16px;
   }
 }
+
+.castle-repair-preview {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.castle-repair-preview figure {margin:0;}
+.castle-repair-preview img {display:block;width:100%;height:auto;}
+.castle-repair-preview figcaption {font-size:13px;padding:8px 0;color:#d9c99f;}

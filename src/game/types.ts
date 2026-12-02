@@ -132,6 +132,9 @@ export type Perspective = {
   intro: number;
 };
 export type Campaign = {
+  allianceName?: string;
+  resistanceRoster?: Unit[];
+  alliancePostlude?: import("./alliance-postlude").AlliancePostlude;
   trophyJournal?: import("./trophy-events").TrophyJournal;
   equipmentVersion?: 1;
   equipmentSeed?: number;
