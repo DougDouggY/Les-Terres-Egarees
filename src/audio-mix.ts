@@ -6,6 +6,10 @@ export const musicSceneGain = {
   battle: 0.4,
 } as const;
 export const soundCueGain: Readonly<Record<string, number>> = {
+  "menu-confirm": 0.45,
+  "armor-impact": 0.68,
+  "shield-alternative": 0.75,
+  "arrow-alternative": 0.8,
   sword: 0.68,
   axe: 0.72,
   shield: 0.75,

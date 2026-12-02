@@ -4,6 +4,7 @@ import { activeWeapon, unitClass } from "./game/classes";
 import { attackEffect } from "./ui/combat-effects";
 export type MusicScene = "title" | "explore" | "story" | "battle";
 export type SoundCue =
+  | "menu-confirm"
   | "sword"
   | "shield"
   | "arrow"

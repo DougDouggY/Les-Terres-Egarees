@@ -4,7 +4,15 @@ import type { GameAudio } from "../audio";
 const labels: Record<string, string> = {
   "music-title": "Accueil · extrait calme (1 min 10)",
   "music-title-full": "Accueil · piste complète de référence",
-  "music-explore": "Voyage et exploration",
+  "music-explore": "Voyage · To Adventure (RPG)",
+  "music-explore-ambient": "Voyage · ancienne ambiance médiévale",
+  "music-tactics": "Proposition · tactique / tension — HonorGuard",
+  "music-story-retro": "Proposition · dialogue rétro — Save As",
+  "music-refuge": "Proposition · refuge / repos — RPG City",
+  "armor-impact": "Proposition · épée sur armure",
+  "shield-alternative": "Proposition · épée sur bouclier métallique",
+  "arrow-alternative": "Proposition · corde d’arc / départ de flèche",
+  "menu-confirm": "Menu · clic discret",
   "music-story": "Dialogues et attente du partenaire",
   "music-battle": "Combat · piste complète, fond discret",
   sword: "Coup d’épée",
@@ -37,7 +45,7 @@ export function openAudioPreview(
   const resume = gameAudio.pauseForPreview();
   let disposed = false,
     selection = "";
-  root.innerHTML = `<main class="audio-preview"><header><button data-audio-back>← Accueil</button><h1>Essai des sons</h1></header><p>Écoutez les enregistrements utilisés dans le jeu. La musique du jeu est suspendue pendant cet essai.</p><div class="audio-library">${[
+  root.innerHTML = `<main class="audio-preview"><header><button data-audio-back>← Accueil</button><h1>Essai des sons</h1></header><p>Écoutez les sons en jeu et les propositions RPG à comparer. La musique du jeu est suspendue pendant cet essai.</p><div class="audio-library">${[
     true,
     false,
   ]
@@ -76,8 +84,14 @@ export function openAudioPreview(
           gameAudio.settings().music,
           recording.key === "music-title-full"
             ? "title"
-            : (recording.key.replace("music-", "") as
-                "title" | "explore" | "story" | "battle"),
+            : recording.key === "music-explore-ambient"
+              ? "explore"
+              : recording.key === "music-tactics"
+                ? "battle"
+                : ["music-story-retro", "music-refuge"].includes(recording.key)
+                  ? "story"
+                  : (recording.key.replace("music-", "") as
+                      "title" | "explore" | "story" | "battle"),
         )
       : mixedEffectVolume(gameAudio.settings().effects, recording.key);
     status.textContent = "Chargement…";

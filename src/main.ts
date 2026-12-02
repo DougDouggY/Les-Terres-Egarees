@@ -2953,6 +2953,8 @@ app.addEventListener("click", async (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!el || el.hasAttribute("disabled")) return;
   const action = el.dataset.action!;
+  if (screen !== "battle" && screen !== "developer")
+    gameAudio.play("menu-confirm", 0.35);
   if (action.startsWith("coop-")) {
     handleCoopAction(action);
     return;

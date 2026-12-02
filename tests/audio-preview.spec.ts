@@ -1,4 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const recordings = JSON.parse(
+  readFileSync(
+    new URL("../docs/audio/pixabay-sources.json", import.meta.url),
+    "utf8",
+  ),
+);
 
 test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l’accueil", async ({
   page,
@@ -26,7 +33,7 @@ test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l�
     ),
   ).toBe(true);
   const buttons = page.locator("[data-audio-track]");
-  expect(await buttons.count()).toBe(17);
+  expect(await buttons.count()).toBe(recordings.length);
   for (const button of await buttons.all()) {
     await button.click();
     await expect
@@ -41,6 +48,11 @@ test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l�
       .locator("audio")
       .evaluate((a) => (a as HTMLAudioElement).duration);
     expect(duration).toBeGreaterThan(0);
+    expect(
+      await page
+        .locator("audio")
+        .evaluate((a) => (a as HTMLAudioElement).volume),
+    ).toBeGreaterThan(0);
     const id = await button.getAttribute("data-audio-track");
     if (id === "music-title") {
       expect(duration).toBeGreaterThan(69);

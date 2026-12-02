@@ -62,7 +62,7 @@ test("parchemin : parcours complet, brume, pause, zoom et aucun changement de sa
   await page.locator("[data-journey-fog]").check();
   await expect(root).toHaveAttribute("data-chapter", "prologue");
   await expect(page.locator('[data-journey-pin="13"]')).toBeHidden();
-  await expect(root).toHaveAttribute("data-explored", "1");
+  await expect(root).toHaveAttribute("data-explored", "4");
   await page.locator("[data-journey-back]").click();
   await expect(page.locator(".title-screen")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lte-save"))).toBe(
@@ -157,4 +157,86 @@ test("vue plein écran, panneaux, lumières et deux fins possibles au chapitre 6
     await expect(finish).toBeHidden();
     await page.locator("[data-journey-reset]").click();
   }
+});
+
+test("plage nocturne, noms évolutifs, bouton discret et garnison alliée persistante", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "lte-team-colors-v1",
+      JSON.stringify({ player1: "green", player2: "yellow", enemies: "pink" }),
+    ),
+  );
+  await page.goto("/");
+  await page.locator(".test-hub > summary").click();
+  await page.locator('[data-action="world-journey-trial"]').click();
+  const root = page.locator(".journey-preview");
+  await expect(root).toHaveAttribute("data-light", "Nuit");
+  const opacity = await page
+    .locator(".journey-fog")
+    .evaluate(
+      (c: HTMLCanvasElement) =>
+        c
+          .getContext("2d")!
+          .getImageData(
+            Math.round(c.width * 0.1),
+            Math.round(c.height * 0.93),
+            1,
+            1,
+          ).data[3],
+    );
+  expect(opacity).toBeLessThan(80);
+  await page.screenshot({ path: "/tmp/lte-journey3-landing.png" });
+  await expect(page.locator(".journey-garrison")).toBeHidden();
+  await page.locator("[data-journey-labels]").click();
+  await expect(page.locator('[data-journey-pin="0"]')).toBeHidden();
+  await expect(page.locator('[data-party="wolf"]')).toBeVisible();
+  await page.locator("[data-journey-labels]").click();
+  await page.locator("[data-journey-speed]").selectOption("8");
+  await page.locator('.journey-chapters [data-journey-to="3"]').click();
+  await expect(root).toHaveAttribute("data-chapter", "3");
+  await expect(root).toHaveAttribute("data-light", "Jour");
+  await expect(page.locator('[data-journey-pin="3"]')).toHaveText(
+    "Château abandonné",
+  );
+  await page.locator('.journey-chapters [data-journey-to="4"]').click();
+  await expect(root).toHaveAttribute("data-chapter", "4");
+  await expect(root).toHaveAttribute("data-light", "Nuit");
+  await expect(page.locator('[data-journey-pin="3"]')).toHaveText(
+    "Château de l’Alliance",
+  );
+  await page.locator('.journey-chapters [data-journey-to="6"]').click();
+  await expect(root).toHaveAttribute("data-chapter", "6");
+  await expect(root).toHaveAttribute("data-light", "Coucher du jour");
+  await page.locator('.journey-chapters [data-journey-to="7"]').click();
+  await expect(root).toHaveAttribute("data-chapter", "7");
+  await expect(page.locator('[data-journey-pin="3"]')).toHaveText(
+    "Château abandonné",
+  );
+  await expect(page.locator('[data-journey-pin="7"]')).toHaveText(
+    "Fort de Rochegarde",
+  );
+  await page.locator('.journey-chapters [data-journey-to="8"]').click();
+  await expect(root).toHaveAttribute("data-chapter", "8");
+  await expect(page.locator('[data-journey-pin="7"]')).toHaveText(
+    "Forteresse de l’Alliance",
+  );
+  const flag = page.locator(".journey-garrison");
+  await expect(flag).toBeVisible();
+  expect(
+    await flag.evaluate((el) =>
+      (el as HTMLElement).style.getPropertyValue("--garrison-color"),
+    ),
+  ).toBe("rgb(155,92,203)");
+  await page.locator("[data-journey-labels]").click();
+  await expect(flag).toBeVisible();
+  await expect(page.locator('[data-journey-pin="7"]')).toBeHidden();
+  await page.screenshot({ path: "/tmp/lte-journey3-garrison.png" });
+  await page.locator("[data-journey-all]").click();
+  await expect(root).toHaveAttribute("data-chapter", "12");
+  await expect(flag).toBeVisible();
+  await page.locator("[data-journey-reset]").click();
+  await expect(flag).toBeHidden();
+  await expect(root).toHaveAttribute("data-light", "Nuit");
 });

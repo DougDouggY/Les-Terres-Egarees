@@ -8,6 +8,8 @@ import {
   chapterRoute,
   worldDistance,
   journeyLight,
+  landingApproach,
+  journeyPlaceName,
 } from "../src/data/world-journey";
 import { mixedMusicVolume, mixedEffectVolume } from "../src/audio-mix";
 const finish = (j: {
@@ -106,7 +108,7 @@ test("deux groupes : séparation aux chapitres 4 et 6, attente et réunion aux �
   assert.equal(j.reached, 0);
   assert.equal(j.separated, false);
   j.reset();
-  assert.equal(j.trail.length, 1);
+  assert.equal(j.trail.length, landingApproach.length);
 });
 
 test("itinéraire : passage à la grotte, retours au château après ravitaillement et convoi", () => {
@@ -203,4 +205,51 @@ test("lumière : aube et crépuscule progressifs, pause du voyage sans avancer l
   const hour = j.hour;
   j.update(100, 8);
   assert.equal(j.hour, hour);
+});
+
+test("côte et horaires : plage visible sans déplacer les pions, prologue nocturne, château de jour et séparation au crépuscule", () => {
+  const j = new CooperativeWorldJourney();
+  assert.equal(journeyLight(j.hour).label, "Nuit");
+  assert.ok(j.revealed({ x: 0.1, y: 0.93 }));
+  assert.deepEqual(j.position, { x: worldStops[0].x, y: worldStops[0].y });
+  j.travelTo(3);
+  finish(j);
+  assert.equal(journeyLight(j.hour).label, "Jour");
+  j.travelTo(4);
+  finish(j);
+  assert.equal(journeyLight(j.hour).label, "Nuit");
+  j.travelTo(6);
+  finish(j);
+  assert.equal(journeyLight(j.hour).label, "Coucher du jour");
+  j.reset();
+  assert.equal(journeyLight(j.hour).label, "Nuit");
+  assert.ok(j.revealed({ x: 0.1, y: 0.93 }));
+});
+test("occupation : noms historiques, abandon du château et maintien de la garnison dans la forteresse", () => {
+  const j = new CooperativeWorldJourney();
+  const name = (id: string) => journeyPlaceName(id, j);
+  assert.equal(name("3"), "Château abandonné");
+  assert.equal(name("7"), "Fort de Rochegarde");
+  j.travelTo(3);
+  finish(j);
+  assert.equal(name("3"), "Château abandonné");
+  j.travelTo(4);
+  finish(j);
+  assert.equal(name("3"), "Château de l’Alliance");
+  j.travelTo(6);
+  finish(j);
+  assert.equal(name("3"), "Château de l’Alliance");
+  j.travelTo(7);
+  finish(j);
+  assert.equal(name("3"), "Château abandonné");
+  assert.equal(j.fortressOccupied, false);
+  j.travelTo(8);
+  finish(j);
+  assert.equal(name("7"), "Forteresse de l’Alliance");
+  j.travelTo(13);
+  finish(j);
+  assert.equal(j.fortressOccupied, true);
+  j.reset();
+  assert.equal(j.fortressOccupied, false);
+  assert.equal(name("7"), "Fort de Rochegarde");
 });

@@ -261,6 +261,13 @@ export class WorldJourney {
   }
 }
 
+/** The first cleared area includes the landing beach, not only the inland camp. */
+export const landingApproach: readonly WorldPoint[] = [
+  point(0.1, 0.93),
+  point(0.11, 0.89),
+  point(0.14, 0.84),
+  point(0.18, 0.79),
+];
 /** Provisional assignment for the preview: wolf travels, bear defends. */
 export const worldGroupStops: readonly WorldStop[][] = [
   worldStops.map((s) =>
@@ -282,7 +289,7 @@ const routeLength = (start: WorldPoint, path: WorldPoint[]) =>
 /** Preview choreography only. Never mutates campaign choices or starts real battles. */
 export class CooperativeWorldJourney {
   readonly groups = worldGroupStops.map((stops) => new WorldJourney(stops));
-  trail: WorldPoint[] = [{ ...this.groups[0].position }];
+  trail: WorldPoint[] = landingApproach.map((p) => ({ ...p }));
   private cursors = [1, 1];
   private target = 0;
   private current = 0;
@@ -290,14 +297,16 @@ export class CooperativeWorldJourney {
   private phase?: JourneyPhase;
   private length = 1;
   private travelled = 0;
-  private startHour = 10;
+  private startHour = 22;
   private hold = 0;
   private resolvedSix = false;
   private sixFirstFinished = false;
   firstCombat: FirstCombat = "castle";
   encounterChoice: "combat" | "continue" = "combat";
-  hour = 10;
+  hour = 22;
   phaseLabel = "Lisière des bois";
+  homeOccupied = false;
+  fortressOccupied = false;
   get position() {
     return this.groups[0].position;
   }
@@ -337,16 +346,18 @@ export class CooperativeWorldJourney {
   }
   reset() {
     this.groups.forEach((g) => g.reset());
-    this.trail = [{ ...this.groups[0].position }];
+    this.trail = landingApproach.map((p) => ({ ...p }));
     this.cursors = [1, 1];
     this.target = this.current = 0;
     this.queue = [];
     this.phase = undefined;
     this.resolvedSix = false;
     this.sixFirstFinished = false;
-    this.hour = 10;
+    this.hour = 22;
     this.phaseLabel = "Lisière des bois";
     this.hold = 0;
+    this.homeOccupied = false;
+    this.fortressOccupied = false;
   }
   private add(
     chapter: number,
@@ -464,7 +475,7 @@ export class CooperativeWorldJourney {
           "Nouvelle séparation · embuscade et défense du château",
           [point(0.18, 0.6), ambushClearing],
           [],
-          3,
+          7,
         );
       } else if (i === 7) {
         // If starting at 6, its aftermath may already have been played manually.
@@ -496,7 +507,17 @@ export class CooperativeWorldJourney {
             : labels[worldStops[i].id]) ?? "Voyage",
           [...worldStops[i].via, worldStops[i]],
           undefined,
-          i === 12 ? 7 : i === 10 ? 5 : i === 9 ? 15 : i === 7 ? 6 : 2,
+          i === 1
+            ? 9
+            : i === 12
+              ? 7
+              : i === 10
+                ? 5
+                : i === 9
+                  ? 15
+                  : i === 7
+                    ? 6
+                    : 2,
         );
       }
     }
@@ -533,6 +554,18 @@ export class CooperativeWorldJourney {
     this.phase = this.queue.shift();
     if (!this.phase) return;
     this.phaseLabel = this.phase.label;
+    if (
+      this.phase.chapter === 4 &&
+      this.phase.label.startsWith("Ravitaillement ·")
+    )
+      this.homeOccupied = true;
+    if (
+      this.phase.chapter === 7 &&
+      this.phase.label.startsWith("Départ commun")
+    )
+      this.homeOccupied = false;
+    if (this.phase.chapter === 8 && this.phase.label.startsWith("Vers le port"))
+      this.fortressOccupied = true;
     this.startHour = this.hour;
     this.travelled = 0;
     this.hold = 0;
@@ -589,14 +622,24 @@ export const worldPlaceNames: Record<string, string> = {
   "4": "Villages",
   "5": "Grande route",
   "6": "Château abandonné",
-  "7": "Forteresse",
-  "8": "Port occidental",
+  "7": "Fort de Rochegarde",
+  "8": "Port de Brumeval",
   "9": "Détroit",
   "10": "Port abandonné",
   "10.5": "Route du pont",
   "11": "Pont de pierre",
   "12": "Citadelle royale",
 };
+/** Occupation follows chapter events, rather than fog visibility or the selected target. */
+export function journeyPlaceName(
+  id: string,
+  state: { homeOccupied: boolean; fortressOccupied: boolean },
+) {
+  if ((id === "3" || id === "6") && state.homeOccupied)
+    return "Château de l’Alliance";
+  if (id === "7" && state.fortressOccupied) return "Forteresse de l’Alliance";
+  return worldPlaceNames[id];
+}
 /** Continuous lighting, shared by both markers; values can also be previewed manually. */
 export function journeyLight(hour: number) {
   const h = ((hour % 24) + 24) % 24;

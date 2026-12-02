@@ -12,7 +12,10 @@ import {
   worldPlaceNames,
   maelysCave,
   journeyLight,
+  journeyPlaceName,
 } from "../data/world-journey";
+import { readTeamPreferences } from "../team-preferences";
+import { colorForUnit, teamPalette } from "../game/team-colors";
 import "./world-journey-preview.css";
 export async function openWorldJourney(root: HTMLElement, back: () => void) {
   const clouds = new Image();
@@ -21,6 +24,10 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
   clouds.src = fogTexture;
   await Promise.all([clouds.decode(), atlasImage.decode()]);
   const journey = new CooperativeWorldJourney();
+  const allyColor =
+    teamPalette[
+      colorForUnit(readTeamPreferences(), { owner: 1, campAlly: true })
+    ].rgb;
   root.innerHTML = `<main class="journey-preview"><header><button data-journey-back>← Accueil</button><h1>Carte du monde · test</h1><button data-journey-full>Vue plein écran</button><label><input type="checkbox" data-journey-fog checked> Brume</label><label>Vitesse <select data-journey-speed><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select></label><label>Lumière <select data-journey-light><option value="auto">Automatique</option><option value="12">Jour</option><option value="19">Coucher du jour</option><option value="0">Nuit</option><option value="6">Lever du jour</option></select></label></header><nav class="journey-chapters" aria-label="Chapitres du voyage">${worldStops.map((s, i) => `<button data-journey-to="${i}" aria-label="${s.id === "prologue" ? "Prologue" : `Chapitre ${s.label}${s.optional ? " facultatif" : ""}`}">${s.label}</button>`).join("")}</nav><section class="journey-scroll" aria-label="Carte ancienne : glisser pour déplacer, molette pour zoomer"><div class="journey-art"><img class="journey-atlas" src="${atlas}" alt="Carte ancienne des terres, des ports, du détroit et du pont" draggable="false"><svg class="journey-routes" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${[
     ...new Set(
       worldGroupStops.flatMap((stops) =>
@@ -35,7 +42,7 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
     .map((points) => `<polyline points="${points}"/>`)
     .join(
       "",
-    )}</svg><canvas class="journey-fog" aria-hidden="true"></canvas><div class="journey-light journey-night" aria-hidden="true"></div><div class="journey-light journey-sunset" aria-hidden="true"></div><div class="journey-markers">${worldStops.map((s, i) => `<button class="journey-node" data-journey-pin="${i}" data-journey-to="${i}" style="left:${s.x * 100}%;top:${s.y * 100}%" aria-label="${s.id === "prologue" ? "Prologue" : `Chapitre ${s.label}`}">${worldPlaceNames[s.id]}</button>`).join("")}<span class="journey-node journey-cave" style="left:${maelysCave.x * 100}%;top:${maelysCave.y * 100}%">Refuge de Maëlys</span></div>${[wolf, bear].map((src, i) => `<div class="journey-banner journey-party-${i}" data-party="${i === 0 ? "wolf" : "bear"}" role="img" aria-label="Groupe ${i === 0 ? "du loup" : "de l’ours"}"><img src="${src}" alt="" draggable="false"></div>`).join("")}</div></section><footer><div><button data-journey-prev>Précédent</button><button data-journey-next>Suivant</button><button data-journey-all>Tout le trajet</button><button data-journey-pause disabled>Pause</button><button data-journey-reset>Recommencer</button></div><p data-journey-status role="status">Prologue</p><div class="journey-six" hidden><button data-journey-winner="castle">Défense terminée en premier</button><button data-journey-winner="ambush">Embuscade terminée en premier</button></div><button data-journey-finish-six hidden>Terminer le second combat</button><label>Rencontre nocturne <select data-journey-encounter><option value="combat">Arrêt pour le combat</option><option value="continue">Poursuivre sans combat</option></select></label><span data-journey-clock></span><div class="journey-zoom"><button data-journey-zoom="-1" aria-label="Dézoomer">−</button><button data-journey-fit>Ajuster</button><button data-journey-zoom="1" aria-label="Zoomer">+</button></div></footer><button class="journey-exit-full" data-journey-exit-full hidden>Revenir aux commandes</button><div class="journey-cinematic-caption" hidden></div></main>`;
+    )}</svg><canvas class="journey-fog" aria-hidden="true"></canvas><div class="journey-light journey-night" aria-hidden="true"></div><div class="journey-light journey-sunset" aria-hidden="true"></div><div class="journey-markers">${worldStops.map((s, i) => `<button class="journey-node" data-journey-pin="${i}" data-journey-to="${i}" style="left:${s.x * 100}%;top:${s.y * 100}%" aria-label="${s.id === "prologue" ? "Prologue" : `Chapitre ${s.label}`}">${worldPlaceNames[s.id]}</button>`).join("")}<span class="journey-node journey-cave" style="left:${maelysCave.x * 100}%;top:${maelysCave.y * 100}%">Refuge de Maëlys</span></div>${[wolf, bear].map((src, i) => `<div class="journey-banner journey-party-${i}" data-party="${i === 0 ? "wolf" : "bear"}" role="img" aria-label="Groupe ${i === 0 ? "du loup" : "de l’ours"}"><img src="${src}" alt="" draggable="false"></div>`).join("")}<div class="journey-garrison" hidden role="img" aria-label="Étendard des alliés : la garnison reste dans la forteresse" style="left:${worldStops[7].x * 100}%;top:${worldStops[7].y * 100}%;--garrison-color:rgb(${allyColor.join(",")})"><span></span></div></div></section><footer><div><button data-journey-prev>Précédent</button><button data-journey-next>Suivant</button><button data-journey-all>Tout le trajet</button><button data-journey-pause disabled>Pause</button><button data-journey-reset>Recommencer</button></div><p data-journey-status role="status">Prologue</p><div class="journey-six" hidden><button data-journey-winner="castle">Défense terminée en premier</button><button data-journey-winner="ambush">Embuscade terminée en premier</button></div><button data-journey-finish-six hidden>Terminer le second combat</button><label>Rencontre nocturne <select data-journey-encounter><option value="combat">Arrêt pour le combat</option><option value="continue">Poursuivre sans combat</option></select></label><span data-journey-clock></span><div class="journey-zoom"><button data-journey-zoom="-1" aria-label="Dézoomer">−</button><button data-journey-fit>Ajuster</button><button data-journey-zoom="1" aria-label="Zoomer">+</button></div></footer><button class="journey-label-toggle" data-journey-labels aria-pressed="true" title="Afficher ou masquer les noms des lieux">Noms des lieux</button><button class="journey-exit-full" data-journey-exit-full hidden>Revenir aux commandes</button><div class="journey-cinematic-caption" hidden></div></main>`;
   const page = root.querySelector<HTMLElement>(".journey-preview")!,
     scroll = root.querySelector<HTMLElement>(".journey-scroll")!,
     art = root.querySelector<HTMLElement>(".journey-art")!;
@@ -53,6 +60,7 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
     lastToken = "",
     ratio = atlasImage.naturalWidth / atlasImage.naturalHeight;
   let immersive = false;
+  let labelsVisible = true;
   const canvasSize = () => {
     fog.width = mask.width = atlasImage.naturalWidth;
     fog.height = mask.height = atlasImage.naturalHeight;
@@ -106,7 +114,7 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
   };
   const controls = () => {
     const moving = journey.moving,
-      token = `${journey.reached}:${journey.destination}:${moving}:${journey.paused}:${fogToggle.checked}:${journey.phaseLabel}:${journey.canResolveSix}:${journey.canFinishSix}`;
+      token = `${journey.reached}:${journey.destination}:${moving}:${journey.paused}:${fogToggle.checked}:${journey.phaseLabel}:${journey.canResolveSix}:${journey.canFinishSix}:${journey.homeOccupied}:${journey.fortressOccupied}`;
     if (token === lastToken) return;
     lastToken = token;
     root
@@ -118,12 +126,14 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
           "aria-current",
           index === journey.reached ? "step" : "false",
         );
-        if (b.hasAttribute("data-journey-pin"))
+        if (b.hasAttribute("data-journey-pin")) {
+          b.textContent = journeyPlaceName(worldStops[index].id, journey);
           b.hidden =
             index === 1 ||
             index === 6 ||
             index === 9 ||
             (fogToggle.checked && !journey.revealed(worldStops[index]));
+        }
       });
     root.querySelector<HTMLButtonElement>("[data-journey-prev]")!.disabled =
       moving || journey.reached === 0;
@@ -146,10 +156,23 @@ export async function openWorldJourney(root: HTMLElement, back: () => void) {
       fogToggle.checked && !journey.revealed(maelysCave);
     root.querySelector<HTMLElement>(".journey-cinematic-caption")!.textContent =
       journey.phaseLabel;
+    root.querySelector<HTMLElement>(".journey-garrison")!.hidden =
+      !journey.fortressOccupied ||
+      (fogToggle.checked && !journey.revealed(worldStops[7]));
     page.dataset.chapter = worldStops[journey.reached].id;
     page.dataset.moving = String(moving);
     page.dataset.explored = String(journey.trail.length);
     page.dataset.separated = String(journey.separated);
+  };
+  root.querySelector<HTMLButtonElement>("[data-journey-labels]")!.onclick = (
+    e,
+  ) => {
+    labelsVisible = !labelsVisible;
+    page.classList.toggle("hide-place-labels", !labelsVisible);
+    (e.currentTarget as HTMLButtonElement).setAttribute(
+      "aria-pressed",
+      String(labelsVisible),
+    );
   };
   const start = (index: number) => {
     journey.travelTo(index);
