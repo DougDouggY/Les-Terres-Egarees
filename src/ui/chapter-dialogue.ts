@@ -1,3 +1,4 @@
+import { renderScaleVote } from "./scale-vote";
 import wolfPawn from "../assets/ui/lobby-pawns/wolf.png?url";
 import bearPawn from "../assets/ui/lobby-pawns/bear.png?url";
 import {
@@ -92,6 +93,7 @@ export class ChapterDirector {
   private textPage = 0;
   private textStarted = performance.now();
   private ready = false;
+  private rescueSound = false;
   private cueStarted: number | undefined;
   private patrolElapsed = 0;
   private patrolLast?: number;
@@ -155,6 +157,7 @@ export class ChapterDirector {
       choice: PatrolChoice,
       revision: number,
     ) => void,
+    private sound?: (cue: "sword" | "shield" | "swing" | "heal") => void,
   ) {
     const p = s.chapter1!.pending!;
     if (
@@ -375,12 +378,7 @@ export class ChapterDirector {
       });
     }
     if (rescue) {
-      frame.reveal = [
-        ...temporaryRuinsCells(),
-        ...map
-          .filter((c) => distance(c, enemy) <= 2 || distance(c, hero) <= 2)
-          .map((c) => key(c.x, c.y)),
-      ];
+      frame.reveal = [];
       const focusBlend = Math.max(
         0,
         Math.min(1, (elapsed - 600 - enemyMs) / 350),
@@ -427,6 +425,10 @@ export class ChapterDirector {
         );
       }
     }
+    if (rescue && elapsed >= impact && !this.rescueSound) {
+      this.rescueSound = true;
+      this.sound?.("sword");
+    }
     const strength =
       rescue && elapsed >= impact && elapsed < impact + 350
         ? 1 - (elapsed - impact) / 350
@@ -446,7 +448,7 @@ export class ChapterDirector {
         x: from.x + (village.entry.x + 0.5 - from.x) * t,
         y: from.y + (village.entry.y + 1.5 - from.y) * t,
       };
-      frame.reveal = temporaryRuinsCells();
+      frame.reveal = [];
       for (const [i, g] of (m.guards ?? []).entries()) {
         const start = 700 + i * 650;
         if (elapsed < start) continue;
@@ -499,29 +501,24 @@ export class ChapterDirector {
         : "Nous sommes arrivés par une tempête rouge.";
     const name = (owner: 1 | 2) =>
       this.s.playerNames?.[owner - 1] ?? `Joueur ${owner}`;
-    this.root.innerHTML = `<section class="patrol-choice council-vote" role="dialog" aria-modal="true" aria-label="Choix commun face à Valdren"><h2>Que répondez-vous ?</h2><div class="council-answers">${(["travelers", "storm"] as const).map((choice) => `<article class="council-answer" data-vote-answer="${choice}"><h3>${label(choice)}</h3><div class="council-pawns">${([1, 2] as const).map((owner) => (votes[owner] === choice ? `<figure data-vote-player="${owner}"><img src="${owner === 1 ? wolfPawn : bearPawn}" alt="${owner === 1 ? "Loup" : "Ours"}"><figcaption>${esc(name(owner))}</figcaption></figure>` : "")).join("")}</div>${owners.map((owner) => `<button data-patrol-owner="${owner}" data-patrol-choice="${choice}" aria-pressed="${votes[owner] === choice}" ${controlsOwner(owner) ? "" : "disabled"}>${v.mode === "local" ? esc(name(owner)) + " · " : ""}Choisir</button>`).join("")}</article>`).join("")}</div><p class="patrol-status ${disagree ? "disagree" : ""}" role="status">${disagree ? "Vous n’êtes pas d’accord. Chacun peut modifier son choix." : agreed ? (confirmed ? "En attente de la confirmation de l’autre joueur…" : "Accord trouvé. Cliquez sur Valider.") : "Choisissez votre réponse."}</p><button class="primary patrol-confirm" data-patrol-confirm ${!agreed || confirmed ? "disabled" : ""}>Valider</button></section>`;
-    this.root
-      .querySelectorAll<HTMLButtonElement>("[data-patrol-choice]")
-      .forEach((b) =>
-        b.addEventListener("click", (e) => {
-          e.stopPropagation();
-          this.vote?.(
-            Number(b.dataset.patrolOwner) as 1 | 2,
-            b.dataset.patrolChoice as PatrolChoice,
-          );
-        }),
-      );
-    this.root
-      .querySelector<HTMLButtonElement>("[data-patrol-confirm]")!
-      .addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!agreed || confirmed) return;
+    renderScaleVote(this.root, {
+      question: "Que répondez-vous ?",
+      answers: [label("travelers"), label("storm")],
+      votes: Object.fromEntries(
+        Object.entries(votes).map(([k, v]) => [k, v === "travelers" ? 0 : 1]),
+      ),
+      names: [name(1), name(2)],
+      owner: v.mode === "coop" ? v.owner : undefined,
+      confirmed,
+      onVote: (owner, choice) =>
+        this.vote?.(owner, choice === 0 ? "travelers" : "storm"),
+      onConfirm: () =>
         this.confirm?.(
           v.mode === "coop" ? v.owner : undefined,
           shownChoice!,
           shownRevision,
-        );
-      });
+        ),
+    });
     this.syncSplit();
   }
   private next() {
@@ -592,7 +589,7 @@ export class ChapterDirector {
     return l.cue === "rescue"
       ? 2100
       : l.cue === "depart"
-        ? 0
+        ? 2400
         : ["ruins", "group", "witch"].includes(l.cue ?? "")
           ? 1000
           : 0;
@@ -619,7 +616,7 @@ export class ChapterDirector {
       this.syncSplit();
       this.root.dataset.ready = String(this.ready);
       this.draw(time, {
-        owner: pending.owner,
+        owner: this.reader ?? pending.owner,
         center:
           this.s.mapId === "forest-compact"
             ? { x: 9.5, y: 9.5 }
@@ -692,7 +689,7 @@ export class ChapterDirector {
       this.shown ? "Réplique suivante" : "Afficher toute la réplique",
     );
     const frame: ChapterMapFrame = {
-      owner: pending.owner,
+      owner: this.reader ?? pending.owner,
       center: this.camera,
       reveal: [],
       hideUnits:
@@ -909,8 +906,8 @@ export class ChapterDirector {
         frame.reveal.push(...this.witchRoute);
         frame.actors.push({
           unit: this.witch,
-          x: pose.x + depart * distance,
-          y: pose.y + depart * distance * 0.75,
+          x: pose.x - depart * distance,
+          y: pose.y - depart * distance * 0.75,
           flip: pose.x > this.meetingCenter().x,
           animation:
             depart >= 1 ? "idle" : walk < 1 || depart ? "move" : "idle",
@@ -919,6 +916,18 @@ export class ChapterDirector {
       }
     }
     if (l.cue === "depart") {
+      for (const actor of frame.actors) {
+        if (actor.unit.id !== this.witch.id) {
+          actor.x -= ease(elapsed / 2200) * 8;
+          actor.y -= ease(elapsed / 2200) * 6;
+          actor.animation = "move";
+          actor.frame = Math.floor(time / 140);
+        }
+      }
+      this.root.parentElement?.style.setProperty(
+        "--departure-dark",
+        String(Math.min(1, elapsed / 1900)),
+      );
       const c =
         this.root.parentElement?.querySelector<HTMLCanvasElement>("#story-map");
       const left = Number(c?.dataset.cameraX),
@@ -1006,7 +1015,7 @@ export class ChapterDirector {
           ? north
           : south;
     const frame: ChapterMapFrame = {
-      owner: pending.owner,
+      owner: this.reader ?? pending.owner,
       center,
       reveal: [],
       hideUnits: true,
@@ -1111,7 +1120,7 @@ export class ChapterDirector {
       actor.frame = Math.floor(elapsed / 120);
     }
     this.draw(time, {
-      owner: this.s.chapter1!.pending!.owner,
+      owner: this.reader ?? this.s.chapter1!.pending!.owner,
       center: { x: a.witch.x + 0.5, y: a.witch.y + 0.5 },
       reveal: [],
       hideUnits: true,
@@ -1137,6 +1146,7 @@ export class ChapterDirector {
       elapsed - 850,
       (i) => {
         const hit = a.scene.strikes[i];
+        this.sound?.(hit.hit ? "sword" : "swing");
         const unit = hit.defender === a.guard.id ? a.guard : a.witch;
         const value = box.querySelector<HTMLElement>(
           `#value-${CSS.escape(unit.id)}`,
@@ -1164,6 +1174,7 @@ export class ChapterDirector {
     window.removeEventListener("keydown", this.key, true);
     this.root.parentElement?.classList.remove("rescue-impact");
     this.root.parentElement?.style.removeProperty("--rescue-flash");
+    this.root.parentElement?.style.removeProperty("--departure-dark");
     this.root.replaceChildren();
   }
 }

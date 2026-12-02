@@ -1,4 +1,4 @@
-import { baseClasses } from "../game/classes";
+import { baseClasses, classes } from "../game/classes";
 import { weaponCatalog } from "../data/weapons";
 export type ContactVariant = {
   id: string;
@@ -79,3 +79,18 @@ contactRoster.sort((a, b) =>
       ? 1
       : 0,
 );
+
+export const traineeRoster: ContactVariant[] = [];
+for (const cls of ["squire", "young_viking"]) {
+  const c = classes[cls];
+  traineeRoster.push({
+    id: `trainee-${cls}`,
+    cls,
+    gender: "male",
+    weapon: c.starter[0],
+    label: c.name,
+    name: c.name,
+    status: "Novice · animations à vérifier",
+    faction: c.faction as "north" | "knight",
+  });
+}

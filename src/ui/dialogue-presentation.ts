@@ -94,6 +94,8 @@ export function dialogueCast(
           ? "left"
           : "right";
     }
+    if (s.forestChapter && u && !s.campBattle)
+      side = u.owner === 0 ? "right" : "left";
     if (sameGroup && u) side = participants[0].id === u.id ? "left" : "right";
     if (witchApproach) side = l.speaker === "witch" ? "left" : "right";
     if (!existing) {
@@ -103,7 +105,12 @@ export function dialogueCast(
     delete slots[key];
     slots[key] = {
       key,
-      name: u?.name ?? "La sorcière",
+      name:
+        l.speaker === "witch" &&
+        !s.chapter1?.witchNamed &&
+        !lines.slice(0, i + 1).some((line) => line.milestone === "witch-name")
+          ? "???"
+          : (u?.name ?? (l.speaker === "witch" ? "Maëlys" : "???")),
       asset,
       side,
       teamColor: u

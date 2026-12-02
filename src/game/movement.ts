@@ -1,6 +1,6 @@
 import { effectiveMove } from "./enemy-activation";
 import type { Campaign, Unit } from "./types";
-import { key, map } from "./active-map";
+import { key, map, distance } from "./active-map";
 import { at, allied } from "./queries";
 import { hasSkill } from "./classes";
 import { path } from "./pathfinding";
@@ -36,7 +36,8 @@ export function move(s: Campaign, u: Unit, x: number, y: number) {
         t.hp > 0 &&
         t.owner === 0 &&
         !oldVisible.has(key(t.x, t.y)) &&
-        s.players[u.owner - 1].visible.includes(key(t.x, t.y)),
+        s.players[u.owner - 1].visible.includes(key(t.x, t.y)) &&
+        distance(u, t) <= 1,
     )
   )
     s.committedMove = u.id;

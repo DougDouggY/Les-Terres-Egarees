@@ -76,12 +76,12 @@ test("voyage : toutes les étapes sont atteintes, découverte persistante au ret
   assert.equal(j.travelTo(90), false);
   assert.equal(j.travelTo(0), false);
 });
-test("audio : accueil et pas inchangés, musiques de jeu et impacts atténués même avec des préférences existantes", () => {
+test("audio : accueil inchangé et bruitages adoucis avec les préférences existantes", () => {
   assert.equal(mixedMusicVolume(0.28, "title"), 0.28);
   assert.ok(mixedMusicVolume(0.8, "battle") < 0.4);
   assert.ok(mixedMusicVolume(0.8, "story") < mixedMusicVolume(0.8, "battle"));
-  assert.equal(mixedEffectVolume(0.65, "step", 0.48), 0.65 * 0.48);
-  assert.equal(mixedEffectVolume(0.65, "step-armor", 0.48), 0.65 * 0.48);
+  assert.equal(mixedEffectVolume(0.65, "step", 0.48), 0.65 * 0.48 * 0.4);
+  assert.equal(mixedEffectVolume(0.65, "step-armor", 0.48), 0.65 * 0.48 * 0.4);
   assert.ok(mixedEffectVolume(0.65, "sword", 0.8) < 0.65 * 0.8);
 });
 

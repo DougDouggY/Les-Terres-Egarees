@@ -30,3 +30,22 @@ test("audio : enregistrements locaux, provenance Pixabay et empreintes conservé
   ])
     assert.ok(sources.some((x: any) => x.key === key));
 });
+
+test("audio : signaux d’interface originaux traçables et décodables", async () => {
+  const signals = JSON.parse(
+    await readFile("docs/audio/interface-sources.json", "utf8"),
+  );
+  assert.deepEqual(
+    signals.map((s: any) => s.key),
+    ["stat-gain", "xp-fill"],
+  );
+  for (const entry of signals) {
+    const bytes = await readFile("public/" + entry.file);
+    assert.equal(bytes.subarray(0, 4).toString(), "OggS");
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      entry.sha256,
+    );
+    assert.match(entry.license, /originale/);
+  }
+});

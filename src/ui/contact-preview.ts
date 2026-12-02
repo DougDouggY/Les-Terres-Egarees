@@ -1,5 +1,5 @@
 import * as E from "../engine";
-import { contactRoster } from "./contact-roster";
+import { contactRoster, traineeRoster } from "./contact-roster";
 import {
   unitSpriteProfile,
   spriteImage,
@@ -33,8 +33,12 @@ import {
 } from "./combat-effects";
 import "./combat-hud.css";
 import "./contact-preview.css";
-export function openContactPreview(app: HTMLElement, back: () => void) {
-  const variants = contactRoster;
+export function openContactPreview(
+  app: HTMLElement,
+  back: () => void,
+  trainees = false,
+) {
+  const variants = trainees ? traineeRoster : contactRoster;
   function prepare(v: (typeof variants)[number]) {
     const u = E.makeClassUnit(
       "contact-preview",
@@ -45,6 +49,11 @@ export function openContactPreview(app: HTMLElement, back: () => void) {
       0,
       0,
       v.gender,
+      v.cls === "squire"
+        ? ["man_at_arms", "spearman"]
+        : v.cls === "young_viking"
+          ? ["raider", "nordic_blade"]
+          : undefined,
     );
     u.activeWeaponId = v.weapon;
     E.syncWeapon(u);

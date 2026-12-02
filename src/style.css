@@ -8597,29 +8597,86 @@ textarea,
   align-items: center;
   min-width: 0;
 }
-.trophy-collection .trophy-card > div { min-width: 0; }
-.trophy-collection .trophy-card h3 { font-size: 20px; }
-.trophy-collection .trophy-card p { font-size: 14px; }
-.trophy-collection .trophy-card small { font-size: 12px; }
+.trophy-collection .trophy-card > div {
+  min-width: 0;
+}
+.trophy-collection .trophy-card h3 {
+  font-size: 20px;
+}
+.trophy-collection .trophy-card p {
+  font-size: 14px;
+}
+.trophy-collection .trophy-card small {
+  font-size: 12px;
+}
 @media (max-width: 600px) {
-  .trophy-collection .trophy-card { padding: 12px; gap: 14px; }
-  .trophy-collection .trophy-art { width: 104px; height: 104px; }
-  .trophy-collection .trophy-card h3 { font-size: 18px; }
+  .trophy-collection .trophy-card {
+    padding: 12px;
+    gap: 14px;
+  }
+  .trophy-collection .trophy-art {
+    width: 104px;
+    height: 104px;
+  }
+  .trophy-collection .trophy-card h3 {
+    font-size: 18px;
+  }
 }
 
 .coop-banner {
-  position: fixed; z-index: 1500; bottom: 8px; left: 50%; transform: translateX(-50%);
-  max-width: 90vw; padding: 7px 16px; border: 1px solid #cfb576; border-radius: 5px;
-  background: #102522ed; color: #e5d6ad; font-size: 12px; cursor: pointer;
+  position: fixed;
+  z-index: 1500;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 7px 16px;
+  border: 1px solid #cfb576;
+  border-radius: 5px;
+  background: #102522ed;
+  color: #e5d6ad;
+  font-size: 12px;
+  cursor: pointer;
 }
-.coop-banner[data-connected="false"] { border-color: #db9b64; color: #ffcc9c; }
-.coop-code { display: block; font: 600 clamp(24px, 4vw, 42px) monospace; letter-spacing: .15em; color: #e7cd8e; margin: 22px 0; user-select: text; }
-.coop-dialog .modal { max-height: 90vh; overflow: auto; }
-.coop-dialog label { display: grid; gap: 8px; margin: 16px 0; }
-.coop-lobby section { max-width: 700px; }
-.remote-combat { z-index: 1600; padding: 0; }
-.remote-combat .combat-screen { width: 100vw; height: 100vh; }
-.remote-combat-status { position: absolute; bottom: 8px; left: 20px; color: #ead9ac; font-size: 12px; }
+.coop-banner[data-connected="false"] {
+  border-color: #db9b64;
+  color: #ffcc9c;
+}
+.coop-code {
+  display: block;
+  font: 600 clamp(24px, 4vw, 42px) monospace;
+  letter-spacing: 0.15em;
+  color: #e7cd8e;
+  margin: 22px 0;
+  user-select: text;
+}
+.coop-dialog .modal {
+  max-height: 90vh;
+  overflow: auto;
+}
+.coop-dialog label {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.coop-lobby section {
+  max-width: 700px;
+}
+.remote-combat {
+  z-index: 1600;
+  padding: 0;
+}
+.remote-combat .combat-screen {
+  width: 100vw;
+  height: 100vh;
+}
+.remote-combat-status {
+  position: absolute;
+  bottom: 8px;
+  left: 20px;
+  color: #ead9ac;
+  font-size: 12px;
+}
 @media (min-width: 900px) {
   body:has(.title-screen) .release-update {
     left: auto;
@@ -8628,185 +8685,1046 @@ textarea,
 }
 
 /* Full-screen shared faction selection. Artwork uses its original aspect ratio. */
-.shared-faction-lobby {height:100dvh;width:100%;position:relative;overflow:hidden;padding:0;background:#111b18;color:#eee0b9;isolation:isolate;}
-.shared-faction-lobby>header {position:absolute;z-index:3;top:20px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 6px #000;}
-.shared-faction-lobby h1 {font-size:clamp(28px,3vw,48px);margin:2px 0;}
-.lobby-factions {position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:0;}
-.lobby-factions::after {content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#c6ac76aa 20%,#c6ac76aa 80%,transparent);pointer-events:none;}
-.lobby-faction {position:relative;overflow:hidden;isolation:isolate;background:#1f2925;border:0;}
-.faction-group-art {position:absolute;inset:0;z-index:-2;}
-.faction-group-art::before {content:"";position:absolute;inset:-15px;background:url('./assets/ui/cooperative-factions.png') left center/200% 100% no-repeat;filter:blur(16px);opacity:.4;}
-.faction-knight .faction-group-art::before {background-position:right center;}
-.faction-group-art svg {position:absolute;inset:0;width:100%;height:100%;}
-.lobby-faction::after {content:"";position:absolute;inset:0;background:linear-gradient(#081310bf,transparent 25%,transparent 55%,#081310cc);pointer-events:none;z-index:-1;}
-.lobby-faction-heading {position:absolute;top:130px;left:12px;right:12px;text-align:center;}
-.lobby-faction h2 {margin:0 0 8px;font:600 clamp(25px,3vw,42px) var(--serif);text-shadow:0 2px 8px #000;}
-.lobby-faction-heading button {font-size:12px;padding:8px 14px;background:#10231bc4;}
-.lobby-faction.pawn-hover {box-shadow:inset 0 0 90px #c5b07a44;}
-.lobby-pieces {position:absolute;inset:0;pointer-events:none;z-index:4;}
-.pawn-slot {position:absolute;bottom:260px;display:grid;justify-items:center;transform:translateX(-50%);pointer-events:auto;}
-.pawn-slot[data-slot="1"] {left:44%;}
-.pawn-slot[data-slot="2"] {left:56%;}
-.pawn-slot.chosen-north {left:25%;}
-.pawn-slot.chosen-knight {left:75%;}
-.lobby-pawn {width:150px;min-height:180px;padding:0;border:0;background:none;color:#f9edc9;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:end;transition:filter .15s;}
-.lobby-pawn:hover {background:none;filter:brightness(1.12);}
-.lobby-pawn[aria-disabled=true] {cursor:default;}
-.pawn-model {position:relative;display:block;width:120px;height:135px;filter:drop-shadow(0 8px 6px #000b);transition:transform .15s,filter .15s;}
-.lobby-pawn:hover .pawn-model {transform:translateY(-3px);}
-.pawn-model img {position:absolute;object-fit:contain;pointer-events:none;}
-.pawn-base {width:114px;height:57px;bottom:0;left:3px;}
-.pawn-weapon {width:48px;height:128px;bottom:20px;left:36px;transform-origin:50% 95%;}
-.pawn-weapon[hidden] {display:none;}
-.pawn-figure {width:120px;height:135px;bottom:0;left:0;}
-.variant-standards .pawn-figure {animation:standard-breeze 3.5s ease-in-out infinite;transform-origin:50% 94%;}
-.lobby-pawn>span:not(.pawn-model) {font-size:17px;text-shadow:0 2px 4px #000;max-width:150px;overflow-wrap:anywhere;}
-.lobby-pawn>small {font-size:10px;text-shadow:0 2px 3px #000;}
-.pawn-remove {font-size:10px;padding:4px 8px;background:#11201bac;margin-top:3px;}
-.pawn-slot:has(.dragging-pawn),.pawn-slot:has(.remote-drag) {position:static;transform:none;}
-.lobby-pawn.dragging-pawn,.lobby-pawn.remote-drag {position:fixed;z-index:2000;pointer-events:none;cursor:grabbing;transform:translate(-50%,-50%);}
-.dragging-pawn .pawn-model,.remote-drag .pawn-model {transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 18px 10px #000b);}
-.dragging-pawn .pawn-weapon,.remote-drag .pawn-weapon {animation:weapon-lift .15s ease-out both;}
-.pawn-returning {transition:left .18s ease-out,top .18s ease-out;}
-.shared-faction-lobby>footer {position:absolute;bottom:44px;left:50%;transform:translateX(-50%);z-index:5;width:min(760px,94%);text-align:center;}
-.lobby-room {display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;}
-.lobby-room strong {font-family:monospace;letter-spacing:.1em;user-select:text;}
-.lobby-room button {padding:5px 10px;font-size:11px;}
-.lobby-help {font-size:13px;margin:9px 0;text-shadow:0 2px 3px #000;}
-.lobby-readiness {display:flex;justify-content:center;gap:24px;margin:7px 0;font-size:12px;color:#c6c6b5;}
-.lobby-readiness .is-ready {color:#b6d59f;}
-.lobby-next {min-width:210px;padding:10px 24px;}
-.pawn-variant-picker {display:flex;justify-content:center;align-items:center;gap:8px;margin:10px auto 0;font-size:10px;color:#b9b6a5;}
-.pawn-variant-picker select {width:auto;padding:5px 8px;font-size:11px;background:#14211ee8;color:#e8ddbd;}
-.faction-confirm-overlay {position:fixed;inset:0;z-index:2500;display:grid;place-items:center;background:#06120fd9;backdrop-filter:blur(4px);padding:24px;}
-.faction-confirm-overlay .modal {width:min(640px,95vw);max-width:640px;}
-.pawn-landing .pawn-base {animation:base-impact 650ms ease-out both;animation-delay:var(--pawn-landing-delay,0ms);}
-.pawn-landing .pawn-weapon {animation:weapon-plant 650ms cubic-bezier(.15,.7,.4,1) both;animation-delay:var(--pawn-landing-delay,0ms);}
-.pawn-landing .pawn-figure {animation:figurine-plant 650ms ease-out both;animation-delay:var(--pawn-landing-delay,0ms);}
-.pawn-landing .pawn-model::after {content:"";position:absolute;bottom:4px;left:14px;width:92px;height:12px;border-radius:50%;background:radial-gradient(ellipse,#c1ae8280,transparent 70%);animation:impact-dust 650ms ease-out both;animation-delay:var(--pawn-landing-delay,0ms);}
-@keyframes weapon-plant {0%{opacity:0;transform:translateY(-65px)} 15%{opacity:1} 48%{transform:translateY(0)} 55%{transform:rotate(-3deg)} 65%{transform:rotate(2deg)} 80%,100%{transform:none}}
-@keyframes weapon-lift {to{opacity:0;transform:translateY(-25px)}}
-@keyframes base-impact {0%,46%,100%{transform:none} 51%{transform:translateY(2px)} 58%{transform:translateX(-2px)} 66%{transform:translateX(1px)}}
-@keyframes figurine-plant {0%{transform:translateY(-20px) rotate(-7deg);opacity:.6} 50%{transform:translateY(0) rotate(2deg);opacity:1} 72%,100%{transform:none}}
-@keyframes impact-dust {0%,42%{opacity:0;transform:scale(.7)} 55%{opacity:.9} 100%{opacity:0;transform:scale(1.6,2)}}
-@keyframes standard-breeze {0%,100%{transform:skewX(-1deg)} 50%{transform:skewX(1deg)}}
-@media (max-height:760px) {
- .shared-faction-lobby>header{top:8px}.shared-faction-lobby h1{font-size:30px}.lobby-faction-heading{top:88px}
- .pawn-slot{bottom:225px}.pawn-model{height:115px;transform:scale(.85);transform-origin:bottom}.lobby-pawn{min-height:140px}
- .shared-faction-lobby>footer{bottom:38px}.lobby-help{margin:5px 0}.pawn-variant-picker{margin-top:5px}
+.shared-faction-lobby {
+  height: 100dvh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: #111b18;
+  color: #eee0b9;
+  isolation: isolate;
 }
-@media(max-width:700px){
- .shared-faction-lobby .eyebrow{font-size:9px}.shared-faction-lobby h1{font-size:26px}
- .lobby-faction-heading{top:95px}.lobby-faction h2{font-size:24px}.lobby-faction-heading button{font-size:10px;padding:6px}
- .pawn-slot[data-slot="1"].neutral-pawn{left:33%}.pawn-slot[data-slot="2"].neutral-pawn{left:67%}
- .lobby-pawn{width:120px}.lobby-pawn>span:not(.pawn-model){font-size:13px;max-width:120px}.lobby-help{font-size:11px}
+.shared-faction-lobby > header {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #000;
 }
-@media(prefers-reduced-motion:reduce){
- .shared-faction-lobby *, .shared-faction-lobby *::after{animation:none!important;transition:none!important}
- .pawn-landing .pawn-model::after{opacity:0}.dragging-pawn .pawn-weapon,.remote-drag .pawn-weapon{visibility:hidden}
+.shared-faction-lobby h1 {
+  font-size: clamp(28px, 3vw, 48px);
+  margin: 2px 0;
 }
-.expedition-creator.online-owner .creator-parties {grid-template-columns:minmax(0,1fr);width:min(1200px,100%);margin:auto;}
-.expedition-creator.online-owner .creator-party {min-height:0;}
-.expedition-creator.online-owner .creator-hero {grid-template-columns:minmax(210px,.65fr) minmax(320px,1fr);}
-.expedition-creator.online-owner .creator-hero-visual canvas {width:clamp(180px,20vw,290px);height:clamp(210px,25vw,340px);}
-.own-creation-wait {min-height:100dvh;display:grid;place-items:center;padding:30px;background:radial-gradient(at center,#273d32,#0e201c);text-align:center;}
-.own-creation-wait section {max-width:650px;}
-@media(max-width:700px) { .expedition-creator.online-owner .creator-hero {grid-template-columns:1fr;} }
+.lobby-factions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.lobby-factions::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    transparent,
+    #c6ac76aa 20%,
+    #c6ac76aa 80%,
+    transparent
+  );
+  pointer-events: none;
+}
+.lobby-faction {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #1f2925;
+  border: 0;
+}
+.faction-group-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.faction-group-art::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  background: url("./assets/ui/cooperative-factions.png") left center/200% 100%
+    no-repeat;
+  filter: blur(16px);
+  opacity: 0.4;
+}
+.faction-knight .faction-group-art::before {
+  background-position: right center;
+}
+.faction-group-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lobby-faction::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #081310bf,
+    transparent 25%,
+    transparent 55%,
+    #081310cc
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+.lobby-faction-heading {
+  position: absolute;
+  top: 130px;
+  left: 12px;
+  right: 12px;
+  text-align: center;
+}
+.lobby-faction h2 {
+  margin: 0 0 8px;
+  font: 600 clamp(25px, 3vw, 42px) var(--serif);
+  text-shadow: 0 2px 8px #000;
+}
+.lobby-faction-heading button {
+  font-size: 12px;
+  padding: 8px 14px;
+  background: #10231bc4;
+}
+.lobby-faction.pawn-hover {
+  box-shadow: inset 0 0 90px #c5b07a44;
+}
+.lobby-pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.pawn-slot {
+  position: absolute;
+  bottom: 260px;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.pawn-slot[data-slot="1"] {
+  left: 44%;
+}
+.pawn-slot[data-slot="2"] {
+  left: 56%;
+}
+.pawn-slot.chosen-north {
+  left: 25%;
+}
+.pawn-slot.chosen-knight {
+  left: 75%;
+}
+.lobby-pawn {
+  width: 150px;
+  min-height: 180px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f9edc9;
+  touch-action: none;
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  transition: filter 0.15s;
+}
+.lobby-pawn:hover {
+  background: none;
+  filter: brightness(1.12);
+}
+.lobby-pawn[aria-disabled="true"] {
+  cursor: default;
+}
+.pawn-model {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 135px;
+  filter: drop-shadow(0 8px 6px #000b);
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+.lobby-pawn:hover .pawn-model {
+  transform: translateY(-3px);
+}
+.pawn-model img {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+}
+.pawn-base {
+  width: 114px;
+  height: 57px;
+  bottom: 0;
+  left: 3px;
+}
+.pawn-weapon {
+  width: 48px;
+  height: 128px;
+  bottom: 20px;
+  left: 36px;
+  transform-origin: 50% 95%;
+}
+.pawn-weapon[hidden] {
+  display: none;
+}
+.pawn-figure {
+  width: 120px;
+  height: 135px;
+  bottom: 0;
+  left: 0;
+}
+.variant-standards .pawn-figure {
+  animation: standard-breeze 3.5s ease-in-out infinite;
+  transform-origin: 50% 94%;
+}
+.lobby-pawn > span:not(.pawn-model) {
+  font-size: 17px;
+  text-shadow: 0 2px 4px #000;
+  max-width: 150px;
+  overflow-wrap: anywhere;
+}
+.lobby-pawn > small {
+  font-size: 10px;
+  text-shadow: 0 2px 3px #000;
+}
+.pawn-remove {
+  font-size: 10px;
+  padding: 4px 8px;
+  background: #11201bac;
+  margin-top: 3px;
+}
+.pawn-slot:has(.dragging-pawn),
+.pawn-slot:has(.remote-drag) {
+  position: static;
+  transform: none;
+}
+.lobby-pawn.dragging-pawn,
+.lobby-pawn.remote-drag {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  cursor: grabbing;
+  transform: translate(-50%, -50%);
+}
+.dragging-pawn .pawn-model,
+.remote-drag .pawn-model {
+  transform: translateY(-8px) scale(1.04);
+  filter: drop-shadow(0 18px 10px #000b);
+}
+.dragging-pawn .pawn-weapon,
+.remote-drag .pawn-weapon {
+  animation: weapon-lift 0.15s ease-out both;
+}
+.pawn-returning {
+  transition:
+    left 0.18s ease-out,
+    top 0.18s ease-out;
+}
+.shared-faction-lobby > footer {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(760px, 94%);
+  text-align: center;
+}
+.lobby-room {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.lobby-room strong {
+  font-family: monospace;
+  letter-spacing: 0.1em;
+  user-select: text;
+}
+.lobby-room button {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.lobby-help {
+  font-size: 13px;
+  margin: 9px 0;
+  text-shadow: 0 2px 3px #000;
+}
+.lobby-readiness {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 7px 0;
+  font-size: 12px;
+  color: #c6c6b5;
+}
+.lobby-readiness .is-ready {
+  color: #b6d59f;
+}
+.lobby-next {
+  min-width: 210px;
+  padding: 10px 24px;
+}
+.pawn-variant-picker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  font-size: 10px;
+  color: #b9b6a5;
+}
+.pawn-variant-picker select {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 11px;
+  background: #14211ee8;
+  color: #e8ddbd;
+}
+.faction-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  background: #06120fd9;
+  backdrop-filter: blur(4px);
+  padding: 24px;
+}
+.faction-confirm-overlay .modal {
+  width: min(640px, 95vw);
+  max-width: 640px;
+}
+.pawn-landing .pawn-base {
+  animation: base-impact 650ms ease-out both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.pawn-landing .pawn-weapon {
+  animation: weapon-plant 650ms cubic-bezier(0.15, 0.7, 0.4, 1) both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.pawn-landing .pawn-figure {
+  animation: figurine-plant 650ms ease-out both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.pawn-landing .pawn-model::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 14px;
+  width: 92px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #c1ae8280, transparent 70%);
+  animation: impact-dust 650ms ease-out both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+@keyframes weapon-plant {
+  0% {
+    opacity: 0;
+    transform: translateY(-65px);
+  }
+  15% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateY(0);
+  }
+  55% {
+    transform: rotate(-3deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes weapon-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+}
+@keyframes base-impact {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  51% {
+    transform: translateY(2px);
+  }
+  58% {
+    transform: translateX(-2px);
+  }
+  66% {
+    transform: translateX(1px);
+  }
+}
+@keyframes figurine-plant {
+  0% {
+    transform: translateY(-20px) rotate(-7deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(0) rotate(2deg);
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes impact-dust {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6, 2);
+  }
+}
+@keyframes standard-breeze {
+  0%,
+  100% {
+    transform: skewX(-1deg);
+  }
+  50% {
+    transform: skewX(1deg);
+  }
+}
+@media (max-height: 760px) {
+  .shared-faction-lobby > header {
+    top: 8px;
+  }
+  .shared-faction-lobby h1 {
+    font-size: 30px;
+  }
+  .lobby-faction-heading {
+    top: 88px;
+  }
+  .pawn-slot {
+    bottom: 225px;
+  }
+  .pawn-model {
+    height: 115px;
+    transform: scale(0.85);
+    transform-origin: bottom;
+  }
+  .lobby-pawn {
+    min-height: 140px;
+  }
+  .shared-faction-lobby > footer {
+    bottom: 38px;
+  }
+  .lobby-help {
+    margin: 5px 0;
+  }
+  .pawn-variant-picker {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .shared-faction-lobby .eyebrow {
+    font-size: 9px;
+  }
+  .shared-faction-lobby h1 {
+    font-size: 26px;
+  }
+  .lobby-faction-heading {
+    top: 95px;
+  }
+  .lobby-faction h2 {
+    font-size: 24px;
+  }
+  .lobby-faction-heading button {
+    font-size: 10px;
+    padding: 6px;
+  }
+  .pawn-slot[data-slot="1"].neutral-pawn {
+    left: 33%;
+  }
+  .pawn-slot[data-slot="2"].neutral-pawn {
+    left: 67%;
+  }
+  .lobby-pawn {
+    width: 120px;
+  }
+  .lobby-pawn > span:not(.pawn-model) {
+    font-size: 13px;
+    max-width: 120px;
+  }
+  .lobby-help {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-faction-lobby *,
+  .shared-faction-lobby *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pawn-landing .pawn-model::after {
+    opacity: 0;
+  }
+  .dragging-pawn .pawn-weapon,
+  .remote-drag .pawn-weapon {
+    visibility: hidden;
+  }
+}
+.expedition-creator.online-owner .creator-parties {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(1200px, 100%);
+  margin: auto;
+}
+.expedition-creator.online-owner .creator-party {
+  min-height: 0;
+}
+.expedition-creator.online-owner .creator-hero {
+  grid-template-columns: minmax(210px, 0.65fr) minmax(320px, 1fr);
+}
+.expedition-creator.online-owner .creator-hero-visual canvas {
+  width: clamp(180px, 20vw, 290px);
+  height: clamp(210px, 25vw, 340px);
+}
+.own-creation-wait {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  background: radial-gradient(at center, #273d32, #0e201c);
+  text-align: center;
+}
+.own-creation-wait section {
+  max-width: 650px;
+}
+@media (max-width: 700px) {
+  .expedition-creator.online-owner .creator-hero {
+    grid-template-columns: 1fr;
+  }
+}
 @media (min-width: 900px) {
-  .online-owner .creator-fields-row {display:grid;grid-template-columns:minmax(140px,.45fr) minmax(230px,1fr);gap:20px;}
+  .online-owner .creator-fields-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.45fr) minmax(230px, 1fr);
+    gap: 20px;
+  }
 }
 
-.coop-server-settings label:has(#coop-local-only) { display: flex; align-items: center; gap: 8px; }
-#coop-local-only { width: auto; }
+.coop-server-settings label:has(#coop-local-only) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#coop-local-only {
+  width: auto;
+}
 
-.pawn-retiring .pawn-weapon {animation:weapon-lift .18s ease-out both;}
+.pawn-retiring .pawn-weapon {
+  animation: weapon-lift 0.18s ease-out both;
+}
 /* Do not inherit the global solid button hover behind transparent game pieces. */
-.shared-faction-lobby .lobby-pawn:hover:not(:disabled) {background:transparent;border-color:transparent;}
+.shared-faction-lobby .lobby-pawn:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+}
 /* Final faction table: animal pieces, a wooden return tray and no duplicate labels. */
-body:has(.shared-faction-lobby) .coop-banner {display:none;}
-.shared-faction-lobby .faction-group-art::before {display:none;}
-.shared-faction-lobby .faction-group-art svg {width:100%;height:100%;}
-.shared-faction-lobby>header {top:24px;}
-.shared-faction-lobby .lobby-faction-heading {top:125px;}
-.shared-faction-lobby .lobby-faction {cursor:pointer;}
-.shared-faction-lobby .lobby-pawn {min-height:160px;}
-.shared-faction-lobby .pawn-slot.neutral-pawn {bottom:calc(40px + clamp(135px,17vw,175px) - 50px);z-index:7;}
-.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="1"] {left:calc(50% - min(260px,26vw));}
-.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="2"] {left:calc(50% + min(260px,26vw));}
-.lobby-pieces:has(.chosen-north[data-slot="1"]):has(.chosen-north[data-slot="2"]) .chosen-north[data-slot="1"] {left:19%;}
-.lobby-pieces:has(.chosen-north[data-slot="1"]):has(.chosen-north[data-slot="2"]) .chosen-north[data-slot="2"] {left:31%;}
-.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(.chosen-knight[data-slot="2"]) .chosen-knight[data-slot="1"] {left:69%;}
-.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(.chosen-knight[data-slot="2"]) .chosen-knight[data-slot="2"] {left:81%;}
-.shared-faction-lobby>footer.lobby-dais {bottom:40px;width:min(900px,94vw);height:clamp(135px,17vw,175px);z-index:5;}
-.lobby-dais-art {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
-.dais-rests {position:absolute;inset:0 6% 52%;display:flex;justify-content:space-between;}
-.dais-rests button {width:32%;border:0;background:transparent;opacity:1;cursor:pointer;}
-.dais-rests button:hover:not(:disabled) {background:radial-gradient(ellipse,#d8c79533,transparent 70%);}
-.dais-rests button:disabled {background:transparent;cursor:default;}
-.dais-controls {position:absolute;left:8%;right:8%;top:52%;bottom:16%;display:flex;align-items:center;justify-content:center;gap:40px;}
-.dais-controls .lobby-room {font-size:15px;text-shadow:0 2px 3px #000;}
-.dais-controls .lobby-room strong {font-size:23px;letter-spacing:.15em;}
-.dais-controls .lobby-room button {font-size:12px;padding:8px 12px;}
-.dais-controls .lobby-next {min-width:145px;font-size:15px;}
-.lobby-conflict {position:absolute;left:0;right:0;bottom:100%;font-size:15px;color:#ffe1a0;text-shadow:0 2px 4px #000;margin:0 0 7px;}
-.shared-faction-lobby .pawn-landing .pawn-figure {animation:none;}
-.shared-faction-lobby .pawn-landing .pawn-model {animation:animal-arrival 750ms cubic-bezier(.15,.7,.35,1) both;animation-delay:var(--pawn-landing-delay,0ms);}
-.shared-faction-lobby .pawn-landing .pawn-model::after {animation:animal-dust 750ms ease-out both;animation-delay:var(--pawn-landing-delay,0ms);background:radial-gradient(ellipse,#d5c19d99,transparent 70%);height:20px;}
-@keyframes animal-arrival {0%{transform:translateY(-42px) rotate(-8deg);filter:drop-shadow(0 22px 10px #0009)} 48%{transform:translateY(2px) rotate(2deg)} 65%{transform:translateY(-3px) rotate(-1deg)} 85%,100%{transform:none;filter:drop-shadow(0 2px 2px #050907d9)}}
-@keyframes animal-dust {0%,35%{opacity:0;transform:scale(.6)} 52%{opacity:.9} 100%{opacity:0;transform:scale(1.7,1.3)}}
-@media(max-width:700px){.dais-controls{gap:12px;left:5%;right:5%}.dais-controls .lobby-next{min-width:95px;font-size:13px}.dais-controls .lobby-room{font-size:11px;gap:5px}.dais-controls .lobby-room strong{font-size:17px}.lobby-conflict{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.shared-faction-lobby .pawn-landing .pawn-model {animation:none!important;}.shared-faction-lobby .pawn-landing .pawn-model::after {animation:none!important;opacity:0;}}
+body:has(.shared-faction-lobby) .coop-banner {
+  display: none;
+}
+.shared-faction-lobby .faction-group-art::before {
+  display: none;
+}
+.shared-faction-lobby .faction-group-art svg {
+  width: 100%;
+  height: 100%;
+}
+.shared-faction-lobby > header {
+  top: 24px;
+}
+.shared-faction-lobby .lobby-faction-heading {
+  top: 125px;
+}
+.shared-faction-lobby .lobby-faction {
+  cursor: pointer;
+}
+.shared-faction-lobby .lobby-pawn {
+  min-height: 160px;
+}
+.shared-faction-lobby .pawn-slot.neutral-pawn {
+  bottom: calc(40px + clamp(135px, 17vw, 175px) - 50px);
+  z-index: 7;
+}
+.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="1"] {
+  left: calc(50% - min(260px, 26vw));
+}
+.shared-faction-lobby .pawn-slot.neutral-pawn[data-slot="2"] {
+  left: calc(50% + min(260px, 26vw));
+}
+.lobby-pieces:has(.chosen-north[data-slot="1"]):has(
+    .chosen-north[data-slot="2"]
+  )
+  .chosen-north[data-slot="1"] {
+  left: 19%;
+}
+.lobby-pieces:has(.chosen-north[data-slot="1"]):has(
+    .chosen-north[data-slot="2"]
+  )
+  .chosen-north[data-slot="2"] {
+  left: 31%;
+}
+.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(
+    .chosen-knight[data-slot="2"]
+  )
+  .chosen-knight[data-slot="1"] {
+  left: 69%;
+}
+.lobby-pieces:has(.chosen-knight[data-slot="1"]):has(
+    .chosen-knight[data-slot="2"]
+  )
+  .chosen-knight[data-slot="2"] {
+  left: 81%;
+}
+.shared-faction-lobby > footer.lobby-dais {
+  bottom: 40px;
+  width: min(900px, 94vw);
+  height: clamp(135px, 17vw, 175px);
+  z-index: 5;
+}
+.lobby-dais-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.dais-rests {
+  position: absolute;
+  inset: 0 6% 52%;
+  display: flex;
+  justify-content: space-between;
+}
+.dais-rests button {
+  width: 32%;
+  border: 0;
+  background: transparent;
+  opacity: 1;
+  cursor: pointer;
+}
+.dais-rests button:hover:not(:disabled) {
+  background: radial-gradient(ellipse, #d8c79533, transparent 70%);
+}
+.dais-rests button:disabled {
+  background: transparent;
+  cursor: default;
+}
+.dais-controls {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 52%;
+  bottom: 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+.dais-controls .lobby-room {
+  font-size: 15px;
+  text-shadow: 0 2px 3px #000;
+}
+.dais-controls .lobby-room strong {
+  font-size: 23px;
+  letter-spacing: 0.15em;
+}
+.dais-controls .lobby-room button {
+  font-size: 12px;
+  padding: 8px 12px;
+}
+.dais-controls .lobby-next {
+  min-width: 145px;
+  font-size: 15px;
+}
+.lobby-conflict {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  font-size: 15px;
+  color: #ffe1a0;
+  text-shadow: 0 2px 4px #000;
+  margin: 0 0 7px;
+}
+.shared-faction-lobby .pawn-landing .pawn-figure {
+  animation: none;
+}
+.shared-faction-lobby .pawn-landing .pawn-model {
+  animation: animal-arrival 750ms cubic-bezier(0.15, 0.7, 0.35, 1) both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+}
+.shared-faction-lobby .pawn-landing .pawn-model::after {
+  animation: animal-dust 750ms ease-out both;
+  animation-delay: var(--pawn-landing-delay, 0ms);
+  background: radial-gradient(ellipse, #d5c19d99, transparent 70%);
+  height: 20px;
+}
+@keyframes animal-arrival {
+  0% {
+    transform: translateY(-42px) rotate(-8deg);
+    filter: drop-shadow(0 22px 10px #0009);
+  }
+  48% {
+    transform: translateY(2px) rotate(2deg);
+  }
+  65% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  85%,
+  100% {
+    transform: none;
+    filter: drop-shadow(0 2px 2px #050907d9);
+  }
+}
+@keyframes animal-dust {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  52% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7, 1.3);
+  }
+}
+@media (max-width: 700px) {
+  .dais-controls {
+    gap: 12px;
+    left: 5%;
+    right: 5%;
+  }
+  .dais-controls .lobby-next {
+    min-width: 95px;
+    font-size: 13px;
+  }
+  .dais-controls .lobby-room {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .dais-controls .lobby-room strong {
+    font-size: 17px;
+  }
+  .lobby-conflict {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-faction-lobby .pawn-landing .pawn-model {
+    animation: none !important;
+  }
+  .shared-faction-lobby .pawn-landing .pawn-model::after {
+    animation: none !important;
+    opacity: 0;
+  }
+}
 
-.shared-faction-lobby .lobby-pieces {z-index:6;}
-.lobby-dais-art {object-fit:contain;}
+.shared-faction-lobby .lobby-pieces {
+  z-index: 6;
+}
+.lobby-dais-art {
+  object-fit: contain;
+}
 /* Contact with the ground and the wooden tops, rather than floating UI tokens. */
-.shared-faction-lobby .lobby-dais::before {content:"";position:absolute;left:1%;right:1%;height:28px;bottom:-7px;border-radius:50%;background:#030b08bf;filter:blur(10px);pointer-events:none;z-index:-1;}
-.shared-faction-lobby .lobby-dais-art {filter:brightness(.83) saturate(.76) drop-shadow(0 5px 5px #06100bb3);mask-image:linear-gradient(#000 95%,transparent);}
-.shared-faction-lobby .pawn-model {filter:drop-shadow(0 2px 2px #050907d9);}
-.shared-faction-lobby .pawn-model::before {content:"";position:absolute;bottom:-2px;left:18px;width:84px;height:7px;border-radius:50%;background:#030805b3;filter:blur(2px);pointer-events:none;}
-.shared-faction-lobby .dragging-pawn .pawn-model,.shared-faction-lobby .remote-drag .pawn-model {filter:drop-shadow(0 18px 10px #000b);}
-.dragging-pawn .pawn-model::before,.remote-drag .pawn-model::before {opacity:0;}
-.pawn-plinth {position:absolute;width:150px;height:28px;bottom:-3px;left:50%;transform:translateX(-50%);pointer-events:none;filter:brightness(.83) saturate(.76) drop-shadow(0 4px 3px #030b09c9);}
-.pawn-plinth img {width:100%;height:100%;object-fit:contain;}
-.chosen-north .lobby-pawn>span:not(.pawn-model),.chosen-knight .lobby-pawn>span:not(.pawn-model) {transform:translateY(24px);}
-.pawn-slot:has(.dragging-pawn) .pawn-plinth,.pawn-slot:has(.remote-drag) .pawn-plinth {visibility:hidden;}
-.shared-faction-lobby .faction-group-art .faction-cheer {opacity:0;pointer-events:none;mask-image:linear-gradient(#000 0%,#000 73%,transparent 89%);}
-.shared-faction-lobby .faction-cheer.is-cheering {animation:faction-cheer 1600ms ease-in-out both;animation-delay:var(--cheer-delay,0ms);}
-@keyframes faction-cheer {0%{opacity:0} 8%,82%{opacity:1} 100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.shared-faction-lobby .faction-cheer.is-cheering{animation:none!important;opacity:0;}}
-.own-creation-wait {position:relative;}
-.own-wait-exit {position:absolute;bottom:32px;left:50%;transform:translateX(-50%);}
-.own-wait-exit button {font-size:12px;padding:10px 24px;color:#c5c6b7;}
-.departure-scene {position:relative;min-height:100dvh;background:#080e0c;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;padding:0;outline:none;}
-.departure-scene figure {margin:0;min-height:0;height:calc(100dvh - 190px);display:flex;align-items:center;justify-content:center;}
-.departure-scene figure img {width:100%;height:100%;max-width:1440px;object-fit:contain;animation:departure-appear .4s ease-out;}
-.departure-caption {width:min(980px,94vw);margin:0 auto;padding:15px 20px 24px;text-align:center;color:#e5d7b4;}
-.departure-caption h1 {font:500 clamp(26px,3vw,40px) var(--serif);margin:4px 0;}
-.departure-caption p {font-size:16px;line-height:1.55;margin:5px auto 16px;max-width:850px;}
-.departure-caption nav {display:flex;justify-content:center;gap:14px;}
-.departure-progress {font-size:11px;color:#a89c83;letter-spacing:.15em;}
-@keyframes departure-appear {from{opacity:0}to{opacity:1}}
-@media(max-height:760px){.departure-scene figure{height:calc(100dvh - 205px)}.departure-caption p{font-size:14px;line-height:1.4;margin-bottom:10px}.departure-caption h1{font-size:27px}}
-@media(prefers-reduced-motion:reduce){.departure-scene figure img{animation:none}}
+.shared-faction-lobby .lobby-dais::before {
+  content: "";
+  position: absolute;
+  left: 1%;
+  right: 1%;
+  height: 28px;
+  bottom: -7px;
+  border-radius: 50%;
+  background: #030b08bf;
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: -1;
+}
+.shared-faction-lobby .lobby-dais-art {
+  filter: brightness(0.83) saturate(0.76) drop-shadow(0 5px 5px #06100bb3);
+  mask-image: linear-gradient(#000 95%, transparent);
+}
+.shared-faction-lobby .pawn-model {
+  filter: drop-shadow(0 2px 2px #050907d9);
+}
+.shared-faction-lobby .pawn-model::before {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 18px;
+  width: 84px;
+  height: 7px;
+  border-radius: 50%;
+  background: #030805b3;
+  filter: blur(2px);
+  pointer-events: none;
+}
+.shared-faction-lobby .dragging-pawn .pawn-model,
+.shared-faction-lobby .remote-drag .pawn-model {
+  filter: drop-shadow(0 18px 10px #000b);
+}
+.dragging-pawn .pawn-model::before,
+.remote-drag .pawn-model::before {
+  opacity: 0;
+}
+.pawn-plinth {
+  position: absolute;
+  width: 150px;
+  height: 28px;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: brightness(0.83) saturate(0.76) drop-shadow(0 4px 3px #030b09c9);
+}
+.pawn-plinth img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.chosen-north .lobby-pawn > span:not(.pawn-model),
+.chosen-knight .lobby-pawn > span:not(.pawn-model) {
+  transform: translateY(24px);
+}
+.pawn-slot:has(.dragging-pawn) .pawn-plinth,
+.pawn-slot:has(.remote-drag) .pawn-plinth {
+  visibility: hidden;
+}
+.shared-faction-lobby .faction-group-art .faction-cheer {
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 0%, #000 73%, transparent 89%);
+}
+.shared-faction-lobby .faction-cheer.is-cheering {
+  animation: faction-cheer 1600ms ease-in-out both;
+  animation-delay: var(--cheer-delay, 0ms);
+}
+@keyframes faction-cheer {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-faction-lobby .faction-cheer.is-cheering {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+.own-creation-wait {
+  position: relative;
+}
+.own-wait-exit {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.own-wait-exit button {
+  font-size: 12px;
+  padding: 10px 24px;
+  color: #c5c6b7;
+}
+.departure-scene {
+  position: relative;
+  min-height: 100dvh;
+  background: #080e0c;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: 0;
+  outline: none;
+}
+.departure-scene figure {
+  margin: 0;
+  min-height: 0;
+  height: calc(100dvh - 190px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.departure-scene figure img {
+  width: 100%;
+  height: 100%;
+  max-width: 1440px;
+  object-fit: contain;
+  animation: departure-appear 0.4s ease-out;
+}
+.departure-caption {
+  width: min(980px, 94vw);
+  margin: 0 auto;
+  padding: 15px 20px 24px;
+  text-align: center;
+  color: #e5d7b4;
+}
+.departure-caption h1 {
+  font: 500 clamp(26px, 3vw, 40px) var(--serif);
+  margin: 4px 0;
+}
+.departure-caption p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 5px auto 16px;
+  max-width: 850px;
+}
+.departure-caption nav {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.departure-progress {
+  font-size: 11px;
+  color: #a89c83;
+  letter-spacing: 0.15em;
+}
+@keyframes departure-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-height: 760px) {
+  .departure-scene figure {
+    height: calc(100dvh - 205px);
+  }
+  .departure-caption p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+  .departure-caption h1 {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .departure-scene figure img {
+    animation: none;
+  }
+}
 /* Reserve caption height in the viewport, including wrapped text and navigation. */
-.departure-scene {height:100dvh;min-height:0;}
-.departure-scene figure {height:100%;overflow:hidden;}
-body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-creation-wait) .coop-banner[data-connected="true"] {display:none;}
+.departure-scene {
+  height: 100dvh;
+  min-height: 0;
+}
+.departure-scene figure {
+  height: 100%;
+  overflow: hidden;
+}
+body:has(.departure-scene) .coop-banner[data-connected="true"],
+body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
+  display: none;
+}
 /* Match the top plane to the figures' visible feet rather than the label baseline. */
-.pawn-plinth {bottom:3px;}
+.pawn-plinth {
+  bottom: 3px;
+}
 /* The wooden tray stays at the bottom; no copy follows a selected piece. */
-.shared-faction-lobby>footer.lobby-dais {bottom:0;}
-.shared-faction-lobby .pawn-slot.neutral-pawn {bottom:calc(clamp(135px,17vw,175px) - 50px);}
-.chosen-north .lobby-pawn>span:not(.pawn-model),.chosen-knight .lobby-pawn>span:not(.pawn-model) {transform:none;}
+.shared-faction-lobby > footer.lobby-dais {
+  bottom: 0;
+}
+.shared-faction-lobby .pawn-slot.neutral-pawn {
+  bottom: calc(clamp(135px, 17vw, 175px) - 50px);
+}
+.chosen-north .lobby-pawn > span:not(.pawn-model),
+.chosen-knight .lobby-pawn > span:not(.pawn-model) {
+  transform: none;
+}
 /* Full-screen artwork, with the narration laid over its lower edge. */
-.departure-scene {display:block;position:relative;height:100dvh;background:#080e0c;}
-.departure-scene figure {position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:hidden;}
-.departure-scene figure img {width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;}
-.departure-scene .departure-caption {position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(980px,92vw);margin:0;padding:19px 24px 14px;background:linear-gradient(#14231ced,#0b1713ed);border:2px solid #aa9564;border-radius:4px;box-shadow:0 0 0 3px #162018c9,0 6px 24px #000b;text-align:left;}
-.departure-scene .departure-caption p {font-size:clamp(17px,1.4vw,23px);line-height:1.5;margin:0 0 13px;max-width:none;}
-.departure-caption nav {justify-content:space-between;}
-.departure-caption nav button {padding:8px 17px;font-size:13px;}
-@media(max-height:650px){.departure-scene .departure-caption{bottom:12px;padding:12px 17px}.departure-scene .departure-caption p{font-size:16px;margin-bottom:8px}}
+.departure-scene {
+  display: block;
+  position: relative;
+  height: 100dvh;
+  background: #080e0c;
+}
+.departure-scene figure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+.departure-scene figure img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+.departure-scene .departure-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  width: min(980px, 92vw);
+  margin: 0;
+  padding: 19px 24px 14px;
+  background: linear-gradient(#14231ced, #0b1713ed);
+  border: 2px solid #aa9564;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 3px #162018c9,
+    0 6px 24px #000b;
+  text-align: left;
+}
+.departure-scene .departure-caption p {
+  font-size: clamp(17px, 1.4vw, 23px);
+  line-height: 1.5;
+  margin: 0 0 13px;
+  max-width: none;
+}
+.departure-caption nav {
+  justify-content: space-between;
+}
+.departure-caption nav button {
+  padding: 8px 17px;
+  font-size: 13px;
+}
+@media (max-height: 650px) {
+  .departure-scene .departure-caption {
+    bottom: 12px;
+    padding: 12px 17px;
+  }
+  .departure-scene .departure-caption p {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+}
 
 /* One full-resolution illustration for the title and cooperative checkpoints. */
 .title-art {
@@ -8971,23 +9889,462 @@ body:has(.departure-scene) .coop-banner[data-connected="true"],body:has(.own-cre
   min-height: 2em;
   font-size: 20px;
 }
-.audio-preview { min-height: 100dvh; padding: clamp(18px, 3vw, 44px); background: #10211b; color: #ead9ac; }
-.audio-preview header { display: flex; align-items: center; gap: 24px; }
-.audio-preview h1 { font: 38px var(--serif); margin: 0; }
-.audio-library { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px; margin: 25px 0; }
-.audio-library section, .audio-player { padding: 22px; border: 1px solid #aa925f; background: #172a22; }
-.audio-library h2 { margin: 0 0 16px; }
-.audio-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 9px; }
-.audio-choices button { min-height: 48px; text-align: left; }
-.audio-choices button[aria-pressed="true"] { background: #bca56a; color: #14221a; }
-.audio-player audio { display: block; width: min(800px,100%); margin-bottom: 20px; }
-.audio-player > div { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
-.audio-player a { color: #e4ce8c; }
-.poster-screen h1 { font-size: clamp(30px, 3.2vw, 48px); line-height: 1.2; }
-@media (max-width: 760px) { .audio-library { grid-template-columns: 1fr; } }
-.editor-screen .test-hub-actions {display:flex;flex-direction:column;gap:8px;}
-.editor-screen > section {width:min(760px,90vw);max-height:85dvh;overflow:auto;}
-.editor-gate input {width:100%;margin-top:8px;}
-.army-management {width:min(980px,94vw);max-width:980px;max-height:90dvh;overflow:auto;}
-.army-management article {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #b89c5c55;}
-.army-management article span {font-size:13px;color:#d4be85;}
+.audio-preview {
+  min-height: 100dvh;
+  padding: clamp(18px, 3vw, 44px);
+  background: #10211b;
+  color: #ead9ac;
+}
+.audio-preview header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.audio-preview h1 {
+  font: 38px var(--serif);
+  margin: 0;
+}
+.audio-library {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 28px;
+  margin: 25px 0;
+}
+.audio-library section,
+.audio-player {
+  padding: 22px;
+  border: 1px solid #aa925f;
+  background: #172a22;
+}
+.audio-library h2 {
+  margin: 0 0 16px;
+}
+.audio-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 9px;
+}
+.audio-choices button {
+  min-height: 48px;
+  text-align: left;
+}
+.audio-choices button[aria-pressed="true"] {
+  background: #bca56a;
+  color: #14221a;
+}
+.audio-player audio {
+  display: block;
+  width: min(800px, 100%);
+  margin-bottom: 20px;
+}
+.audio-player > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.audio-player a {
+  color: #e4ce8c;
+}
+.poster-screen h1 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  line-height: 1.2;
+}
+@media (max-width: 760px) {
+  .audio-library {
+    grid-template-columns: 1fr;
+  }
+}
+.editor-screen .test-hub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.editor-screen > section {
+  width: min(760px, 90vw);
+  max-height: 85dvh;
+  overflow: auto;
+}
+.editor-gate input {
+  width: 100%;
+  margin-top: 8px;
+}
+.army-management {
+  width: min(980px, 94vw);
+  max-width: 980px;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.army-management article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #b89c5c55;
+}
+.army-management article span {
+  font-size: 13px;
+  color: #d4be85;
+}
+.surprised-label {
+  color: #ef8580;
+  font-style: normal;
+}
+.chapter-portrait.portrait-back {
+  pointer-events: none;
+}
+.chapter-portrait.portrait-back .dialogue-portrait-identity {
+  pointer-events: auto;
+}
+.chapter-portrait .dialogue-portrait-identity:focus-within,
+.chapter-portrait:has(.dialogue-portrait-identity:hover) {
+  z-index: 12;
+}
+.duel-hp {
+  height: 20px !important;
+  border: 2px solid #cbb77d !important;
+  border-radius: 20px !important;
+  background: linear-gradient(#121a1c, #35423b) !important;
+  box-shadow:
+    0 2px 6px #0009,
+    inset 0 1px 5px #000 !important;
+  overflow: hidden;
+}
+.duel-hp i {
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    #c8e89d 0%,
+    #80b566 27%,
+    #477747 65%,
+    #8bc578 100%
+  ) !important;
+  box-shadow:
+    inset 0 2px 2px #fff8,
+    0 0 9px #81bd7255;
+}
+.loot-back {
+  background: #09100fe0;
+}
+.loot-parchment {
+  width: min(1100px, 96vw) !important;
+  max-height: 94dvh;
+  padding: 9vh 9% !important;
+  color: #302316 !important;
+  background: url("./assets/ui/loot-parchment.webp") center/100% 100% no-repeat !important;
+  border: 0 !important;
+  box-shadow: 0 12px 70px #000b !important;
+}
+.loot-parchment h2 {
+  color: #302316 !important;
+  font-size: clamp(20px, 2.4vw, 32px);
+}
+.loot-parchment p,
+.loot-parchment h3,
+.loot-parchment small {
+  color: #4b3822 !important;
+}
+.loot-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.loot-card {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  text-align: left;
+  background: #533d1615;
+  color: #302316;
+  border: 1px solid #6c542f77;
+  margin: 7px 0;
+  padding: 8px;
+  cursor: grab;
+}
+.loot-card .inventory-icon {
+  width: 64px !important;
+  height: 64px !important;
+  grid-row: span 2;
+}
+.loot-card strong {
+  font-size: 19px;
+  color: #302316;
+}
+.loot-card span {
+  font-size: 14px;
+}
+.loot-card.chosen {
+  background: #46613230;
+  box-shadow: inset 4px 0 #536337;
+}
+.loot-card.left-behind {
+  opacity: 0.45;
+}
+.loot-parchment footer {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 18px;
+}
+.chapter-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--departure-dark, 0);
+  pointer-events: none;
+  z-index: 15;
+}
+.scale-vote {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: #182019 var(--vote-art) center/100% 100% no-repeat;
+  color: #f4dfaa;
+  overflow: hidden;
+}
+.scale-vote h2 {
+  position: absolute;
+  top: 3%;
+  left: 23%;
+  width: 54%;
+  height: 13%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(20px, 3vw, 42px);
+  text-shadow: 0 2px 6px #000;
+}
+.scale-paint {
+  position: absolute;
+  inset: 0;
+  background: var(--vote-art) center/100% 100% no-repeat;
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.scale-pan-left {
+  clip-path: polygon(5% 29%, 44% 29%, 44% 65%, 5% 65%);
+  transform: translateY(calc(var(--balance) * 1.25vh));
+}
+.scale-pan-right {
+  clip-path: polygon(57% 29%, 96% 29%, 96% 65%, 57% 65%);
+  transform: translateY(calc(var(--balance) * -1.25vh));
+}
+.scale-beam {
+  clip-path: polygon(17% 21%, 83% 21%, 83% 29%, 17% 29%);
+  transform-origin: 50% 25%;
+  transform: rotate(calc(var(--balance) * -1.5deg));
+}
+.scale-answer {
+  position: absolute;
+  top: 34%;
+  width: 35%;
+  height: 42%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 4px;
+}
+.scale-answer-0 {
+  left: 4%;
+}
+.scale-answer-1 {
+  right: 4%;
+}
+.scale-answer h3 {
+  position: absolute;
+  top: 78%;
+  margin: 0;
+  width: 90%;
+  font-size: clamp(15px, 1.8vw, 25px);
+  text-shadow: 0 2px 4px #000;
+}
+.scale-answer > button {
+  position: relative;
+  top: 45%;
+  background: #151c17c9;
+  padding: 5px 12px;
+}
+.scale-pawns {
+  position: absolute;
+  top: 28%;
+  height: 40%;
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  transform: translateY(calc(var(--balance) * 1.25vh));
+  transition: transform 0.65s;
+}
+.scale-answer-1 .scale-pawns {
+  transform: translateY(calc(var(--balance) * -1.25vh));
+}
+.scale-pawn {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  color: #f4dfaa;
+  min-width: 65px;
+  touch-action: none;
+}
+.scale-pawn img {
+  width: clamp(54px, 6.3vw, 100px);
+  height: clamp(54px, 6.3vw, 100px);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #0009);
+}
+.scale-pawn.dragging {
+  z-index: 90;
+  pointer-events: none;
+}
+.scale-pawn span {
+  font-size: 13px;
+  text-shadow: 0 2px 2px #000;
+}
+.scale-rest {
+  position: absolute;
+  bottom: 15%;
+  left: 42%;
+  width: 16%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.scale-vote footer {
+  position: absolute;
+  bottom: 2%;
+  left: 28%;
+  width: 44%;
+  text-align: center;
+  background: #101912c9;
+  border: 1px solid #a68b4b88;
+  padding: 8px;
+}
+.scale-vote footer p {
+  margin: 0 0 5px;
+}
+.remote-combat canvas {
+  background-image:
+    linear-gradient(to bottom, transparent 60%, #25312933 78%, #1f2c25aa),
+    var(--battle-art);
+  background-size: cover;
+  background-position: center;
+}
+.campaign-journey {
+  position: fixed;
+  inset: 0;
+  background: #b9a17b;
+}
+.campaign-journey canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.campaign-journey footer {
+  position: absolute;
+  bottom: 3%;
+  left: 30%;
+  width: 40%;
+  text-align: center;
+  background: #111d18dc;
+  padding: 14px;
+  border: 1px solid #c0a76c;
+}
+.campaign-journey [data-world-fog] {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  opacity: 0.65;
+}
+.weapon-advantage {
+  width: 24px;
+  height: 34px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-left: 7px;
+  filter: drop-shadow(0 1px 3px #000);
+}
+.weapon-advantage.inferior {
+  transform: rotate(180deg);
+  filter: hue-rotate(320deg) saturate(0.8) drop-shadow(0 1px 3px #000);
+}
+.vote-test-back {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 90;
+}
+.chapter-screen:has(.rescue-sequence)::after {
+  background: #fff5d6;
+  opacity: var(--rescue-flash, 0);
+}
+.fe-dialogue .chapter-portrait:has(.dialogue-portrait-identity:hover),
+.fe-dialogue .chapter-portrait:focus-within {
+  z-index: 12;
+}
+.scale-paint {
+  background-image: var(--scale-art);
+  background-size: 86% 74.5%;
+  background-position: center 6.4vh;
+  background-repeat: no-repeat;
+}
+.scale-pedestal {
+  clip-path: polygon(43% 22%, 57% 22%, 57% 50%, 68% 73%, 32% 73%, 43% 50%);
+}
+.loot-parchment {
+  animation: none !important;
+}
+
+.loot-parchment {
+  height: min(820px, 94dvh);
+  padding: 14vh 10% 12vh !important;
+  display: flex;
+  flex-direction: column;
+}
+.loot-parchment h2 {
+  margin: 0 0 10px;
+  font-size: clamp(20px, 2.1vw, 29px);
+  line-height: 1.15;
+}
+.loot-parchment p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.loot-parchment h3 {
+  margin: 8px 0 10px;
+}
+.loot-columns {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+.loot-card .item-icon {
+  width: 64px !important;
+  height: 64px !important;
+  grid-row: span 2;
+}
+.loot-card > span:not(.item-icon) {
+  grid-column: 2;
+}
+.loot-card {
+  min-height: 82px;
+}
+.loot-parchment footer {
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+.loot-parchment {
+  padding: 16vh 15% 11vh !important;
+}

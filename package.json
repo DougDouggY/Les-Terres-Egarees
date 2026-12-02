@@ -16,7 +16,7 @@
     "test:visual": "node --import tsx --test tests/visual-library.test.ts tests/combat-trial.test.ts tests/recolor-edges.test.ts tests/combat-v2.test.ts tests/combat-v4.test.ts tests/combat-v5.test.ts tests/contact-trial.test.ts tests/advanced-review-assets.test.ts tests/official-skins.test.ts",
     "test:visual-ui": "playwright test --config=playwright.visual.config.ts",
     "report:sprites": "node --import tsx scripts/sprite-report.ts",
-    "test:systems": "node --import tsx --test tests/systems-independent.test.ts tests/initiative.test.ts tests/tactical-fields.test.ts tests/combat-v6.test.ts tests/chapter1-v7.test.ts tests/chapter1-v8.test.ts tests/sprite-v9.test.ts tests/prologue-v10.test.ts tests/forest-chapter.test.ts tests/chapter2-integration.test.ts tests/patrol-v12.test.ts tests/forest-v13.test.ts tests/statistics-v14.test.ts tests/patrol-v15.test.ts tests/magic-v16.test.ts tests/character-v17.test.ts tests/character-v18.test.ts tests/identity-v20.test.ts tests/plan-maps.test.ts tests/plan-graphics.test.ts tests/portraits.test.ts tests/dialogue-presentation.test.ts tests/introduction.test.ts tests/manual-saves.test.ts tests/updates-v24.test.ts tests/unit-review.test.ts tests/camp-battle.test.ts tests/equipment-balance.test.ts tests/gear.test.ts tests/trophies.test.ts tests/trophy-art.test.ts tests/cooperative-protocol.test.ts tests/cooperative-lobby.test.ts tests/worker-routing.test.ts tests/audio-assets.test.ts tests/world-journey.test.ts tests/alliance-postlude.test.ts tests/army.test.ts",
+    "test:systems": "node --import tsx --test tests/systems-independent.test.ts tests/initiative.test.ts tests/tactical-fields.test.ts tests/combat-v6.test.ts tests/chapter1-v7.test.ts tests/chapter1-v8.test.ts tests/sprite-v9.test.ts tests/prologue-v10.test.ts tests/forest-chapter.test.ts tests/chapter2-integration.test.ts tests/patrol-v12.test.ts tests/forest-v13.test.ts tests/statistics-v14.test.ts tests/patrol-v15.test.ts tests/magic-v16.test.ts tests/character-v17.test.ts tests/character-v18.test.ts tests/identity-v20.test.ts tests/plan-maps.test.ts tests/plan-graphics.test.ts tests/portraits.test.ts tests/dialogue-presentation.test.ts tests/introduction.test.ts tests/manual-saves.test.ts tests/updates-v24.test.ts tests/unit-review.test.ts tests/camp-battle.test.ts tests/equipment-balance.test.ts tests/gear.test.ts tests/trophies.test.ts tests/trophy-art.test.ts tests/cooperative-protocol.test.ts tests/cooperative-lobby.test.ts tests/worker-routing.test.ts tests/audio-assets.test.ts tests/world-journey.test.ts tests/alliance-postlude.test.ts tests/army.test.ts tests/playtest-followup.test.ts",
     "report:equipment": "node --import tsx scripts/equipment-balance-report.ts",
     "report:trophies": "node --import tsx scripts/export-trophies.ts",
     "test:coop": "playwright test --config=playwright.coop.config.ts",
@@ -28,7 +28,8 @@
     "test:audio": "playwright test --config=playwright.audio.config.ts",
     "test:journey": "playwright test --config=playwright.journey.config.ts",
     "test:alliance": "playwright test --config=playwright.alliance.config.ts",
-    "test:menus": "playwright test --config=playwright.menus.config.ts"
+    "test:menus": "playwright test --config=playwright.menus.config.ts",
+    "test:playtest": "playwright test --config=playwright.followup.config.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",

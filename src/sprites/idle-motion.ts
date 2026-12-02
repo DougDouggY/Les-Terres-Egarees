@@ -1,6 +1,8 @@
 import type { SpriteProfile } from "./catalog";
 
 const baseClasses = new Set([
+  "squire",
+  "young_viking",
   "raider",
   "north_warrior",
   "nordic_blade",

@@ -5,9 +5,11 @@ export const musicSceneGain = {
   story: 0.35,
   battle: 0.4,
   tension: 0.3,
+  mystery: 0.3,
+  "explore-ambient": 0.35,
 } as const;
 export const soundCueGain: Readonly<Record<string, number>> = {
-  "menu-confirm": 0.24,
+  "menu-confirm": 0.06,
   "armor-impact": 0.68,
   "shield-alternative": 0.75,
   "arrow-alternative": 0.8,
@@ -31,7 +33,16 @@ export function mixedMusicVolume(
   return Math.max(0, Math.min(1, volume * musicSceneGain[scene]));
 }
 export function mixedEffectVolume(volume: number, cue: string, gain = 1) {
-  return Math.max(0, Math.min(1, volume * (soundCueGain[cue] ?? 1) * gain));
+  return Math.max(
+    0,
+    Math.min(
+      1,
+      volume *
+        (soundCueGain[cue] ?? 1) *
+        gain *
+        (cue === "menu-confirm" ? 1 : 0.4),
+    ),
+  );
 }
 
 export function isTenseDialogue(

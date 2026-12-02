@@ -1,3 +1,4 @@
+import { chapterArmyLevel } from "./chapter-difficulty";
 import { hashSeed } from "./rng";
 import { namedRecruitPaths } from "../data/recruit-paths";
 import { beginChapterTwo } from "./chapter2";
@@ -114,6 +115,7 @@ export function beginForestChapter(s: Campaign) {
     u.arriving = false;
     delete u.aiTargetId;
   });
+  const armyLevel = chapterArmyLevel(s);
   const deployment = patrolDeployment.map(
     (d) => [d.id, d.cls, d.spawn[0], d.spawn[1]] as const,
   );
@@ -145,12 +147,12 @@ export function beginForestChapter(s: Campaign) {
         id === "geraud"
           ? 1
           : id === "valdren-captain"
-            ? 5
+            ? Math.min(20, armyLevel + 2)
             : ["valdren-6", "valdren-9"].includes(id)
-              ? 4
+              ? Math.min(20, armyLevel + 1)
               : Number(id.split("-").at(-1)) % 2
-                ? 2
-                : 3,
+                ? armyLevel - 1
+                : armyLevel,
     });
     u.hasPersonalName = id === "geraud" || id === "valdren-captain";
     if (id !== "geraud") u.factionLabel = "Valdren";

@@ -1,0 +1,22 @@
+[
+  {
+    "key": "stat-gain",
+    "file": "audio/stat-gain.ogg",
+    "title": "Gain de caractéristique",
+    "author": "Les Terres Égarées",
+    "source": "https://github.com/DougDouggY/Les-Terres-Egarees/blob/main/docs/audio/README.md",
+    "license": "Création originale pour Les Terres Égarées",
+    "sha256": "1f059c0886d8ef280a45e79bc91db532b4536ddb622b24656b510c9d9ea2ebf9",
+    "processing": "Note sinusoïdale originale 1046,5 Hz, 0,22 s, attaque 8 ms, relâchement 180 ms."
+  },
+  {
+    "key": "xp-fill",
+    "file": "audio/xp-fill.ogg",
+    "title": "Remplissage de la barre d’expérience",
+    "author": "Les Terres Égarées",
+    "source": "https://github.com/DougDouggY/Les-Terres-Egarees/blob/main/docs/audio/README.md",
+    "license": "Création originale pour Les Terres Égarées",
+    "sha256": "26df8f9cdb34d96c254065e16c63be52758ea5a9f3541da2a2dac00d2e772617",
+    "processing": "Note originale 523,25 Hz modulée à 15 Hz, 1 s, fondu final 300 ms."
+  }
+]

@@ -2,8 +2,18 @@ import { mixedMusicVolume, mixedEffectVolume } from "./audio-mix";
 import type { Unit } from "./game/types";
 import { activeWeapon, unitClass } from "./game/classes";
 import { attackEffect } from "./ui/combat-effects";
-export type MusicScene = "title" | "explore" | "story" | "battle" | "tension";
+export type MusicScene =
+  | "title"
+  | "explore"
+  | "story"
+  | "battle"
+  | "tension"
+  | "mystery"
+  | "explore-ambient";
 export type SoundCue =
+  | "war-cheer"
+  | "xp-fill"
+  | "stat-gain"
   | "menu-confirm"
   | "sword"
   | "shield"
@@ -19,17 +29,34 @@ export type SoundCue =
   | "fire-whoosh";
 /** Local licensed recordings. No remote requests or oscillator stand-ins at runtime. */
 export class GameAudio {
+  private lastRetry = 0;
   private unlocked = false;
   private previewDepth = 0;
   private scene?: MusicScene;
   private music?: HTMLAudioElement;
   private fading: HTMLAudioElement[] = [];
   private voices = new Set<HTMLAudioElement>();
+  private warmed = new Map<string, HTMLAudioElement>();
   private enabled = localStorage.getItem("lte-sound") !== "off";
   private musicVolume = this.volume("music", 0.28);
   private effectsVolume = this.volume("effects", 0.65);
   private desired: MusicScene = "title";
   constructor() {
+    for (const cue of [
+      "heal",
+      "sword",
+      "shield",
+      "war-cheer",
+      "xp-fill",
+      "stat-gain",
+    ]) {
+      const a = new Audio(
+        `${import.meta.env.BASE_URL}audio/${cue}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
+      );
+      a.preload = "auto";
+      a.load();
+      this.warmed.set(cue, a);
+    }
     const unlock = () => {
       this.unlocked = true;
       this.setScene(this.desired);
@@ -94,6 +121,18 @@ export class GameAudio {
   setScene(scene: MusicScene) {
     this.desired = scene;
     if (
+      scene === this.scene &&
+      this.music?.paused &&
+      this.enabled &&
+      this.unlocked &&
+      !this.previewDepth &&
+      !document.hidden &&
+      performance.now() - this.lastRetry > 1500
+    ) {
+      this.lastRetry = performance.now();
+      void this.music.play().catch(() => {});
+    }
+    if (
       !this.enabled ||
       !this.unlocked ||
       this.previewDepth ||
@@ -119,7 +158,7 @@ export class GameAudio {
       requestAnimationFrame(fade);
     }
     this.music = new Audio(
-      `${import.meta.env.BASE_URL}audio/music-${scene}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
+      `${import.meta.env.BASE_URL}audio/music-${scene === "mystery" ? "story-mystery" : scene}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
     );
     this.music.loop = true;
     this.music.volume = mixedMusicVolume(
@@ -136,16 +175,27 @@ export class GameAudio {
       document.hidden ||
       this.voices.size >= 12
     )
-      return;
-    const voice = new Audio(
-      `${import.meta.env.BASE_URL}audio/${cue}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
-    );
+      return () => {};
+    const warm = this.warmed.get(cue);
+    const voice =
+      warm && !this.voices.has(warm)
+        ? warm
+        : warm
+          ? (warm.cloneNode(true) as HTMLAudioElement)
+          : new Audio(
+              `${import.meta.env.BASE_URL}audio/${cue}.ogg?v=${import.meta.env.VITE_APP_REVISION || "local"}`,
+            );
+    voice.currentTime = 0;
     voice.volume = mixedEffectVolume(this.effectsVolume, cue, gain);
     this.voices.add(voice);
     const done = () => this.voices.delete(voice);
     voice.onended = done;
     voice.onerror = done;
     void voice.play().catch(done);
+    return () => {
+      voice.pause();
+      done();
+    };
   }
   footsteps(unit: Unit) {
     const armored =

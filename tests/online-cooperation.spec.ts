@@ -7,7 +7,7 @@ async function status(p: Page) {
 }
 async function prepareHost(
   p: Page,
-  story: boolean | "shared" | "combat" | "undo" = false,
+  story: boolean | "shared" | "combat" | "undo" | "meeting" = false,
   relay = false,
 ) {
   await p.goto("/");
@@ -55,6 +55,26 @@ async function prepareHost(
         const id = s.chapter1.pending.id;
         while (s.chapter1.pending?.id === id) E.advanceChapterLine(s);
       }
+    }
+    if (story === "meeting") {
+      const { createMeeting } = await import(
+        String("/src/game/prologue-meeting.ts")
+      );
+      const n = s.units.find((u: any) => u.id === "p1a")!,
+        k = s.units.find((u: any) => u.id === "p2a")!;
+      const cells = E.map.filter(
+        (c: any) => c.walk && E.distance(c, E.village.entry) <= 4,
+      );
+      Object.assign(n, { x: cells[0].x, y: cells[0].y });
+      const dest = cells.find(
+        (c: any) => E.distance(c, n) === 2 && E.los(c, n),
+      )!;
+      Object.assign(k, { x: dest.x, y: dest.y });
+      s.merged = false;
+      s.chapter1.completed = ["prologue", "arrival-1", "arrival-2"];
+      s.chapter1.pending = { id: "meeting", owner: 1, page: 0 };
+      s.scene = "chapter1:meeting";
+      s.chapter1.meeting = createMeeting(s, { north: n, knight: k });
     }
     if (story === "combat") {
       s.merged = true;
@@ -400,6 +420,40 @@ test("déplacement coop : l’invité peut annuler deux mouvements ordinaires sa
         })
         .toEqual([initial.x, initial.y]);
     }
+  } finally {
+    await context.close();
+  }
+});
+
+test("sauvetage coop : vues distinctes jusqu’à la fin des deux lectures", async ({
+  browser,
+}) => {
+  const context = await browser.newContext(),
+    a = await context.newPage(),
+    b = await context.newPage();
+  try {
+    const code = await prepareHost(a, "meeting");
+    await join(b, code);
+    await expect(a.locator("#story-map")).toHaveAttribute(
+      "data-perspective",
+      "1",
+    );
+    await expect(b.locator("#story-map")).toHaveAttribute(
+      "data-perspective",
+      "2",
+    );
+    expect((await status(a)).snapshot.merged).toBe(false);
+    await readScene(a, "meeting");
+    await expect(a.locator(".partner-wait")).toBeVisible();
+    expect((await status(b)).snapshot.merged).toBe(false);
+    await expect(b.locator("#story-map")).toHaveAttribute(
+      "data-perspective",
+      "2",
+    );
+    await readScene(b, "meeting");
+    await expect.poll(async () => (await status(a)).snapshot.merged).toBe(true);
+    const end = (await status(b)).snapshot;
+    expect(end.players[0].visible).toEqual(end.players[1].visible);
   } finally {
     await context.close();
   }

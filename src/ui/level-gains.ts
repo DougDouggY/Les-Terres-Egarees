@@ -41,7 +41,10 @@ export function levelRows(
     })
     .join("")}</div>`;
 }
-export async function animateLevelGains(root: HTMLElement) {
+export async function animateLevelGains(
+  root: HTMLElement,
+  onGain?: () => void,
+) {
   const rows = Array.from(
     root.querySelectorAll<HTMLElement>("[data-level-stat]"),
   );
@@ -54,6 +57,7 @@ export async function animateLevelGains(root: HTMLElement) {
     if (Number(row.dataset.gain) <= 0) continue;
     row.querySelector<HTMLElement>(".stat-gain")!.hidden = false;
     row.classList.add("stat-revealed");
+    onGain?.();
     await pause(short ? 60 : 550);
   }
   await pause(short ? 50 : 950);

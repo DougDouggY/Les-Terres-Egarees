@@ -1,6 +1,9 @@
+import { chapterArmyLevel } from "./chapter-difficulty";
+import { generateStatistics } from "./progression";
+import { hashSeed } from "./rng";
 import { equipmentCondition } from "./gear-condition";
 import { trophyEvent, playerTrophyUnit } from "./trophy-events";
-import { addGearItem, isGearId, migrateGear } from "./gear";
+import { addGearItem, isGearId, migrateGear, syncGear } from "./gear";
 import {
   equipmentBreakChance,
   equipmentRulesEnabled,
@@ -32,6 +35,7 @@ export type CampItem = {
   broken?: boolean;
 };
 export type CampBattle = {
+  enemyLevel?: number;
   stage: "battle" | "cleared" | "complete";
   intro?: "arrival" | "pan" | "officer" | "return" | "done";
   roundStarted: number;
@@ -133,6 +137,14 @@ function spawn(s: Campaign, event: CampBattle["deferred"][number]) {
     x,
     y,
   );
+  generateStatistics(u, {
+    role: event.id.includes("officer") ? "boss" : "ordinary",
+    level: Math.min(
+      20,
+      (c.enemyLevel ?? 3) + (event.id.includes("officer") ? 2 : 0),
+    ),
+    seed: hashSeed(`${s.seed}:${u.id}`),
+  });
   u.hasPersonalName = false;
   u.potions = 0;
   u.enemyAI = { mode: "active" };
@@ -268,6 +280,7 @@ export function beginCampBattle(s: Campaign) {
       u.leader = false;
       s.units.push(u);
     }
+  const enemyLevel = chapterArmyLevel(s);
   const deployed: Unit[] = [];
   for (const u of s.units) {
     const c = map
@@ -303,11 +316,17 @@ export function beginCampBattle(s: Campaign) {
       x,
       y,
     );
+    generateStatistics(u, {
+      role: "ordinary",
+      level: enemyLevel - (i % 2),
+      seed: hashSeed(`${s.seed}:${u.id}`),
+    });
     u.potions = i % 3 === 0 ? 1 : 0;
     u.enemyAI = { mode: "active" };
     s.units.push(u);
   }
   s.campBattle = {
+    enemyLevel,
     stage: "battle",
     intro: "arrival",
     roundStarted: 0,
@@ -899,4 +918,46 @@ export function validateCampBattle(s: Campaign) {
     )
       throw Error("Équipement du camp invalide");
   }
+}
+
+/** Atomic inventory exchange: rejected selections never discard the actor's equipment. */
+export function exchangeCampLoot(
+  s: Campaign,
+  indices: number[],
+  discarded: number[],
+  salvage = false,
+) {
+  const draft = structuredClone(s);
+  const pending = salvage ? salvageQueue(draft)[0] : draft.campBattle?.visit;
+  if (!pending) throw Error("Aucun butin disponible");
+  const u = draft.units.find((u) => u.id === pending.actor && u.hp > 0);
+  if (!u || u.owner === 0) throw Error("Unité indisponible");
+  const original = campInventory(u);
+  if (
+    new Set(discarded).size !== discarded.length ||
+    discarded.some((i) => !Number.isInteger(i) || i < 0 || i >= original.length)
+  )
+    throw Error("Échange invalide");
+  migrateGear(u);
+  const gearCount = u.equipment!.items.length;
+  const keys = new Set(
+    discarded
+      .filter((i) => i < gearCount)
+      .map((i) => u.equipment!.items[i].key),
+  );
+  u.equipment!.items = u.equipment!.items.filter((i) => !keys.has(i.key));
+  u.equipment!.hands = u.equipment!.hands.map((k) =>
+    k && keys.has(k) ? null : k,
+  ) as [string | null, string | null];
+  const potions = u.potions;
+  u.potions -= discarded.filter(
+    (i) => i >= gearCount && i < gearCount + potions,
+  ).length;
+  if (discarded.includes(gearCount + potions) && u.campTorch) {
+    u.campTorch = false;
+    u.campTorchEquipped = false;
+  }
+  syncGear(u);
+  confirmCampLoot(draft, indices, salvage);
+  Object.assign(s, draft);
 }

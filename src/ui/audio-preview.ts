@@ -1,16 +1,21 @@
 import { mixedMusicVolume, mixedEffectVolume } from "../audio-mix";
-import sources from "../../docs/audio/pixabay-sources.json";
+import recordings from "../../docs/audio/pixabay-sources.json";
+import originalSignals from "../../docs/audio/interface-sources.json";
+const sources = [...recordings, ...originalSignals];
 import type { GameAudio } from "../audio";
 const labels: Record<string, string> = {
   "music-title": "Accueil · extrait calme (1 min 10)",
   "music-title-full": "Accueil · piste complète de référence",
   "music-explore": "Voyage · To Adventure (RPG)",
-  "music-explore-ambient": "Voyage · ancienne ambiance médiévale",
+  "music-explore-ambient": "Voyages de l’aventure · ambiance médiévale",
+  "stat-gain": "Niveau · gain d’un point",
+  "xp-fill": "Expérience · remplissage",
+  "war-cheer": "Choix de faction · clameur courte",
   "menu-confirm": "Menu · clic discret",
   "music-story": "Dialogues calmes et repos · RPG City",
   "music-battle": "Combat · To Adventure",
   "music-tension": "Dialogues tendus · HonorGuard",
-  "music-story-mystery": "Ambiance mystérieuse · variante",
+  "music-story-mystery": "Préparation et introductions · ambiance mystérieuse",
   sword: "Coup d’épée",
   shield: "Parade au bouclier",
   arrow: "Départ de flèche",
@@ -98,7 +103,7 @@ export function openAudioPreview(
     root.querySelector("[data-audio-name]")!.textContent =
       labels[key] ?? recording.title;
     root.querySelector("[data-audio-credit]")!.innerHTML =
-      `${esc(recording.title)} — ${esc(recording.author)} · <a href="${esc(recording.source)}" target="_blank" rel="noopener noreferrer">Source Pixabay</a>`;
+      `${esc(recording.title)} — ${esc(recording.author)} · <a href="${esc(recording.source)}" target="_blank" rel="noopener noreferrer">${recording.source.includes("pixabay.com") ? "Source Pixabay" : "Création originale"}</a>`;
     root
       .querySelectorAll<HTMLButtonElement>("[data-audio-track]")
       .forEach((b) =>

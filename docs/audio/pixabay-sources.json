@@ -308,5 +308,19 @@
     "processing": "Ogg Vorbis; peak normalized to -2 dBFS",
     "previewScene": null,
     "proposal": false
+  },
+  {
+    "key": "war-cheer",
+    "file": "audio/war-cheer.ogg",
+    "title": "War cry — une clameur courte",
+    "author": "MagiaZ",
+    "source": "https://pixabay.com/sound-effects/film-special-effects-war-cry-392900/",
+    "download": "https://cdn.pixabay.com/download/audio/2025/08/21/audio_612d74cf6e.mp3?filename=magiaz-war-cry-392900.mp3",
+    "license": "Pixabay Content License",
+    "licenseUrl": "https://pixabay.com/service/terms/",
+    "downloaded": "2026-12-02",
+    "contentId": false,
+    "sha256": "9e7ce34afd0f23f0c016a3f9798de5298aa609ee3abd415601aef61c21eb51c6",
+    "processing": "Une clameur extraite de la prise de 5 secondes : 2.30–4.80 s, fondu final de 1 seconde, -23 LUFS."
   }
 ]

@@ -1,4 +1,4 @@
-import {unlockEditor} from "./editor-navigation";
+import { unlockEditor } from "./editor-navigation";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const recordings = JSON.parse(
@@ -35,7 +35,7 @@ test("sons : lecteur exclusif, tous les fichiers, extrait calme et retour à l�
     ),
   ).toBe(true);
   const buttons = page.locator("[data-audio-track]");
-  expect(await buttons.count()).toBe(recordings.length);
+  expect(await buttons.count()).toBe(recordings.length + 2);
   for (const button of await buttons.all()) {
     await button.click();
     await expect
@@ -226,7 +226,7 @@ test("invocation sur carte : un seul squelette, émergence et PV conservés", as
   expect([summoned[0].x, summoned[0].y]).toEqual([target.x, target.y]);
 });
 
-test("mixage : fond de bataille discret, pas conservés et réglage de volume appliqué au contexte", async ({
+test("mixage : fond discret, effets adoucis et réglage de volume appliqué au contexte", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -267,6 +267,6 @@ test("mixage : fond de bataille discret, pas conservés et réglage de volume ap
       sword: list.filter((a) => a.src.includes("/sword.ogg")).at(-1)!.volume,
     };
   });
-  expect(levels.step).toBeCloseTo(0.65 * 0.48, 5);
+  expect(levels.step).toBeCloseTo(0.65 * 0.48 * 0.4, 5);
   expect(levels.sword).toBeLessThan(0.65 * 0.8);
 });

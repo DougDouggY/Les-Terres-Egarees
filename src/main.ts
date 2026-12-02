@@ -1,3 +1,7 @@
+import { renderScaleVote } from "./ui/scale-vote";
+import { weaponAdvantageMarkup } from "./ui/weapon-advantage";
+import { showCampaignJourney, type CampaignLeg } from "./ui/campaign-journey";
+import { showLootSelection } from "./ui/loot-selection";
 import { armyRoster, setArmyReserve } from "./game/army";
 import { openArmy } from "./ui/army";
 import { isTenseDialogue } from "./audio-mix";
@@ -315,6 +319,8 @@ let editorUnlocked = false;
 const editorActions = new Set([
   "narrative-plan",
   "contact-trial",
+  "vote-trial",
+  "trainee-trial",
   "audio-trial",
   "world-journey-trial",
   "spell-trial",
@@ -335,7 +341,7 @@ function editorHome() {
   }
   title();
   screen = "editor";
-  app.innerHTML = `<main class="mode-screen editor-screen"><button data-action="title">← Accueil</button><section><h1>Éditeur</h1>${button("Le Plan", "narrative-plan", "primary")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Fin du chapitre 2 · recrutement", "alliance-review", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></section></main>`;
+  app.innerHTML = `<main class="mode-screen editor-screen"><button data-action="title">← Accueil</button><section><h1>Éditeur</h1>${button("Le Plan", "narrative-plan", "primary")}<details class="test-hub"><summary>Tests et aperçus</summary><div class="test-hub-actions">${button("Essai des animations", "contact-trial", "quiet")}${button("Essai des votes", "vote-trial", "quiet")}${button("Écuyer et jeune Viking · animations", "trainee-trial", "quiet")}${button("Essai des sons", "audio-trial", "quiet")}${button("Test carte du monde", "world-journey-trial", "quiet")}${button("Essai des sorts", "spell-trial", "quiet")}${button("Essai sur carte · temporaire", "unit-review", "quiet")}${button("Tester chapitre 2", "chapter-two-review", "quiet")}${button("Carte du chapitre 2", "kingdom-camp", "quiet")}${button("Bataille du chapitre 2 · essai", "camp-battle-test", "quiet")}${button("Fin du chapitre 2 · recrutement", "alliance-review", "quiet")}${button("Cartes suivantes · essais", "future-terrain", "quiet")}${prototypeTools ? `<details class="dev-entry"><summary>Outils du prototype</summary>${button("Tester chapitre 1", "dev-chapter-one", "quiet")}${localStorage.getItem("lte-chapter-one-test") ? button("Reprendre le test du chapitre 1", "resume-chapter-one", "quiet") : ""}${button("Classes et systèmes", "dev-systems", "quiet")}${button("Galerie des sprites", "dev-sprites", "quiet")}</details>` : ""}</div></details></section></main>`;
 }
 function openEditorGate() {
   document.querySelector(".editor-gate")?.remove();
@@ -472,7 +478,62 @@ function finishConfiguredParty(index: 0 | 1) {
     );
   } else configure();
 }
+let soloLobby: LobbyState | undefined;
+function configureSoloFactions() {
+  soloLobby ??= {
+    ...newLobby("Joueur 1", readTeamPreferences()),
+    names: ["Joueur 1", "Joueur 2"],
+  };
+  let lobby = soloLobby;
+  screen = "config";
+  renderCooperativeLobby(
+    app,
+    lobby,
+    1,
+    "SOLO",
+    true,
+    (intent, seat) => {
+      if (intent.kind === "ready") {
+        lobby = applyLobbyIntent(lobby, 1, intent);
+        lobby = applyLobbyIntent(lobby, 2, {
+          ...intent,
+          assignment: lobby.assignment,
+        });
+      } else if (intent.kind === "confirm") {
+        lobby = applyLobbyIntent(lobby, 1, intent);
+        lobby = applyLobbyIntent(lobby, 2, {
+          ...intent,
+          assignment: lobby.assignment,
+        });
+        if (lobby.stage === "creation") {
+          for (const i of [0, 1] as const) {
+            heroDrafts[i].faction = lobby.choices[i]!;
+            heroDrafts[i].classId = E.startingHeroClasses(
+              lobby.choices[i]!,
+            )[0].id;
+            companionDrafts[i] = [];
+            factions[i] = lobby.choices[i]!;
+          }
+          creationFlow.step = 2;
+          configure();
+          return;
+        }
+      } else {
+        lobby = applyLobbyIntent(lobby, seat ?? 1, intent);
+        if (intent.kind === "choose" && intent.faction)
+          gameAudio.play("war-cheer", 0.65);
+      }
+      soloLobby = lobby;
+      configureSoloFactions();
+    },
+    true,
+  );
+}
 function configure() {
+  if (creationFlow.step === 1 && !network.active) {
+    configureSoloFactions();
+    return;
+  }
   introductionScene?.dispose();
   introductionScene = undefined;
   heroDrafts.forEach((h, i) => {
@@ -733,6 +794,8 @@ function showPartnerWait(detail = "Il a peut-être encore un choix à faire.") {
   screen = "chapter-wait";
   app.innerHTML = `<main class="partner-wait poster-screen"><section role="status"><h1>En attente de votre partenaire…</h1><p>${esc(detail)}</p></section></main>`;
 }
+const playedJourneys = new Set<string>();
+let journeyInProgress: string | undefined;
 function chapterCinematic() {
   localReading = undefined;
   chapterDirector?.dispose();
@@ -747,6 +810,26 @@ function chapterCinematic() {
     busy = false;
     battleUI();
     return;
+  }
+  const leg = s.chapter1.pending.id;
+  if (["c1-title", "c2-title", "c2-camp-arrival"].includes(leg)) {
+    const token = `${s.trophyJournal?.runId ?? s.seed}:${leg}`;
+    if (!playedJourneys.has(token)) {
+      if (journeyInProgress === token) return;
+      journeyInProgress = token;
+      busy = true;
+      screen = "journey";
+      void showCampaignJourney(app, leg as CampaignLeg, () => {
+        playedJourneys.add(token);
+        journeyInProgress = undefined;
+        chapterCinematic();
+      }).catch(() => {
+        playedJourneys.add(token);
+        journeyInProgress = undefined;
+        chapterCinematic();
+      });
+      return;
+    }
   }
   if (["prologue", "c1-title", "c2-title"].includes(s.chapter1.pending.id)) {
     if (s.developmentTest && s.chapter1.pending.id === "c1-title")
@@ -823,6 +906,7 @@ function chapterCinematic() {
       : undefined,
     (owner, choice) => {
       if (!E.controlsOwner(owner)) return;
+      gameAudio.play("war-cheer", 0.55);
       if (network.active) {
         network.story({ kind: "vote", choice });
         return;
@@ -843,6 +927,7 @@ function chapterCinematic() {
       if (done) cinematic();
       else chapterDirector!.refresh();
     },
+    (cue) => gameAudio.play(cue, 0.6),
   );
 }
 function cinematic() {
@@ -982,7 +1067,16 @@ function contextActions(u: Unit) {
     E.map.some((c) => E.distance(u, c) <= u.range && E.canCastAreaAt(s, u, c))
   )
     html += button("Attaque de zone", "skill-area");
-  html += button("Attendre", "wait") + button("Annuler", "cancel");
+  html +=
+    button("Attendre", "wait") +
+    button(
+      state?.committedMove === u.id
+        ? 'Annuler <em class="surprised-label">(surpris)</em>'
+        : "Annuler",
+      "cancel",
+      "",
+      state?.committedMove === u.id,
+    );
   return `<div id="unit-actions" class="unit-actions" role="menu" aria-label="Actions de ${esc(u.name)}">${html}</div>`;
 }
 function positionContextMenu() {
@@ -1196,6 +1290,21 @@ function showLeaderChoice() {
 }
 /** Apply a validated peer snapshot without replacing this player's camera. */
 export function applyCooperativeSnapshot(snapshot: Campaign, owner: 1 | 2) {
+  if (
+    journeyInProgress &&
+    snapshot.chapter1?.pending &&
+    `${snapshot.trophyJournal?.runId ?? snapshot.seed}:${snapshot.chapter1.pending.id}` ===
+      journeyInProgress &&
+    app.querySelector(".campaign-journey")
+  ) {
+    E.setSessionView({ mode: "coop", owner });
+    state = E.decode(JSON.stringify(snapshot));
+    state.active = owner;
+    E.visibility(state);
+    busy = true;
+    return;
+  }
+
   if (network.active && localReading && sameReadingScene(state, snapshot)) {
     const camera = state?.players[owner - 1].camera;
     state = snapshot;
@@ -1569,7 +1678,11 @@ async function playTacticalAction(
       restored,
       summonedId: animation === "summon" ? target?.id : undefined,
     };
+    const stopSound = ["heal", "bandage"].includes(animation)
+      ? gameAudio.play("heal", 0.5)
+      : undefined;
     await new Promise((resolve) => setTimeout(resolve, durationMs));
+    stopSound?.();
   } finally {
     tacticalAction = null;
     busy = previousBusy;
@@ -1686,6 +1799,25 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
           ),
         }
       : s.players[p - 1].camera;
+  if (story && !s.merged) {
+    for (const actor of story.actors.filter((a) => a.unit.owner === p)) {
+      const pos = { x: Math.round(actor.x), y: Math.round(actor.y) },
+        r = E.campVision(actor.unit);
+      for (
+        let y = Math.max(0, pos.y - r);
+        y <= Math.min(E.H - 1, pos.y + r);
+        y++
+      )
+        for (
+          let x = Math.max(0, pos.x - r);
+          x <= Math.min(E.W - 1, pos.x + r);
+          x++
+        )
+          if (E.distance(pos, { x, y }) <= r && E.los(pos, { x, y }))
+            visible.add(E.key(x, y));
+    }
+  }
+  canvas.dataset.perspective = String(p);
   canvas.dataset.storyPositions = JSON.stringify(
     story?.actors.map((a) => ({
       id: a.unit.id,
@@ -2077,6 +2209,11 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
     ctx.fill();
   }
   for (const actor of story?.actors ?? []) {
+    if (
+      fogEnabled &&
+      !visible.has(E.key(Math.round(actor.x), Math.round(actor.y)))
+    )
+      continue;
     ctx.save();
     ctx.globalAlpha = actor.alpha ?? 1;
     drawSprite(
@@ -2092,7 +2229,11 @@ function renderMap(canvas: HTMLCanvasElement, p: 1 | 2, time: number) {
     );
     ctx.restore();
   }
-  if (story?.flash) {
+  if (
+    story?.flash &&
+    (!fogEnabled ||
+      visible.has(E.key(Math.round(story.flash.x), Math.round(story.flash.y))))
+  ) {
     const f = story.flash;
     ctx.save();
     ctx.globalAlpha = f.strength;
@@ -2245,21 +2386,31 @@ function animation(time: number) {
       screen === "battle" ||
       document.querySelector(".remote-combat, .story-ambush-duel:not([hidden])")
       ? "battle"
-      : screen === "developer" && !!app.querySelector(".journey-preview")
-        ? "explore"
-        : [
-              "chapter",
-              "departure",
-              "chapter-wait",
-              "online-party-wait",
-            ].includes(screen)
-          ? isTenseDialogue(
-              state?.chapter1?.pending?.id,
-              state?.campBattle?.dialogue,
-            )
-            ? "tension"
-            : "story"
-          : "title",
+      : screen === "journey"
+        ? "explore-ambient"
+        : screen === "developer" && !!app.querySelector(".journey-preview")
+          ? "explore"
+          : [
+                "config",
+                "online-lobby",
+                "online-wait",
+                "online-party-wait",
+                "departure",
+              ].includes(screen)
+            ? "mystery"
+            : [
+                  "chapter",
+                  "departure",
+                  "chapter-wait",
+                  "online-party-wait",
+                ].includes(screen)
+              ? isTenseDialogue(
+                  state?.chapter1?.pending?.id,
+                  state?.campBattle?.dialogue,
+                )
+                ? "tension"
+                : "story"
+              : "title",
   );
 }
 requestAnimationFrame(animation);
@@ -2504,38 +2655,7 @@ function showCampLoot() {
   screen = "battle";
   const u = s.units.find((u) => u.id === pending.actor)!;
   document.querySelector("[data-camp-loot]")?.remove();
-  const modal = document.createElement("div");
-  modal.className = "modal-back";
-  modal.dataset.campLoot = "true";
-  const free = E.campSlots(u);
-  modal.innerHTML = `<section class="modal" role="dialog" aria-label="Butin du camp"><div class="camp-loot-list">${pending.items.map((item, i) => `<label style="display:block;padding:.5rem"><input type="checkbox" value="${i}" ${item.id === "torch" && u.campTorch ? "disabled" : ""}>${inventoryIcon(item.id)} ${esc(item.id === "bandages" ? "Bandages" : item.id === "torch" ? "Torche" : E.isGearId(item.id) ? E.gearName(item, u) : item.id)}</label>`).join("")}</div><p role="status"></p><button data-camp-confirm class="primary">Valider</button></section>`;
-  app.append(modal);
-  const confirm = modal.querySelector<HTMLButtonElement>(
-    "[data-camp-confirm]",
-  )!;
-  const update = () => {
-    const n = modal.querySelectorAll("input:checked").length;
-    confirm.disabled = n > free || !E.controlsOwner(u.owner);
-    modal.querySelector('[role="status"]')!.textContent =
-      n > free ? "Pas assez de place dans le sac." : "";
-  };
-  modal.addEventListener("change", update);
-  update();
-  confirm.onclick = () => {
-    try {
-      E.confirmCampLoot(
-        s,
-        Array.from(
-          modal.querySelectorAll<HTMLInputElement>("input:checked"),
-        ).map((i) => Number(i.value)),
-        salvage,
-      );
-      modal.remove();
-      finishTurn();
-    } catch (error) {
-      modal.querySelector('[role="status"]')!.textContent = String(error);
-    }
-  };
+  showLootSelection(app, s, u, pending.items, salvage, () => finishTurn());
 }
 function showCampBag() {
   const s = state!,
@@ -2602,7 +2722,7 @@ function preview(a: Unit, b: Unit) {
   const value = (v: string | number, double = 1) =>
     `<b><span class="forecast-number">${v}${double > 1 ? `<small class="forecast-double">×${double}</small>` : ""}</span></b>`;
   const weapon = (u: Unit, advantage: number) =>
-    `<span class="fe-weapon">${esc(E.weaponName(u))}${advantage ? `<i class="weapon-triangle ${advantage > 0 ? "advantage" : "disadvantage"}" aria-label="${advantage > 0 ? "Avantage" : "Désavantage"} d’arme">${advantage > 0 ? "↑" : "↓"}</i>` : ""}</span>`;
+    `<span class="fe-weapon">${esc(E.weaponName(u))}${weaponAdvantageMarkup(advantage)}</span>`;
   modal.innerHTML = `<section class="modal forecast compact-forecast fe-forecast" aria-label="Prévision de combat" style="--forecast-left:${color(a)};--forecast-right:${color(b)}"><div class="fe-names"><header><strong>${esc(a.name)}</strong>${weapon(a, p.advantage)}</header><header><strong>${esc(b.name)}</strong>${weapon(b, q.advantage)}</header></div><div class="fe-stat-grid">${value(`${a.hp}/${a.maxHp}`)}<span>PV</span>${value(`${b.hp}/${b.maxHp}`)}${value(p.damage, p.strikes)}<span title="Dégâts">Dég.</span>${value(p.counter ? q.damage : "—", p.counter ? q.strikes : 1)}${value(`${p.hit}%`)}<span title="Précision">Préc.</span>${value(p.counter ? `${q.hit}%` : "—")}${value(`${p.crit}%`)}<span title="Critique">Crit.</span>${value(p.counter ? `${q.crit}%` : "—")}</div><div class="modal-actions">${button("Annuler", "close-modal")}${button("Attaquer", "confirm-attack-" + b.id, "primary")}</div></section>`;
   app.append(modal);
 }
@@ -2616,6 +2736,7 @@ function gameCombatHud(left: Unit, right: Unit, battle: Battle) {
       id: u.id,
       name: u.name,
       weapon: E.weaponName(u),
+      advantage: E.triangle(u, target),
       hp: u.hp,
       maxHp: u.maxHp,
       hit: ready ? p.hit : null,
@@ -2699,6 +2820,9 @@ async function fight(a: Unit, b: Unit, area?: { x: number; y: number }) {
   scene.groundedStage = true;
   screen = "combat";
   document.querySelector(".toast")?.remove();
+  await new Promise<void>((r) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => r())),
+  );
   const tactical =
     document.querySelector<HTMLCanvasElement>("#map, #story-map");
   const tacticalBackground = tactical?.toDataURL() ?? "";
@@ -2766,7 +2890,7 @@ async function rewards(
   };
   if (!E.controlsOwner(actingOwner) || actingOwner !== state!.active) return;
   if (!result.xp.length && !healing) return;
-  if (healing) gameAudio.play("heal", 0.65);
+
   const levels = result.xp.filter((e) => {
     const u = state!.units.find((u) => u.id === e.id)!;
     return (before.get(u.id)?.level ?? u.level - (e.level ? 1 : 0)) < u.level;
@@ -2790,7 +2914,9 @@ async function rewards(
       modal.innerHTML = `<section class="modal compact-rewards v5-wood ${healing ? "healing-reward" : ""}" aria-label="${label}">${html}${animate && levels.length ? "" : button("Continuer", "close-reward", "primary", animate || levelAnimation)}</section>`;
       app.append(modal);
       if (levelAnimation)
-        void animateLevelGains(modal).then(() => {
+        void animateLevelGains(modal, () =>
+          gameAudio.play("stat-gain", 0.4),
+        ).then(() => {
           const b = modal.querySelector<HTMLButtonElement>("button");
           if (b) b.disabled = false;
         });
@@ -2798,6 +2924,7 @@ async function rewards(
         Promise.all(
           result.xp.map((e) => {
             const u = state!.units.find((u) => u.id === e.id)!;
+            if (e === result.xp[0]) gameAudio.play("xp-fill", 0.22);
             return animateExperience(
               modal.querySelector<HTMLElement>(`[data-reward-id="${u.id}"]`)!,
               {
@@ -3490,14 +3617,47 @@ app.addEventListener("click", async (e) => {
     });
     return;
   }
-  if (action === "contact-trial") {
+  if (action === "vote-trial") {
+    screen = "developer";
+    const votes: Partial<Record<1 | 2, 0 | 1>> = {};
+    const render = () => {
+      renderScaleVote(app, {
+        question: "Que répondez-vous ?",
+        answers: [
+          "Nous sommes de simples vagabonds.",
+          "Nous sommes arrivés par une tempête rouge.",
+        ],
+        votes,
+        names: ["Loup", "Ours"],
+        onVote: (owner, choice) => {
+          votes[owner] = choice;
+          gameAudio.play("war-cheer", 0.55);
+          render();
+        },
+        onConfirm: () => editorHome(),
+      });
+      app
+        .querySelector(".scale-vote")!
+        .insertAdjacentHTML(
+          "beforeend",
+          '<button class="vote-test-back" data-action="editor-menu">← Éditeur</button>',
+        );
+    };
+    render();
+    return;
+  }
+  if (action === "contact-trial" || action === "trainee-trial") {
     await menuLoad(el, async () => {
       const request = ++developerRequest;
       developerCleanup?.();
       const preview = await import("./ui/contact-preview");
       if (request !== developerRequest) return;
       screen = "developer";
-      developerCleanup = preview.openContactPreview(app, editorHome);
+      developerCleanup = preview.openContactPreview(
+        app,
+        editorHome,
+        action === "trainee-trial",
+      );
     });
     return;
   }
@@ -3836,6 +3996,7 @@ app.addEventListener("click", async (e) => {
   } else if (action === "new") {
     state = null;
     creationFlow = E.newCreationFlow();
+    soloLobby = undefined;
     modeChoice();
   } else if (action === "solo") {
     observer = false;
@@ -4114,6 +4275,8 @@ function ownColorModal() {
     };
 }
 function sendLobbyIntent(intent: LobbyIntent) {
+  if (intent.kind === "choose" && intent.faction)
+    gameAudio.play("war-cheer", 0.65);
   if (
     !network.connected &&
     !(
@@ -4356,9 +4519,14 @@ async function presentRemoteCombat(event: unknown) {
   const layer = document.createElement("div");
   layer.className = "remote-combat modal-back";
   layer.innerHTML = `<main class="combat-screen"><section class="duel-stage game-duel" style="--battle-art:url('${assetBase}assets/battle-${index}.png')"><div class="combat-hud">${gameCombatHud(e.participants[0], e.participants[1], e.result)}</div><canvas width="960" height="600" aria-label="Combat de votre partenaire"></canvas><p class="remote-combat-status">Combat partagé · Votre partenaire joue</p></section></main>`;
+  layer.style.visibility = "hidden";
   document.body.append(layer);
   try {
     await Promise.all([scene.prepare(), preloadBattleArt(index)]);
+    layer.style.visibility = "visible";
+    await new Promise<void>((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => r())),
+    );
     scene.groundedStage = true;
     const canvas = layer.querySelector("canvas")!,
       ctx = canvas.getContext("2d")!;

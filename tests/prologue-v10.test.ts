@@ -228,7 +228,7 @@ test("ancienne sauvegarde en rencontre : trajets ajoutés sans déplacement, pui
   );
 });
 
-test("brume : découvrir un ennemi engage le déplacement et interdit un second mouvement", () => {
+test("brume : arriver au contact d’un ennemi masqué engage le déplacement", () => {
   const s = E.createCampaign(["north", "knight"]);
   const a = s.units.find((u) => u.id === "p1a")!,
     b = s.units.find((u) => u.owner === 0)!;
