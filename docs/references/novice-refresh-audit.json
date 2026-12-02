@@ -1,0 +1,600 @@
+[
+  {
+    "source": "tactical/novice-refresh-young-viking.png",
+    "classId": "young_viking",
+    "gender": "male",
+    "equipment": "training-axe",
+    "referenceHeight": 244,
+    "frames": [
+      {
+        "row": 0,
+        "column": 0,
+        "bounds": [
+          39,
+          21,
+          137,
+          244
+        ],
+        "anchor": 119.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "bounds": [
+          299,
+          21,
+          133,
+          244
+        ],
+        "anchor": 376.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "bounds": [
+          544,
+          28,
+          162,
+          236
+        ],
+        "anchor": 631.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "bounds": [
+          790,
+          30,
+          174,
+          234
+        ],
+        "anchor": 890.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "bounds": [
+          30,
+          291,
+          164,
+          235
+        ],
+        "anchor": 114.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "bounds": [
+          294,
+          291,
+          131,
+          236
+        ],
+        "anchor": 375.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "bounds": [
+          533,
+          293,
+          177,
+          233
+        ],
+        "anchor": 618.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "bounds": [
+          799,
+          292,
+          154,
+          235
+        ],
+        "anchor": 897.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "bounds": [
+          26,
+          551,
+          166,
+          229
+        ],
+        "anchor": 116.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "bounds": [
+          262,
+          550,
+          195,
+          230
+        ],
+        "anchor": 374.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "bounds": [
+          542,
+          537,
+          175,
+          243
+        ],
+        "anchor": 639.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "bounds": [
+          794,
+          560,
+          204,
+          222
+        ],
+        "anchor": 902.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "bounds": [
+          21,
+          807,
+          211,
+          225
+        ],
+        "anchor": 133.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "bounds": [
+          283,
+          808,
+          178,
+          224
+        ],
+        "anchor": 375.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "bounds": [
+          541,
+          800,
+          162,
+          232
+        ],
+        "anchor": 626.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "bounds": [
+          803,
+          803,
+          160,
+          230
+        ],
+        "anchor": 887.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 0,
+        "bounds": [
+          30,
+          1050,
+          152,
+          236
+        ],
+        "anchor": 119.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 1,
+        "bounds": [
+          268,
+          1055,
+          199,
+          230
+        ],
+        "anchor": 361.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 2,
+        "bounds": [
+          529,
+          1057,
+          179,
+          228
+        ],
+        "anchor": 618.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 3,
+        "bounds": [
+          799,
+          1055,
+          163,
+          232
+        ],
+        "anchor": 887.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 0,
+        "bounds": [
+          23,
+          1307,
+          169,
+          220
+        ],
+        "anchor": 110.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 1,
+        "bounds": [
+          263,
+          1312,
+          202,
+          214
+        ],
+        "anchor": 367.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 2,
+        "bounds": [
+          518,
+          1313,
+          159,
+          213
+        ],
+        "anchor": 609.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 3,
+        "bounds": [
+          735,
+          1416,
+          263,
+          112
+        ],
+        "anchor": 866.5,
+        "edgeContact": false
+      }
+    ],
+    "standingCells": 23,
+    "completeFrames": 24
+  },
+  {
+    "source": "tactical/novice-refresh-squire.png",
+    "classId": "squire",
+    "gender": "male",
+    "equipment": "training-sword",
+    "referenceHeight": 234,
+    "frames": [
+      {
+        "row": 0,
+        "column": 0,
+        "bounds": [
+          46,
+          13,
+          142,
+          234
+        ],
+        "anchor": 118.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "bounds": [
+          278,
+          13,
+          134,
+          234
+        ],
+        "anchor": 345.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "bounds": [
+          510,
+          24,
+          170,
+          223
+        ],
+        "anchor": 593.0,
+        "edgeContact": false
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "bounds": [
+          762,
+          25,
+          180,
+          222
+        ],
+        "anchor": 849.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "bounds": [
+          40,
+          271,
+          159,
+          231
+        ],
+        "anchor": 121.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "bounds": [
+          279,
+          270,
+          124,
+          232
+        ],
+        "anchor": 353.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "bounds": [
+          524,
+          271,
+          149,
+          230
+        ],
+        "anchor": 606.0,
+        "edgeContact": false
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "bounds": [
+          786,
+          272,
+          138,
+          230
+        ],
+        "anchor": 872.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "bounds": [
+          37,
+          529,
+          160,
+          230
+        ],
+        "anchor": 123.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "bounds": [
+          254,
+          530,
+          172,
+          229
+        ],
+        "anchor": 341.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "bounds": [
+          507,
+          528,
+          185,
+          230
+        ],
+        "anchor": 607.0,
+        "edgeContact": false
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "bounds": [
+          755,
+          538,
+          218,
+          220
+        ],
+        "anchor": 868.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "bounds": [
+          24,
+          789,
+          213,
+          225
+        ],
+        "anchor": 117.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "bounds": [
+          261,
+          787,
+          162,
+          228
+        ],
+        "anchor": 337.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "bounds": [
+          516,
+          785,
+          163,
+          230
+        ],
+        "anchor": 594.0,
+        "edgeContact": false
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "bounds": [
+          776,
+          780,
+          153,
+          235
+        ],
+        "anchor": 855.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 0,
+        "bounds": [
+          42,
+          1037,
+          152,
+          234
+        ],
+        "anchor": 121.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 1,
+        "bounds": [
+          246,
+          1042,
+          202,
+          229
+        ],
+        "anchor": 319.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 2,
+        "bounds": [
+          515,
+          1043,
+          164,
+          227
+        ],
+        "anchor": 602.0,
+        "edgeContact": false
+      },
+      {
+        "row": 4,
+        "column": 3,
+        "bounds": [
+          782,
+          1038,
+          152,
+          233
+        ],
+        "anchor": 859.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 0,
+        "bounds": [
+          37,
+          1295,
+          170,
+          231
+        ],
+        "anchor": 119.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 1,
+        "bounds": [
+          241,
+          1301,
+          206,
+          224
+        ],
+        "anchor": 331.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 2,
+        "bounds": [
+          516,
+          1298,
+          162,
+          227
+        ],
+        "anchor": 594.0,
+        "edgeContact": false
+      },
+      {
+        "row": 5,
+        "column": 3,
+        "bounds": [
+          722,
+          1421,
+          256,
+          101
+        ],
+        "anchor": 850.0,
+        "edgeContact": false
+      }
+    ],
+    "standingCells": 23,
+    "completeFrames": 24
+  }
+]

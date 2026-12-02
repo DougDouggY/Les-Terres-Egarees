@@ -1,3 +1,4 @@
+import { vitalityState } from "./vitality-state";
 import * as E from "../engine";
 import { contactRoster, traineeRoster } from "./contact-roster";
 import {
@@ -582,6 +583,10 @@ export function openContactPreview(
         (
           app.querySelector(`[data-combat-hp="${side}"]`) as HTMLElement
         ).style.width = `${(sample.hp[side] / 24) * 100}%`;
+        const life = app
+          .querySelector(`[data-combat-hp="${side}"]`)
+          ?.closest<HTMLElement>("[data-life-state]");
+        if (life) life.dataset.lifeState = vitalityState(sample.hp[side], 24);
       }
       app
         .querySelectorAll("[data-contact-events] li")

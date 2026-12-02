@@ -1,3 +1,4 @@
+import { vitalityState } from "./vitality-state";
 /** Presentation only: never writes engine state. New targets continue from the shown value. */
 const active = new WeakMap<Element, number>();
 export function animateValue(
@@ -39,6 +40,8 @@ export function animateHp(
   const text = root.querySelector<HTMLElement>(`#value-${CSS.escape(id)}`),
     bar = root.querySelector<HTMLElement>(`#hp-${CSS.escape(id)}`);
   if (!text || !bar) return;
+  const frame = bar.closest<HTMLElement>("[data-life-state]");
+  if (frame) frame.dataset.lifeState = vitalityState(after, max);
   const shown = Number(text.dataset.shown ?? before);
   bar.style.transition = "none";
   animateValue(text, shown, after, duration, (value) => {

@@ -10348,3 +10348,58 @@ body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
 .loot-parchment {
   padding: 16vh 15% 11vh !important;
 }
+/* Les Terres Égarées: forged frame, storm stone and a warm, legible vitality thread. */
+.duel-hp.etched-vitality {
+  position: relative;
+  flex: 1;
+  min-width: 100px;
+  height: auto !important;
+  aspect-ratio: 1400/188;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.etched-vitality .vitality-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.etched-vitality .life-channel {
+  position: absolute;
+  left: 10.4%;
+  right: 9.6%;
+  top: 32%;
+  bottom: 34%;
+  background: linear-gradient(#0b1014, #29282a);
+  clip-path: polygon(2% 0, 98% 0, 100% 50%, 98% 100%, 2% 100%, 0 50%);
+  overflow: hidden;
+}
+.duel-hp.etched-vitality .life-channel i {
+  display: block;
+  height: 100%;
+  border-radius: 0 !important;
+  background: linear-gradient(
+    180deg,
+    #f6ebcc 0%,
+    #ccbc87 29%,
+    #aa9567 72%,
+    #e5d09c 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 2px #fff9,
+    inset 0 -1px 2px #251c1699 !important;
+}
+.duel-hp.etched-vitality[data-life-state="wounded"] .life-channel i {
+  background: linear-gradient(#f3d09b, #bd8c51 55%, #e2b773) !important;
+}
+.duel-hp.etched-vitality[data-life-state="critical"] .life-channel i {
+  background: linear-gradient(#f2a28a, #a83938 55%, #db6e59) !important;
+  box-shadow: 0 0 8px #f0473044 !important;
+}
