@@ -199,7 +199,7 @@ export class IntroductionScene {
       });
     root.addEventListener("click", this.click);
     window.addEventListener("keydown", this.key);
-    this.raf = requestAnimationFrame(this.draw);
+    this.draw(performance.now());
   }
   private get config() {
     return this.options.heroes[this.options.index];
@@ -515,13 +515,6 @@ export class IntroductionScene {
         this.paint(this.recruits[j], p, entering && t < 1, !north, now, rect);
         if (entering && t >= 1) this.enter("words");
       }
-      if (!north) {
-        this.ctx.save();
-        this.ctx.scale(box.width / (32 * 32), box.height / (24 * 32));
-        this.ctx.globalAlpha = 1;
-        this.mist.draw(this.ctx, this.mistVisible, 1, now);
-        this.ctx.restore();
-      }
       this.canvas.dataset.heroX = String(this.heroPosition.x);
       this.canvas.dataset.heroFacing = facing ? "right" : "left";
       this.canvas.dataset.hostFacing = north ? "right" : "left";
@@ -530,6 +523,12 @@ export class IntroductionScene {
         .map((u) => u.classId)
         .join(",");
       this.canvas.dataset.hostX = String(this.hostPosition.x);
+    }
+    if (this.config.faction === "knight") {
+      this.ctx.save();
+      this.ctx.scale(box.width / (32 * 32), box.height / (24 * 32));
+      this.mist.draw(this.ctx, this.mistVisible, 1, now);
+      this.ctx.restore();
     }
     this.raf = requestAnimationFrame(this.draw);
   };

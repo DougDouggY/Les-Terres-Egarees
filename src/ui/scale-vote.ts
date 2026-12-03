@@ -39,15 +39,7 @@ export function renderScaleVote(
     .join("")}</div><h2>${esc(options.question)}</h2>${options.answers
     .map(
       (answer, i) =>
-        `<div class="scale-caption scale-caption-${i}"><h3>${esc(answer)}</h3>${(
-          [1, 2] as const
-        )
-          .filter((n) => !owner || n === owner)
-          .map(
-            (n) =>
-              `<button data-patrol-owner="${n}" data-patrol-choice="${i === 0 ? "travelers" : "storm"}" data-scale-choose="${i}" aria-pressed="${votes[n] === i}">${esc(options.names[n - 1])} · Choisir</button>`,
-          )
-          .join("")}</div>`,
+        `<div class="scale-caption scale-caption-${i}"><h3>${esc(answer)}</h3></div>`,
     )
     .join(
       "",
@@ -85,16 +77,6 @@ export function renderScaleVote(
   function pawn(n: 1 | 2) {
     return `<button class="scale-pawn" data-vote-player="${n}" draggable="${!owner || owner === n}" ${owner && owner !== n ? "disabled" : ""} aria-label="Socle ${n === 1 ? "loup" : "ours"} de ${esc(options.names[n - 1])}"><img draggable="false" src="${n === 1 ? wolf : bear}" alt=""><span>${esc(options.names[n - 1])}</span></button>`;
   }
-  root.querySelectorAll<HTMLElement>("[data-scale-choose]").forEach(
-    (b) =>
-      (b.onclick = (e) => {
-        e.stopPropagation();
-        options.onVote(
-          Number(b.dataset.patrolOwner) as 1 | 2,
-          Number(b.dataset.scaleChoose) as 0 | 1,
-        );
-      }),
-  );
   root.querySelector<HTMLButtonElement>("[data-patrol-confirm]")!.onclick = (
     e,
   ) => {

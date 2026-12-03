@@ -43,7 +43,43 @@ test("novices : nouveaux atlas sur carte et en combat, pas, attaque et cadre de 
         );
         const p = R.unitSpriteProfile(u),
           b = S.combatSkin(p).profile;
+        const color = E.colorForUnit(
+          { player1: "green", player2: "yellow", enemies: "pink" },
+          u,
+        );
+        const greenPixels = async (profile: any, action: string) => {
+          const clip = C.resolveClip(profile, action);
+          await R.spriteImage(clip.source).decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 160;
+          const ctx = canvas.getContext("2d")!;
+          const count = (teamColor?: typeof color) => {
+            ctx.clearRect(0, 0, 160, 160);
+            R.drawResourceFrame(
+              ctx,
+              profile,
+              action,
+              0,
+              0,
+              0,
+              160,
+              160,
+              true,
+              teamColor,
+            );
+            const pixels = ctx.getImageData(0, 0, 160, 160).data;
+            let green = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              const [r, g, b, a] = pixels.subarray(i, i + 4);
+              if (a > 200 && g > r + 20 && g > b + 10) green++;
+            }
+            return green;
+          };
+          return count(color) - count();
+        };
         return {
+          mapGreen: await greenPixels(p, "idle"),
+          combatGreen: await greenPixels(b, "attack"),
           map: C.resolveClip(p, "idle").source,
           move: C.resolveClip(b, "move").source,
           attack: C.resolveClip(b, "attack").source,
@@ -52,10 +88,12 @@ test("novices : nouveaux atlas sur carte et en combat, pas, attaque et cadre de 
       { cls },
     );
     expect(
-      Object.values(actual).every(
+      [actual.map, actual.move, actual.attack].every(
         (s) => s === `tactical/novice-refresh-${slug}.png`,
       ),
     ).toBe(true);
+    expect(actual.mapGreen).toBeGreaterThan(100);
+    expect(actual.combatGreen).toBeGreaterThan(100);
     await page.locator("[data-contact-animation]").selectOption("move");
     await page.locator("[data-contact-play-animation]").click();
     await expect(page.locator("[data-contact-canvas]")).toHaveAttribute(

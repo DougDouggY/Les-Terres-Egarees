@@ -79,7 +79,7 @@ function hsvToRgb(h: number, s: number, v: number) {
 }
 const hueDistance = (a: number, b: number) =>
   Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-/** Desaturated blue cloth on the six reviewed northern sheets; not a global palette change. */
+/** Desaturated blue cloth on selected sprite sheets; not a global palette change. */
 export const slateBlueMaterialSettings = {
   saturation: 0.12,
   edgeSaturation: 0.1,

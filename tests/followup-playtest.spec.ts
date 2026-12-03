@@ -24,6 +24,19 @@ test("solo : décor, deux socles, conflit, confirmation puis création", async (
   await page.locator("[data-lobby-next]").click();
   await page.locator("[data-lobby-confirm]").click();
   await expect(page.locator('[data-creation-step="2"]')).toBeVisible();
+  // The fog must already cover the canvas while the knight backdrop is loading.
+  await page.route("**/knight-clearing-rrr.png", () => {});
+  await page.locator('[data-action="creator-hero-ready-1"]').click();
+  const scene = page.locator('.introduction-scene[data-faction="knight"]');
+  await expect(scene).toHaveAttribute("data-intro-phase", "loading");
+  expect(
+    await scene
+      .locator("canvas.intro-actors")
+      .evaluate(
+        (canvas: HTMLCanvasElement) =>
+          canvas.getContext("2d")!.getImageData(10, 10, 1, 1).data[3],
+      ),
+  ).toBe(255);
 });
 test("balance : plateau demi-charge, équilibre, accord et validation", async ({
   page,
@@ -32,6 +45,7 @@ test("balance : plateau demi-charge, équilibre, accord et validation", async ({
   await unlockEditor(page);
   await page.locator(".test-hub > summary").click();
   await page.locator("[data-action=vote-trial]").click();
+  await expect(page.getByRole("button", { name: /· Choisir/ })).toHaveCount(0);
   await drag(page, '[data-vote-player="1"]', '[data-scale-drop="0"]');
   expect(
     await page
@@ -57,6 +71,8 @@ test("balance : plateau demi-charge, équilibre, accord et validation", async ({
   );
   await expect(page.locator("[data-patrol-confirm]")).toBeEnabled();
   await page.screenshot({ path: "/tmp/lte-vote-balance.png" });
+  await page.locator("[data-patrol-confirm]").click();
+  await expect(page.locator(".scale-vote")).toHaveCount(0);
 });
 test("butin : grandes icônes, état, échange glissé et objets abandonnés définitifs", async ({
   page,

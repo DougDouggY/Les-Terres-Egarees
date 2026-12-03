@@ -146,7 +146,9 @@ export function prepareSpriteSource(c: Clip, color?: TeamColor) {
           c.source.startsWith("tactical/combat-v4-north-refresh-") ||
           c.source.startsWith("tactical/combat-v4-knight-refresh-") ||
           c.source.startsWith("tactical/combat-v4-refinements-") ||
-          c.source === "tactical/combat-v4-pillarde-axe-v3.png",
+          c.source === "tactical/combat-v4-pillarde-axe-v3.png" ||
+          c.source === "tactical/novice-refresh-squire.png" ||
+          c.source === "tactical/novice-refresh-young-viking.png",
       );
     } catch (error) {
       console.warn(
