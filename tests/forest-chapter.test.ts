@@ -238,3 +238,21 @@ test("Matériau de l’épée : lame froide, alpha et peau hors masque préserv�
     assert.deepEqual(Array.from(pixels.slice(0, 4)), [180, 130, 75, 199]);
   }
 });
+
+test("Géraud rejoint les chevaliers au niveau médian de leur groupe", () => {
+  const s = battle("storm", true);
+  const g = s.units.find((u) => u.id === "geraud")!;
+  const k = s.units.find((u) => u.id === "p1a")!;
+  for (const u of s.units.filter((u) => u.owner === 1)) u.level = 5;
+  k.x = g.x - 1;
+  k.y = g.y;
+  s.active = 1;
+  s.common = { round: 3, index: 0, queue: [k.id, g.id] };
+  const maxHp = g.maxHp;
+  E.talkGeraud(s, k);
+  finish(s, 1);
+  assert.equal(g.level, 5);
+  assert.ok(g.maxHp >= maxHp);
+  assert.equal(g.owner, 1);
+  assert.equal(s.common.queue[1], g.id);
+});

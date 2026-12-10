@@ -6,23 +6,28 @@ import {
   WorldJourney,
   landingApproach,
   worldStops,
+  worldDistance,
   chapterRoute,
   maelysCave,
   journeyLight,
   type WorldPoint,
 } from "../data/world-journey";
-export type CampaignLeg = "c1-title" | "c2-title" | "c2-camp-arrival";
+export type CampaignLeg =
+  "c1-title" | "c2-title" | "c2-camp-arrival" | "c3-arrival";
 export function campaignRoute(leg: CampaignLeg): WorldPoint[] {
-  return leg === "c1-title"
-    ? chapterRoute(0, 1)
-    : leg === "c2-title"
-      ? [worldStops[1], { x: 0.2, y: 0.46 }, maelysCave]
-      : [maelysCave, { x: 0.25, y: 0.39 }, worldStops[2]];
+  return leg === "c3-arrival"
+    ? chapterRoute(2, 3)
+    : leg === "c1-title"
+      ? chapterRoute(0, 1)
+      : leg === "c2-title"
+        ? [worldStops[1], { x: 0.2, y: 0.46 }, maelysCave]
+        : [maelysCave, { x: 0.25, y: 0.39 }, worldStops[2]];
 }
 export async function showCampaignJourney(
   root: HTMLElement,
   leg: CampaignLeg,
   done: () => void,
+  isCurrent: () => boolean = () => true,
 ) {
   const images = await Promise.all(
     [atlas, fogArt, wolf, bear].map(
@@ -35,13 +40,26 @@ export async function showCampaignJourney(
         }),
     ),
   );
+  if (!isCurrent()) return;
   const route = campaignRoute(leg),
     j = new WorldJourney();
   j.position = { ...route[0] };
   j.trail = [...landingApproach, ...chapterRoute(0, 1)];
   if (leg === "c1-title") j.trail = [...landingApproach];
   if (leg === "c2-camp-arrival") j.trail.push(...campaignRoute("c2-title"));
+  if (leg === "c3-arrival")
+    j.trail.push(
+      ...campaignRoute("c2-title"),
+      ...campaignRoute("c2-camp-arrival"),
+    );
   j.followPath(route.slice(1));
+  const routeLength = route
+    .slice(1)
+    .reduce(
+      (total, point, index) => total + worldDistance(route[index], point),
+      0,
+    );
+  let travelled = 0;
   root.innerHTML =
     '<main class="campaign-journey"><canvas aria-label="Voyage sur la carte du monde"></canvas><footer><p>Le groupe poursuit sa route…</p><button data-world-continue disabled>Continuer</button></footer><button data-world-fog>Brume</button></main>';
   const page = root.querySelector<HTMLElement>(".campaign-journey")!,
@@ -63,7 +81,9 @@ export async function showCampaignJourney(
     if (!page.isConnected) return;
     const dt = (now - last) / 1000;
     last = now;
+    const previous = { ...j.position };
     j.update(dt, 0.65);
+    travelled += worldDistance(previous, j.position);
     const dpr = Math.min(2, devicePixelRatio);
     const w = innerWidth,
       h = innerHeight;
@@ -103,7 +123,16 @@ export async function showCampaignJourney(
       }
       ctx.drawImage(mask, ox, oy, iw * scale, ih * scale);
     }
-    const light = journeyLight(leg === "c1-title" ? 22 : 10);
+    const hour =
+      leg === "c3-arrival"
+        ? j.moving
+          ? 22 + 14 * Math.min(1, travelled / routeLength)
+          : 36
+        : leg === "c1-title"
+          ? 22
+          : 10;
+    if (leg === "c3-arrival") page.dataset.hour = String(Math.floor(hour % 24));
+    const light = journeyLight(hour);
     ctx.fillStyle = `rgba(5,15,37,${light.night * 0.45})`;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 2; i++) {
@@ -125,7 +154,9 @@ export async function showCampaignJourney(
           ? "Le refuge de Maëlys est proche."
           : leg === "c2-camp-arrival"
             ? "Le camp du Royaume se dessine devant vous."
-            : "Une rencontre interrompt votre marche.";
+            : leg === "c3-arrival"
+              ? "Midi · Le château oublié est devant vous."
+              : "Une rencontre interrompt votre marche.";
     }
     raf = requestAnimationFrame(tick);
   };

@@ -247,7 +247,7 @@ export function validateAlliancePostlude(s: Campaign) {
   const p = s.alliancePostlude;
   if (!p) return;
   if (
-    s.campBattle?.stage !== "complete" ||
+    (s.chapter3?.camp ?? s.campBattle)?.stage !== "complete" ||
     !["recruit", "standards", "name", "departure", "complete"].includes(
       p.stage,
     ) ||

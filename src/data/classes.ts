@@ -483,7 +483,7 @@ export const weaponTriangles: WeaponCategory[][] = [
 /** Explicitly provisional values for exercising the systems; none are final balance. */
 export const tuning = {
   provisional: true,
-  healingXp: 25,
+  healingXp: 12,
   triangle: rules.triangle,
   effectiveDamage: rules.effectiveDamage,
   parry: rules.parry,

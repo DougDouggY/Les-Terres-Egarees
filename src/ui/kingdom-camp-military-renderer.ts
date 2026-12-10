@@ -13,7 +13,14 @@ export class MilitaryCampRenderer {
     private houses: HTMLImageElement,
     private burnedHouses: HTMLImageElement,
   ) {}
-  layer(visited: ReadonlySet<string> = new Set()) {
+  layer(
+    visited: ReadonlySet<string> = new Set(),
+    ground?: (
+      ctx: CanvasRenderingContext2D,
+      texture: (index: number) => HTMLCanvasElement,
+    ) => void,
+    groundCells = this.scene.groundCells,
+  ) {
     const s = this.scene,
       out = document.createElement("canvas");
     out.width = s.width * 64;
@@ -44,51 +51,59 @@ export class MilitaryCampRenderer {
         }
       return a;
     };
-    c.fillStyle = c.createPattern(texture(0), "repeat")!;
-    c.fillRect(0, 0, out.width, out.height);
-    const paths = document.createElement("canvas");
-    paths.width = out.width;
-    paths.height = out.height;
-    const pc = paths.getContext("2d")!;
-    pc.fillStyle = pc.createPattern(texture(2), "repeat")!;
-    pc.fillRect(0, 0, paths.width, paths.height);
-    pc.globalCompositeOperation = "destination-in";
-    pc.drawImage(campRoadMask(s.groundCells, s.width, s.height), 0, 0);
-    c.drawImage(paths, 0, 0);
-    // Shared grass/earth materials make a bank rather than an abrupt water square.
-    const waterCells = s.groundCells.map((cell) => ({
-      ...cell,
-      terrain: (cell.terrain === "water" ? "road" : "grass") as
-        "road" | "grass",
-    }));
-    const waterMask = campRoadMask(waterCells, s.width, s.height);
-    const bank = document.createElement("canvas");
-    bank.width = out.width;
-    bank.height = out.height;
-    const bc = bank.getContext("2d")!;
-    bc.fillStyle = bc.createPattern(texture(2), "repeat")!;
-    bc.fillRect(0, 0, bank.width, bank.height);
-    bc.globalCompositeOperation = "destination-in";
-    bc.filter = "blur(6px)";
-    bc.drawImage(waterMask, 0, 0);
-    c.drawImage(bank, 0, 0);
-    const maskContext = waterMask.getContext("2d")!,
-      alpha = maskContext.getImageData(0, 0, waterMask.width, waterMask.height);
-    for (let i = 3; i < alpha.data.length; i += 4)
-      alpha.data[i] = Math.max(
-        0,
-        Math.min(255, ((alpha.data[i] - 80) * 255) / 175),
-      );
-    maskContext.putImageData(alpha, 0, 0);
-    const water = document.createElement("canvas");
-    water.width = out.width;
-    water.height = out.height;
-    const wc = water.getContext("2d")!;
-    wc.fillStyle = wc.createPattern(texture(4), "repeat")!;
-    wc.fillRect(0, 0, water.width, water.height);
-    wc.globalCompositeOperation = "destination-in";
-    wc.drawImage(waterMask, 0, 0);
-    c.drawImage(water, 0, 0);
+    if (ground) ground(c, texture);
+    else {
+      c.fillStyle = c.createPattern(texture(0), "repeat")!;
+      c.fillRect(0, 0, out.width, out.height);
+      const paths = document.createElement("canvas");
+      paths.width = out.width;
+      paths.height = out.height;
+      const pc = paths.getContext("2d")!;
+      pc.fillStyle = pc.createPattern(texture(2), "repeat")!;
+      pc.fillRect(0, 0, paths.width, paths.height);
+      pc.globalCompositeOperation = "destination-in";
+      pc.drawImage(campRoadMask(groundCells, s.width, s.height), 0, 0);
+      c.drawImage(paths, 0, 0);
+      // Shared grass/earth materials make a bank rather than an abrupt water square.
+      const waterCells = groundCells.map((cell) => ({
+        ...cell,
+        terrain: (cell.terrain === "water" ? "road" : "grass") as
+          "road" | "grass",
+      }));
+      const waterMask = campRoadMask(waterCells, s.width, s.height);
+      const bank = document.createElement("canvas");
+      bank.width = out.width;
+      bank.height = out.height;
+      const bc = bank.getContext("2d")!;
+      bc.fillStyle = bc.createPattern(texture(2), "repeat")!;
+      bc.fillRect(0, 0, bank.width, bank.height);
+      bc.globalCompositeOperation = "destination-in";
+      bc.filter = "blur(6px)";
+      bc.drawImage(waterMask, 0, 0);
+      c.drawImage(bank, 0, 0);
+      const maskContext = waterMask.getContext("2d")!,
+        alpha = maskContext.getImageData(
+          0,
+          0,
+          waterMask.width,
+          waterMask.height,
+        );
+      for (let i = 3; i < alpha.data.length; i += 4)
+        alpha.data[i] = Math.max(
+          0,
+          Math.min(255, ((alpha.data[i] - 80) * 255) / 175),
+        );
+      maskContext.putImageData(alpha, 0, 0);
+      const water = document.createElement("canvas");
+      water.width = out.width;
+      water.height = out.height;
+      const wc = water.getContext("2d")!;
+      wc.fillStyle = wc.createPattern(texture(4), "repeat")!;
+      wc.fillRect(0, 0, water.width, water.height);
+      wc.globalCompositeOperation = "destination-in";
+      wc.drawImage(waterMask, 0, 0);
+      c.drawImage(water, 0, 0);
+    }
     c.drawImage(campLowWalls(s, this.stone, this.architecture), 0, 0);
     // Whole building illustrations, not scaled-down rooms or repeated roof tiles.
     for (const b of s.buildings) {

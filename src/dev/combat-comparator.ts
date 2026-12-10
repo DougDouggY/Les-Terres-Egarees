@@ -1,4 +1,5 @@
 import "./tools.css";
+import "./combat-comparator.css";
 import { capabilityFixture } from "./capability-fixture";
 import * as E from "../engine";
 import { createSandbox, trainingUnit } from "../game/sandbox";

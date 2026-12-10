@@ -70,8 +70,10 @@ Autre possibilité sur une machine connectée au compte : `npx wrangler login`, 
 
 ## Sécurité et limites
 
-Deux places sont attribuées par le serveur. Chaque socket est lié à son membre et à son salon ; les messages sont bornés et limités en fréquence. Le code est destiné à un salon privé entre partenaires de confiance.
+Deux places sont attribuées par le serveur. Pour reprendre une place, utilisez le même navigateur et le même profil. Le navigateur conserve un justificatif privé, dont le relais n’enregistre qu’une empreinte. Le code à quatre lettres permet de rejoindre une place libre, jamais de reprendre une place réservée. Si les deux joueurs sont absents, une réservation peut expirer après 24 heures sans renouvellement.
 
-Le Worker relaie les messages ; l’hôte continue d’ordonner les états et les tours. La campagne et les sauvegardes restent dans les navigateurs. La migration de l’hôte et la reprise automatique après déconnexion ne sont pas disponibles.
+En cas de coupure, laissez la page ouverte ou rouvrez le jeu sur la même adresse. L’hôte reprend le dernier état officiel enregistré dans son navigateur. L’invité récupère cet état de l’hôte et peut le redemander via **Échap → Resynchroniser la partie**. Seules les actions validées et reçues sont garanties après une fermeture. Une animation ou une décision en cours peut être à rejouer.
 
-Le nom de projet et l’adresse ont été relevés sur les captures fournies. L’environnement de développement ne possède pas de connexion authentifiée au compte Cloudflare et son proxy refuse l’accès direct à ce domaine `workers.dev`. Les tests locaux et le paquet déployable sont vérifiés ; l’accès public doit donc aussi être contrôlé depuis le navigateur du propriétaire.
+Si la reprise échoue, l’hôte peut choisir **Coop → Héberger → Charger une partie coop** et ouvrir l’une des sauvegardes **Automatique** dans un nouveau salon. Les trois derniers états stables par session sont conservés dans le navigateur, séparément des sauvegardes manuelles. Les deux joueurs doivent utiliser la même version. Après une mise à jour, actualisez les deux jeux entre les parties. La campagne et les sauvegardes restent dans les navigateurs de l’hôte et de l’invité. Le relais ne transfère pas automatiquement le rôle de l’hôte.
+
+En cas de bug, ouvrez **Échap → Exporter un rapport de diagnostic**. Le rapport contient l’état de la partie, le dernier état sauvegardé et les événements de la session. Il peut contenir les noms que vous avez donnés aux joueurs ou aux personnages. Il ne contient pas les justificatifs privés des places.

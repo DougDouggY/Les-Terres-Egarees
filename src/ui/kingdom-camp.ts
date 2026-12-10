@@ -1,3 +1,4 @@
+import { paintCampAutotiling } from "../rendering/camp-autotiling";
 import { villageTileset as campTileset } from "../data/village-tileset";
 import {
   activateMap,
@@ -24,11 +25,15 @@ import { CampTerrainRenderer } from "./kingdom-camp-renderer";
 import "./kingdom-camp.css";
 
 type CampVersion = "original" | "military";
-export function openKingdomCamp(host: HTMLElement, back: () => void) {
+export function openKingdomCamp(
+  host: HTMLElement,
+  back: () => void,
+  comparison = false,
+) {
   let cleanup: (() => void) | undefined;
   const switchVersion = (version: CampVersion) => {
     cleanup?.();
-    cleanup = mountCamp(host, back, version, switchVersion);
+    cleanup = mountCamp(host, back, version, switchVersion, comparison);
   };
   switchVersion("military");
   return () => cleanup?.();
@@ -38,6 +43,7 @@ function mountCamp(
   back: () => void,
   version: CampVersion,
   switchVersion: (version: CampVersion) => void,
+  comparison: boolean,
 ) {
   const previous = currentMapId;
   if (version === "original") activateMap("kingdom-camp");
@@ -62,7 +68,7 @@ function mountCamp(
   let route = gridPath(CAMP_W, CAMP_H, start, selected, (k) =>
     map[k].walk ? map[k].cost : null,
   );
-  host.innerHTML = `<main class="camp-preview"><header><div><small>CHAPITRE II · TERRAIN</small><h1>Le petit campement</h1></div><button data-camp-back>Retour</button></header><nav aria-label="Affichage de la carte"><button data-camp-fit>Vue entière</button><button data-camp-village>Voir les bâtiments</button><button data-camp-zoom="-" aria-label="Dézoomer">−</button><output data-camp-scale></output><button data-camp-zoom="+" aria-label="Zoomer">+</button><label><input type="checkbox" data-camp-grid checked> Grille</label><button data-camp-door hidden>Ouvrir la porte</button></nav><section class="camp-scroll"><canvas data-camp-canvas tabindex="0" aria-label="Carte du chapitre 2. Glissez pour déplacer la vue ; molette ou pincement pour zoomer."></canvas></section><footer><p data-camp-status role="status"></p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher une case : numéro et passage</p></footer></main>`;
+  host.innerHTML = `<main class="camp-preview"><header><div><small>CHAPITRE II · TERRAIN</small><h1>${comparison ? "Chapitre 2 — Comparatif Autotiling" : "Le petit campement"}</h1></div><button data-camp-back>Retour</button></header><nav aria-label="Affichage de la carte"><button data-camp-fit>Vue entière</button><button data-camp-village>Voir les bâtiments</button><button data-camp-zoom="-" aria-label="Dézoomer">−</button><output data-camp-scale></output><button data-camp-zoom="+" aria-label="Zoomer">+</button><label><input type="checkbox" data-camp-grid checked> Grille</label>${comparison ? '<button data-camp-mode aria-pressed="false" aria-keyshortcuts="T">Autotiling (T)</button><output data-camp-mode-status aria-live="polite">Classique</output><label>Pinceau <select data-camp-brush><option value="">Déplacer la carte</option><option value="road">Chemin</option><option value="grass">Herbe</option><option value="water">Eau</option></select></label><button data-camp-reset disabled>Restaurer la carte</button>' : ""}<button data-camp-door hidden>Ouvrir la porte</button></nav><section class="camp-scroll"><canvas data-camp-canvas tabindex="0" aria-label="Carte du chapitre 2. Glissez pour déplacer la vue ; molette ou pincement pour zoomer."></canvas></section><footer><p data-camp-status role="status"></p><p>Glisser : déplacer · Molette / pincer : zoomer · Toucher une case : numéro et passage</p></footer></main>`;
   const canvas = host.querySelector<HTMLCanvasElement>("[data-camp-canvas]")!,
     ctx = canvas.getContext("2d")!;
   const viewport = host.querySelector<HTMLElement>(".camp-scroll")!,
@@ -101,11 +107,95 @@ function mountCamp(
         burnedHouses,
       )
     : null;
-  const drawLayer = () =>
-    militaryRenderer
-      ? militaryRenderer.layer(visited)
-      : renderer.layer("regional", ["north", "knight"], opened);
   let layer: HTMLCanvasElement | null = null;
+  let autotiling = false;
+  const edited = new Map<number, "grass" | "road" | "water">();
+  const layers = new Map<boolean, HTMLCanvasElement>();
+  const drawLayer = (mode = autotiling) => {
+    if (!militaryRenderer || !proposed)
+      return renderer.layer("regional", ["north", "knight"], opened);
+    const existing = comparison && layers.get(mode);
+    if (existing) return existing;
+    const cells = edited.size
+      ? proposed.groundCells.map((cell, index) => {
+          const terrain = edited.get(index);
+          return terrain ? { ...cell, terrain } : cell;
+        })
+      : proposed.groundCells;
+    const result = militaryRenderer.layer(
+      visited,
+      mode
+        ? (ctx, texture) =>
+            paintCampAutotiling(ctx, cells, CAMP_W, CAMP_H, texture)
+        : undefined,
+      cells,
+    );
+    if (comparison) layers.set(mode, result);
+    return result;
+  };
+  const brush = host.querySelector<HTMLSelectElement>("[data-camp-brush]");
+  const modeButton = host.querySelector<HTMLButtonElement>("[data-camp-mode]");
+  const reset = host.querySelector<HTMLButtonElement>("[data-camp-reset]");
+  let brushFrame = 0;
+  let brushPointer: number | undefined;
+  let brushFrom: { x: number; y: number } | undefined;
+  const invalidateGround = () => {
+    layers.clear();
+    if (brushFrame) return;
+    brushFrame = requestAnimationFrame(() => {
+      brushFrame = 0;
+      if (disposed || !layer) return;
+      layer = drawLayer();
+      paint();
+    });
+  };
+  function toggleMode() {
+    if (!layer) return;
+    autotiling = !autotiling;
+    modeButton!.setAttribute("aria-pressed", String(autotiling));
+    host.querySelector("[data-camp-mode-status]")!.textContent = autotiling
+      ? "Autotiling"
+      : "Classique";
+    layer = drawLayer();
+    paint();
+  }
+  if (modeButton) modeButton.onclick = toggleMode;
+  if (reset)
+    reset.onclick = () => {
+      edited.clear();
+      invalidateGround();
+    };
+  if (brush)
+    brush.onchange = () => {
+      canvas.classList.toggle("camp-brushing", !!brush.value);
+    };
+  function paintBrush(p: { x: number; y: number }) {
+    const location = world(p);
+    const to = {
+      x: Math.floor(location.x / 32),
+      y: Math.floor(location.y / 32),
+    };
+    if (to.x < 0 || to.y < 0 || to.x >= CAMP_W || to.y >= CAMP_H) {
+      brushFrom = undefined;
+      return;
+    }
+    const from = brushFrom ?? to;
+    const steps = Math.max(1, Math.abs(to.x - from.x), Math.abs(to.y - from.y));
+    const terrain = brush!.value as "grass" | "road" | "water";
+    let dirty = false;
+    for (let i = 0; i <= steps; i++) {
+      const x = Math.round(from.x + ((to.x - from.x) * i) / steps);
+      const y = Math.round(from.y + ((to.y - from.y) * i) / steps);
+      const index = y * CAMP_W + x;
+      const original = proposed!.groundCells[index].terrain;
+      if ((edited.get(index) ?? original) === terrain) continue;
+      if (terrain === original) edited.delete(index);
+      else edited.set(index, terrain);
+      dirty = true;
+    }
+    brushFrom = to;
+    if (dirty) invalidateGround();
+  }
   const opened = new Set<string>();
   const visited = new Set<string>();
   const doorButton = host.querySelector<HTMLButtonElement>("[data-camp-door]")!;
@@ -194,6 +284,12 @@ function mountCamp(
           : "Ouvrir la porte";
     doorButton.disabled =
       !!proposed && (!route || (!!house && visited.has(house.id)));
+    if (comparison) {
+      canvas.dataset.groundMode = autotiling ? "autotiling" : "classic";
+      canvas.dataset.editedTiles = String(edited.size);
+      reset!.disabled = !edited.size;
+      doorButton.hidden = true;
+    }
     canvas.dataset.visitedBuildings = String(visited.size);
     canvas.dataset.openHouses = String(opened.size);
     canvas.dataset.buildingCount = String(campBuildings.length);
@@ -340,6 +436,13 @@ function mountCamp(
     dragDistance = 0;
   canvas.onpointerdown = (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (brush?.value && layer) {
+      if (brushPointer !== undefined) return;
+      brushPointer = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+      paintBrush(local(e));
+      return;
+    }
     if (!pointers.size) {
       moved = false;
       dragDistance = 0;
@@ -349,6 +452,10 @@ function mountCamp(
     if (pointers.size > 1) moved = true;
   };
   canvas.onpointermove = (e) => {
+    if (brushPointer === e.pointerId) {
+      if (brush?.value) paintBrush(local(e));
+      return;
+    }
     const p = local(e),
       old = pointers.get(e.pointerId);
     if (!old) {
@@ -397,13 +504,21 @@ function mountCamp(
       paint();
     }
   };
+  const finishBrush = (id: number) => {
+    if (brushPointer !== id) return false;
+    brushPointer = undefined;
+    brushFrom = undefined;
+    return true;
+  };
   canvas.onpointerup = (e) => {
+    if (finishBrush(e.pointerId)) return;
     if (!pointers.has(e.pointerId)) return;
     const tap = !moved && pointers.size === 1;
     pointers.delete(e.pointerId);
     if (tap) select(local(e));
   };
   canvas.onpointercancel = (e) => {
+    if (finishBrush(e.pointerId)) return;
     pointers.delete(e.pointerId);
     moved = true;
   };
@@ -423,6 +538,22 @@ function mountCamp(
     paint();
   };
   canvas.addEventListener("keydown", key);
+  const shortcut = (event: KeyboardEvent) => {
+    if (
+      event.key.toLowerCase() !== "t" ||
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      (event.target as HTMLElement)?.closest(
+        "input,textarea,select,[contenteditable=true]",
+      )
+    )
+      return;
+    event.preventDefault();
+    toggleMode();
+  };
+  if (comparison) window.addEventListener("keydown", shortcut);
   const observer = new ResizeObserver(paint);
   observer.observe(viewport);
   paint();
@@ -437,6 +568,7 @@ function mountCamp(
     .then(() => {
       if (disposed) return;
       layer = drawLayer();
+      if (comparison) drawLayer(true);
       if (proposed) {
         zoom = fitZoom();
         camera.x = CAMP_W * 16;
@@ -454,6 +586,8 @@ function mountCamp(
   return () => {
     if (disposed) return;
     disposed = true;
+    cancelAnimationFrame(brushFrame);
+    if (comparison) window.removeEventListener("keydown", shortcut);
     observer.disconnect();
     pointers.clear();
     if (!proposed) activateMap(previous);

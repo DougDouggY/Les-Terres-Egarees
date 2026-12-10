@@ -1,3 +1,9 @@
+import {
+  forgetSeat,
+  gameBuild,
+  rememberSeat,
+  type RecoverySeat,
+} from "./recovery";
 import { PeerLiveness } from "./peer-liveness";
 import { configuredRelayAddress } from "./relay-settings";
 export type RoomMessage = { kind: string; [key: string]: unknown };
@@ -10,7 +16,12 @@ type Envelope = {
 };
 /** Cloudflare WebSocket relay across PCs, or a same-origin local connection when no relay is configured. */
 export class CoopRoom {
-  readonly member = crypto.randomUUID();
+  readonly member: string;
+  private token: string;
+  private relay = "";
+  private retry?: ReturnType<typeof setTimeout>;
+  private relayReady = false;
+  private waiting = false;
   readonly code: string;
   private channel?: BroadcastChannel;
   private socket?: WebSocket;
@@ -24,7 +35,10 @@ export class CoopRoom {
     code: string | undefined,
     private onMessage: (m: RoomMessage) => void,
     private onStatus: (s: string, connected: boolean) => void,
+    private recovery?: RecoverySeat,
   ) {
+    this.member = recovery?.member ?? crypto.randomUUID();
+    this.token = recovery?.token ?? crypto.randomUUID();
     this.code = code
       ? code.toUpperCase().replace(/[^A-Z0-9]/g, "")
       : Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
@@ -41,63 +55,12 @@ export class CoopRoom {
       this.host ? "Création du salon…" : "Recherche du salon…",
       false,
     );
-    const relay = await configuredRelayAddress();
+    this.relay = this.recovery?.relay ?? (await configuredRelayAddress());
     if (this.closed) return;
-    if (relay) {
-      try {
-        const url = new URL(relay);
-        url.protocol =
-          url.protocol.startsWith("https") || url.protocol === "wss:"
-            ? "wss:"
-            : "ws:";
-        url.pathname = url.pathname.replace(/\/$/, "") + `/rooms/${this.code}`;
-        url.searchParams.set("role", this.host ? "host" : "guest");
-        url.searchParams.set("member", this.member);
-        this.socket = new WebSocket(url);
-        this.socket.onmessage = (e) => {
-          try {
-            const m = JSON.parse(String(e.data));
-            if (m.kind === "relay-ready") {
-              if (m.owner !== (this.host ? 1 : 2)) {
-                this.lost("Place de joueur invalide.");
-                return;
-              }
-              if (this.host)
-                this.onStatus(
-                  "Salon Cloudflare ouvert · En attente du joueur 2…",
-                  false,
-                );
-              else
-                this.socket!.send(
-                  JSON.stringify(this.envelope({ kind: "hello" })),
-                );
-            } else if (m.kind === "relay-pong") {
-              if (m.peerPresent === true) this.liveness.observe();
-            } else if (m.kind === "relay-error") this.lost(String(m.message));
-            else if (m.kind === "relay-left")
-              this.lost(
-                "La connexion avec votre partenaire a été interrompue. La partie est en pause.",
-              );
-            else this.receive(m, "relay");
-          } catch {
-            this.lost("Le serveur de connexion a envoyé un message invalide.");
-          }
-        };
-        this.socket.onerror = () =>
-          this.lost(
-            "Serveur Cloudflare inaccessible. Vérifiez son adresse et votre connexion.",
-          );
-        this.socket.onclose = (e) => {
-          if (!this.closed)
-            this.lost(
-              e.reason ||
-                "Connexion au serveur interrompue. La partie est en pause.",
-            );
-        };
-      } catch {
-        this.lost("Adresse du serveur Cloudflare invalide.");
-        return;
-      }
+    if (this.relay) {
+      window.addEventListener("offline", this.offline);
+      window.addEventListener("online", this.online);
+      this.connectRelay();
     } else {
       if (typeof BroadcastChannel === "undefined") {
         this.lost(
@@ -114,7 +77,9 @@ export class CoopRoom {
         false,
       );
       if (!this.host)
-        this.channel.postMessage(this.envelope({ kind: "hello" }));
+        this.channel.postMessage(
+          this.envelope({ kind: "hello", build: gameBuild }),
+        );
     }
     document.addEventListener("visibilitychange", this.visibilityChanged);
     this.timer = setInterval(() => {
@@ -126,18 +91,118 @@ export class CoopRoom {
             Date.now(),
             document.visibilityState === "hidden",
           ) === "lost"
-        )
-          this.lost("Votre partenaire ne répond plus. La partie est en pause.");
+        ) {
+          if (this.relay) this.socket?.close();
+          else
+            this.lost(
+              "Votre partenaire ne répond plus. La partie est en pause.",
+            );
+        }
       } else if (!this.host && this.channel)
-        this.channel.postMessage(this.envelope({ kind: "hello" }));
+        this.channel.postMessage(
+          this.envelope({ kind: "hello", build: gameBuild }),
+        );
     }, 2000);
+  }
+  private offline = () => {
+    this.waitForPeer();
+    this.socket?.close();
+  };
+  private online = () => {
+    if (this.socket && this.socket.readyState < WebSocket.CLOSED) return;
+    clearTimeout(this.retry);
+    this.connectRelay();
+  };
+  private connectRelay() {
+    if (this.closed || !navigator.onLine) return;
+    try {
+      const url = new URL(this.relay);
+      url.protocol = ["https:", "wss:"].includes(url.protocol) ? "wss:" : "ws:";
+      url.pathname = url.pathname.replace(/\/$/, "") + `/rooms/${this.code}`;
+      url.searchParams.set("role", this.host ? "host" : "guest");
+      url.searchParams.set("member", this.member);
+      url.searchParams.set("build", gameBuild);
+      const socket = new WebSocket(url, ["lte-coop", `lte-seat-${this.token}`]);
+      this.socket = socket;
+      socket.onmessage = (e) => {
+        if (this.closed || socket !== this.socket) return;
+        try {
+          const m = JSON.parse(String(e.data));
+          if (m.kind === "relay-ready") {
+            if (m.owner !== (this.host ? 1 : 2)) {
+              this.lost("Place de joueur invalide.");
+              return;
+            }
+            this.relayReady = true;
+            rememberSeat({
+              code: this.code,
+              owner: m.owner,
+              member: this.member,
+              token: this.token,
+              build: gameBuild,
+              relay: this.relay,
+            });
+            if (this.host)
+              this.onStatus(
+                "Salon Cloudflare ouvert · En attente du joueur 2…",
+                false,
+              );
+            else this.hello();
+          } else if (m.kind === "relay-peer-ready" && !this.host) {
+            this.hello();
+          } else if (m.kind === "relay-pong") {
+            if (m.peerPresent === true) this.liveness.observe();
+            else if (this.connected) this.waitForPeer();
+          } else if (m.kind === "relay-error") {
+            if (
+              !this.host &&
+              (this.recovery || this.waiting) &&
+              String(m.message).startsWith("Hôte absent")
+            )
+              return;
+            this.lost(String(m.message));
+          } else if (m.kind === "relay-left") this.waitForPeer();
+          else this.receive(m, "relay");
+        } catch {
+          this.lost("Le serveur de connexion a envoyé un message invalide.");
+        }
+      };
+      socket.onclose = (e) => {
+        if (this.closed || socket !== this.socket) return;
+        this.relayReady = false;
+        if (e.code === 4001) {
+          this.lost("Cette place a été reprise dans un autre onglet.");
+          return;
+        }
+        this.waitForPeer();
+        this.retry = setTimeout(() => this.connectRelay(), 2000);
+      };
+    } catch {
+      this.lost("Adresse du serveur Cloudflare invalide.");
+    }
+  }
+  private hello() {
+    if (this.relayReady && this.socket?.readyState === WebSocket.OPEN)
+      this.socket.send(
+        JSON.stringify(this.envelope({ kind: "hello", build: gameBuild })),
+      );
+  }
+  private waitForPeer() {
+    this.route = undefined;
+    this.waiting = true;
+    this.onStatus(
+      "Connexion interrompue. Partie en pause, en attente de reconnexion…",
+      false,
+    );
   }
   private visibilityChanged = () => {
     if (this.closed || document.visibilityState !== "visible") return;
     this.liveness.resume();
     if (this.connected) this.send({ kind: "ping", relayHeartbeat: true });
     else if (!this.host && this.channel)
-      this.channel.postMessage(this.envelope({ kind: "hello" }));
+      this.channel.postMessage(
+        this.envelope({ kind: "hello", build: gameBuild }),
+      );
   };
   private envelope(message: RoomMessage): Envelope {
     return {
@@ -161,14 +226,32 @@ export class CoopRoom {
     )
       return;
     if (this.partner && this.partner !== e.sender) return;
+    const handshake = e.message.kind === (this.host ? "hello" : "accepted");
+    if (!this.route && !handshake) return;
+    if (handshake && e.message.build !== gameBuild) {
+      if (this.host && route === "local") {
+        this.channel?.postMessage({
+          ...this.envelope({ kind: "accepted", build: gameBuild }),
+          target: e.sender,
+        });
+      } else {
+        this.onStatus(
+          "Versions différentes : actualisez les deux jeux avant de reprendre.",
+          false,
+        );
+        this.close("version");
+      }
+      return;
+    }
     if (this.route && this.route !== route) return;
     if (!this.partner && e.message.kind !== (this.host ? "hello" : "accepted"))
       return;
     this.partner = e.sender;
     this.route = route;
+    this.waiting = false;
     this.liveness.observe();
     if (e.message.kind === "hello" && this.host) {
-      this.send({ kind: "accepted" });
+      this.send({ kind: "accepted", build: gameBuild });
       this.onStatus(
         `Joueur 2 connecté · ${route === "local" ? "deux onglets" : "Cloudflare"}`,
         true,
@@ -180,7 +263,7 @@ export class CoopRoom {
         true,
       );
       this.onMessage({ kind: "connected" });
-    } else if (e.message.kind === "bye")
+    } else if (e.message.kind === "bye") {
       this.lost(
         e.message.reason === "version"
           ? "Versions différentes : actualisez les deux jeux."
@@ -188,11 +271,15 @@ export class CoopRoom {
             ? "La synchronisation du partenaire a été interrompue. La partie est en pause."
             : "Votre partenaire a quitté le salon. La partie est en pause.",
       );
-    else if (e.message.kind === "ping") this.send({ kind: "pong" });
+    } else if (e.message.kind === "ping") this.send({ kind: "pong" });
     else if (e.message.kind !== "pong") this.onMessage(e.message);
   }
   send(message: RoomMessage) {
-    if (this.route === "relay" && this.socket?.readyState === WebSocket.OPEN)
+    if (
+      this.relayReady &&
+      this.socket?.readyState === WebSocket.OPEN &&
+      (this.route === "relay" || message.relayHeartbeat === true)
+    )
       this.socket.send(JSON.stringify(this.envelope(message)));
     else if (this.route === "local")
       this.channel?.postMessage(this.envelope(message));
@@ -206,12 +293,20 @@ export class CoopRoom {
     this.closed = true;
     this.route = undefined;
     clearInterval(this.timer);
+    clearTimeout(this.retry);
     document.removeEventListener("visibilitychange", this.visibilityChanged);
+    window.removeEventListener("offline", this.offline);
+    window.removeEventListener("online", this.online);
     this.channel?.close();
     this.socket?.close();
   }
+  suspend() {
+    if (!this.relay) this.send({ kind: "bye", reason: "left" });
+    this.dispose();
+  }
   close(reason: "left" | "version" | "sync-error" = "left") {
     this.send({ kind: "bye", reason });
+    if (reason === "left") forgetSeat(this.member);
     this.dispose();
   }
 }

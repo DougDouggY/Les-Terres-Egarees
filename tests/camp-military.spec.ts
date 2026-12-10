@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { unlockEditor } from "./editor-navigation";
 for (const mobile of [false, true])
   test(`camp II militaire : comparaison, visites et caméra ${mobile ? "mobile" : "ordinateur"}`, async ({
     page,
@@ -390,4 +392,74 @@ test("portraits du Royaume : visière opaque et nouveaux officiers sur fond tran
     expect(o.outside).toBe(0);
     expect(o.body).toBeGreaterThanOrEqual(250);
   }
+});
+
+test("Comparatif Autotiling : même carte, même vue et pinceau isolé", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 1000 });
+  await page.goto("/");
+  await page.addStyleTag({ content: ".camp-scroll { height: 760px }" });
+  await page.evaluate(() => localStorage.setItem("lte-save", "camp-conservé"));
+  await unlockEditor(page);
+  const open = async (action: string) => {
+    await page.locator(".test-hub > summary").click();
+    await page.locator(`[data-action="${action}"]`).click();
+    await expect(canvas).toHaveAttribute("data-ready", "true");
+  };
+  const canvas = page.locator("[data-camp-canvas]");
+  const pixels = async () => {
+    const png = await canvas.evaluate((el: HTMLCanvasElement) =>
+      el.toDataURL(),
+    );
+    return createHash("sha256").update(png).digest("hex");
+  };
+  await open("kingdom-camp");
+  const original = await pixels();
+  await page.locator("[data-camp-back]").click();
+  await open("camp-autotiling");
+  expect(await pixels()).toBe(original);
+  await page.getByRole("button", { name: "Zoomer", exact: true }).click();
+  await canvas.press("ArrowRight");
+  await page.getByLabel("Grille", { exact: true }).uncheck();
+  const view = () =>
+    canvas.evaluate(({ dataset: d }) => [
+      d.cameraX,
+      d.cameraY,
+      d.zoom,
+      d.grid,
+      d.buildingCount,
+    ]);
+  const before = await view();
+  const classic = await pixels();
+  await page.locator("[data-camp-mode]").click();
+  await expect(canvas).toHaveAttribute("data-ground-mode", "autotiling");
+  expect(await view()).toEqual(before);
+  const auto = await pixels();
+  expect(auto).not.toBe(classic);
+  await canvas.press("T");
+  expect(await pixels()).toBe(classic);
+  await canvas.press("T");
+  expect(await pixels()).toBe(auto);
+
+  await page.getByLabel("Pinceau").selectOption("water");
+  const bounds = (await canvas.boundingBox())!;
+  const center = {
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height / 2,
+  };
+  await page.mouse.move(center.x - 75, center.y - 75);
+  await page.mouse.down();
+  await page.mouse.move(center.x + 75, center.y + 75);
+  await page.mouse.up();
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-edited-tiles")))
+    .toBeGreaterThan(1);
+  expect(await pixels()).not.toBe(auto);
+  await page.getByRole("button", { name: "Restaurer la carte" }).click();
+  await expect(canvas).toHaveAttribute("data-edited-tiles", "0");
+  expect(await pixels()).toBe(auto);
+  expect(await page.evaluate(() => localStorage.getItem("lte-save"))).toBe(
+    "camp-conservé",
+  );
 });

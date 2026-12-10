@@ -434,7 +434,7 @@ function resultBuilder(s: Campaign) {
             .filter((t) => t.attacker === u.id && t.hpAfter === 0)
             .map((t) => t.defender),
         ).size;
-        const amount = kills ? 65 + Math.max(0, kills - 1) * 40 : 25;
+        const amount = kills ? 32 + Math.max(0, kills - 1) * 20 : 12;
         result.xp.push({
           id: u.id,
           amount,

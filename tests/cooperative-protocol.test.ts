@@ -14,7 +14,8 @@ function fixture(owner: 1 | 2 = 2) {
   s.initiativeVersion = 2;
   s.common = { round: 1, index: 0, queue: [`p${owner}a`, "p1b"] };
   const sent: unknown[] = [],
-    story: unknown[] = [];
+    story: unknown[] = [],
+    checkpoints: { campaign: Campaign; revision: number }[] = [];
   let stable = true;
   const session = new CooperativeSession({
     get: () => s,
@@ -24,6 +25,8 @@ function fixture(owner: 1 | 2 = 2) {
     },
     story: (...c) => story.push(c),
     status: () => {},
+    checkpoint: (campaign, revision) =>
+      checkpoints.push({ campaign: structuredClone(campaign), revision }),
   });
   const wire = session as any;
   wire.room = {
@@ -39,6 +42,7 @@ function fixture(owner: 1 | 2 = 2) {
     wire,
     sent,
     story,
+    checkpoints,
     get: () => s,
     stable: (v: boolean) => (stable = v),
   };
@@ -59,7 +63,10 @@ test("coop : une proposition du joueur 2 est acquittée une seule fois, les rév
   f.wire.receive({ kind: "submit", base: 0, raw: JSON.stringify(s) });
   assert.equal(f.session.revision, 1);
   assert.equal(current(f.get())?.id, "p1b");
-  assert.deepEqual(f.sent[0], { kind: "ack", revision: 1 });
+  const accepted = f.sent[0] as { kind: string; revision: number; raw: string };
+  assert.equal(accepted.kind, "snapshot");
+  assert.equal(accepted.revision, 1);
+  assert.equal(JSON.parse(accepted.raw).common.index, 1);
   f.wire.receive({ kind: "submit", base: 0, raw: JSON.stringify(s) });
   assert.equal(f.session.revision, 1);
   assert.equal((f.sent[1] as any).kind, "snapshot");
@@ -178,4 +185,50 @@ test("coop : un snapshot inchangé ne supprime pas le déplacement provisoire de
     raw: authoritative,
   });
   assert.equal(f.get().units.find((u) => u.id === actor.id)!.x, oldX);
+});
+
+test("coop : une demande explicite renvoie l’état officiel sans réappliquer les récompenses", () => {
+  const host = fixture(2),
+    guest = fixture(2);
+  guest.session.owner = 2;
+  const submitted = structuredClone(host.get());
+  submitted.common.index = 1;
+  submitted.units[0].hp -= 2;
+  submitted.units[3].xp += 5;
+  host.wire.receive({
+    kind: "submit",
+    base: 0,
+    raw: JSON.stringify(submitted),
+  });
+  guest.wire.receive(host.sent.at(-1));
+  guest.get().units[0].hp = 1;
+  guest.session.requestSync();
+  host.wire.receive(guest.sent.at(-1));
+  const reply = host.sent.at(-1);
+  guest.wire.receive(reply);
+  guest.wire.receive(reply);
+  assert.deepEqual(guest.get().units, host.get().units);
+  assert.equal(guest.get().units[3].xp, submitted.units[3].xp);
+  assert.equal(host.session.revision, 1);
+  assert.equal(guest.session.revision, 1);
+});
+
+test("coop : les PV, les morts et l’expérience sont sauvegardés seulement à la validation de l’action", () => {
+  const host = fixture(1);
+  const campaign = host.get();
+  host.stable(false);
+  campaign.units[4].hp = 0;
+  campaign.units[0].xp += 5;
+  host.session.flush();
+  assert.equal(host.checkpoints.length, 0);
+  assert.equal(host.sent.length, 0);
+  campaign.common.index = 1;
+  host.stable(true);
+  host.session.flush();
+  host.session.flush();
+  assert.equal(host.checkpoints.length, 1);
+  assert.equal(host.checkpoints[0].revision, 1);
+  assert.equal(host.checkpoints[0].campaign.units[4].hp, 0);
+  assert.equal(host.checkpoints[0].campaign.units[0].xp, campaign.units[0].xp);
+  assert.equal(host.checkpoints[0].campaign.common.index, 1);
 });

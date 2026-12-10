@@ -55,13 +55,11 @@ Fin actuelle : après sécurisation, les clés permettent d’ouvrir la prison s
 
 ## 3 — Le château oublié
 
-Trame prévue : arrivée en plein jour, les deux groupes ensemble. Les Sans-Repos se terrent à l’intérieur, à l’abri de la lumière. Exploration des salles, ouverture/destruction de portes, découverte progressive et sécurisation du château. Après la victoire, installation commune et nom « Château de l’Alliance ».
+Les deux expéditions quittent le camp ensemble à 22 h et atteignent le château à midi. Rodéric poursuit sa propre mission avec sa résistance. Maëlys prévient les héros que les Sans-Repos s’abritent dans les pièces sombres pendant le jour.
 
-Proposition de répliques à modifier :
-Rodéric : « Ce château pourrait nous servir de refuge. »
-Maëlys : « Les Sans-Repos s’abritent à l’intérieur. Si nous entrons, nous les réveillerons. »
-Héros chevalier : « Alors avançons salle par salle. »
-Héros viking : « Une fois les lieux nettoyés, nous aurons enfin un toit. »
+Le plan validé du château est utilisé en campagne. Forcer une porte prend une activation et révèle les espaces accessibles. Les Sans-Repos placés derrière les portes restent en attente jusqu’à la découverte de leur salle. Leur niveau est calculé d’après celui de l’armée à l’arrivée.
+
+Après la victoire, une ellipse illustrée de deux jours montre les réparations et le rangement. Le refuge prend le nom choisi par l’alliance et son étendard apparaît sur la carte du monde. La sauvegarde enregistre la possession du château et le début du chapitre IV comme point de reprise. La campagne s’arrête à l’écran « Un nouveau foyer ».
 
 ## 4 — Deux chemins / La première nuit
 

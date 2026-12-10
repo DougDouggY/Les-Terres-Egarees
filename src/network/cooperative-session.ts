@@ -1,3 +1,4 @@
+import { gameBuild as BUILD, type RecoverySeat } from "./recovery";
 import type { PostludeIntent } from "../game/alliance-postlude";
 import { CoopRoom, type RoomMessage } from "./room";
 import type { Campaign } from "../game/types";
@@ -6,6 +7,7 @@ import { leadershipVacancies } from "../game/leadership";
 import { current } from "../game/campaign";
 import { sharedChapterScene } from "../game/cooperation";
 export type StoryCommand =
+  | { kind: "chapter3"; stage: NonNullable<Campaign["chapter3"]>["stage"] }
   | { kind: "army"; unit: string; reserve: boolean }
   | { kind: "postlude"; revision: number; intent: PostludeIntent }
   | { kind: "next"; id: string; page: number }
@@ -30,10 +32,6 @@ export function turnAuthority(s: Campaign): 1 | 2 {
   const actor = current(s);
   return actor && !isAutomaticUnit(actor) && actor.owner === 2 ? 2 : 1;
 }
-const BUILD =
-  typeof window === "undefined"
-    ? "test"
-    : import.meta.env.VITE_APP_REVISION || "local";
 export class CooperativeSession {
   room?: CoopRoom;
   owner: 1 | 2 = 1;
@@ -42,16 +40,23 @@ export class CooperativeSession {
   private last = "";
   private initialized = false;
   private applying = false;
+  private official = "";
+  private reconnecting = false;
+  private syncAt = 0;
   private timer?: ReturnType<typeof setInterval>;
   constructor(
     private hooks: {
       get: () => Campaign | null;
       stable: () => boolean;
+      canApply?: () => boolean;
+      synchronized?: () => void;
       apply: (raw: string, owner: 1 | 2) => void;
       story: (owner: 1 | 2, command: StoryCommand) => void;
       status: (text: string, connected: boolean) => void;
       presentation?: (event: unknown) => void;
-      connected?: () => void;
+      connected?: (resuming: boolean) => void;
+      checkpoint?: (campaign: Campaign, revision: number) => void;
+      trace?: (kind: string, revision: number) => void;
       lobby?: (sender: 1 | 2, data: unknown) => void;
     },
   ) {}
@@ -69,18 +74,31 @@ export class CooperativeSession {
       !this.active || (this.connected && !this.pending && this.initialized)
     );
   }
-  start(host: boolean, code?: string) {
+  start(host: boolean, code?: string, recovery?: RecoverySeat, revision = 0) {
     this.close();
     this.owner = host ? 1 : 2;
+    this.revision = revision;
     this.room = new CoopRoom(
       host,
       code,
       (m) => this.receive(m),
-      (text, connected) => this.hooks.status(text, connected),
+      (text, connected) => {
+        if (!this.host && this.initialized && !connected) {
+          this.pending = true;
+          this.reconnecting = true;
+          this.syncAt = Date.now();
+        }
+        this.hooks.status(text, connected);
+      },
+      recovery,
     );
     this.last =
       host && this.hooks.get() ? campaignFingerprint(this.hooks.get()!) : "";
     this.initialized = host;
+    if (host && this.hooks.get()) {
+      this.authority = turnAuthority(this.hooks.get()!);
+      this.capture(this.hooks.get()!);
+    }
     this.timer = setInterval(() => this.flush(), 100);
     void this.room.open();
     return this.room.code;
@@ -93,24 +111,38 @@ export class CooperativeSession {
     this.initialized = true;
     this.authority = turnAuthority(this.hooks.get()!);
     this.last = campaignFingerprint(this.hooks.get()!);
+    this.capture(this.hooks.get()!);
     this.snapshot();
   }
-  private snapshot() {
-    const s = this.hooks.get();
-    if (s)
+  private capture(s: Campaign) {
+    this.official = JSON.stringify(s);
+    this.hooks.checkpoint?.(s, this.revision);
+  }
+  private snapshot(force = false) {
+    if (this.official)
       this.room?.send({
         kind: "snapshot",
         build: BUILD,
         revision: this.revision,
-        raw: JSON.stringify(s),
+        raw: this.official,
+        force,
       });
   }
   flush() {
-    if (!this.connected || this.applying || !this.initialized || this.pending)
+    if (this.applying) return;
+    if (
+      !this.host &&
+      this.pending &&
+      this.connected &&
+      Date.now() - this.syncAt > 2500
+    ) {
+      this.requestSync();
+      return;
+    }
+    if ((!this.connected && !this.host) || !this.initialized || this.pending)
       return;
     const s = this.hooks.get();
-    if (!s || (!s.scene && !this.hooks.stable())) return;
-    if (!this.host && !s.scene && !this.hooks.stable()) return;
+    if (!s || !this.hooks.stable()) return;
     const next = campaignFingerprint(s);
     if (next === this.last) return;
     // A guest may hand the activation back by submitting its completed action.
@@ -121,15 +153,24 @@ export class CooperativeSession {
     if (this.host) {
       this.revision++;
       this.authority = turnAuthority(s);
+      this.capture(s);
       this.snapshot();
     } else {
       this.pending = true;
+      this.syncAt = Date.now();
       this.room?.send({
         kind: "submit",
         base: this.revision,
         raw: JSON.stringify(s),
       });
     }
+  }
+  requestSync() {
+    if (this.host || !this.connected || this.hooks.canApply?.() === false)
+      return;
+    this.pending = true;
+    this.syncAt = Date.now();
+    this.room?.send({ kind: "sync-request" });
   }
   presentation(event: unknown) {
     if (this.canPlay)
@@ -158,12 +199,22 @@ export class CooperativeSession {
         return;
       }
       if (m.kind === "connected") {
-        this.hooks.connected?.();
+        const resuming = this.host
+          ? !!this.official
+          : this.initialized || this.pending;
+        if (resuming && !this.host) {
+          this.pending = true;
+          this.syncAt = Date.now();
+        }
+        this.hooks.connected?.(resuming);
         if (!this.host) return;
-        const s = this.hooks.get();
-        if (!s) return;
-        this.authority = turnAuthority(s);
-        this.snapshot();
+        this.flush();
+        this.snapshot(true);
+        return;
+      }
+      if (m.kind === "sync-request" && this.host) {
+        this.flush();
+        this.snapshot(true);
         return;
       }
       if (m.kind === "snapshot" && !this.host) {
@@ -179,7 +230,8 @@ export class CooperativeSession {
           typeof m.raw !== "string" ||
           m.raw.length > 3000000 ||
           !Number.isInteger(m.revision) ||
-          Number(m.revision) < this.revision
+          (Number(m.revision) < this.revision &&
+            !(this.reconnecting && m.force === true))
         )
           return;
         // A redundant host snapshot must not erase a guest's tentative move.
@@ -187,10 +239,16 @@ export class CooperativeSession {
         if (
           this.initialized &&
           !this.pending &&
+          m.force !== true &&
           Number(m.revision) === this.revision &&
           campaignFingerprint(JSON.parse(m.raw) as Campaign) === this.last
         )
           return;
+        if (this.initialized && this.hooks.canApply?.() === false) {
+          this.pending = true;
+          this.syncAt = Date.now();
+          return;
+        }
         this.applying = true;
         this.hooks.apply(m.raw, 2);
         const s = this.hooks.get()!;
@@ -198,18 +256,11 @@ export class CooperativeSession {
         this.authority = turnAuthority(s);
         this.last = campaignFingerprint(s);
         this.pending = false;
+        this.reconnecting = false;
         this.initialized = true;
-        return;
-      }
-      if (
-        m.kind === "ack" &&
-        !this.host &&
-        this.pending &&
-        m.revision === this.revision + 1
-      ) {
-        this.revision = Number(m.revision);
-        this.pending = false;
-        if (this.hooks.get()) this.authority = turnAuthority(this.hooks.get()!);
+        this.capture(s);
+        this.hooks.trace?.("État officiel reçu", this.revision);
+        this.hooks.synchronized?.();
         return;
       }
       if (m.kind === "submit" && this.host) {
@@ -223,7 +274,7 @@ export class CooperativeSession {
           typeof m.raw !== "string" ||
           m.raw.length > 3000000
         ) {
-          this.snapshot();
+          this.snapshot(true);
           return;
         }
         this.applying = true;
@@ -231,7 +282,9 @@ export class CooperativeSession {
         this.last = campaignFingerprint(this.hooks.get()!);
         this.authority = turnAuthority(this.hooks.get()!);
         this.revision++;
-        this.room?.send({ kind: "ack", revision: this.revision });
+        this.capture(this.hooks.get()!);
+        this.snapshot();
+        this.hooks.trace?.("Action invitée validée", this.revision);
         return;
       }
       if (
@@ -239,7 +292,8 @@ export class CooperativeSession {
         this.host &&
         ((this.hooks.get()?.alliancePostlude &&
           (m.command as StoryCommand)?.kind === "postlude") ||
-          (m.command as StoryCommand)?.kind === "army")
+          (m.command as StoryCommand)?.kind === "army" ||
+          (m.command as StoryCommand)?.kind === "chapter3")
       ) {
         const command = m.command as StoryCommand;
         this.hooks.story(2, command);
@@ -254,7 +308,8 @@ export class CooperativeSession {
         const c = m.command as StoryCommand;
         if (!c || !["next", "scene-read", "vote", "confirm"].includes(c.kind))
           return;
-        if (c.kind === "postlude" || c.kind === "army") return;
+        if (c.kind === "postlude" || c.kind === "army" || c.kind === "chapter3")
+          return;
         const p = this.hooks.get()!.chapter1!.pending!;
         if (
           (c.kind === "next" || c.kind === "scene-read") &&
@@ -275,6 +330,10 @@ export class CooperativeSession {
         this.flush();
       }
     } catch {
+      this.hooks.trace?.(
+        "Message de synchronisation interrompu",
+        this.revision,
+      );
       this.hooks.status(
         "La synchronisation a été interrompue. Quittez le salon puis reprenez la dernière sauvegarde de l’hôte.",
         false,
@@ -284,6 +343,9 @@ export class CooperativeSession {
       this.applying = false;
     }
   }
+  suspend() {
+    this.room?.suspend();
+  }
   close() {
     clearInterval(this.timer);
     this.room?.close();
@@ -292,6 +354,9 @@ export class CooperativeSession {
     this.pending = false;
     this.initialized = false;
     this.last = "";
+    this.official = "";
+    this.reconnecting = false;
+    this.syncAt = 0;
     this.authority = 1;
   }
 }

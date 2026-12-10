@@ -77,6 +77,8 @@ test("Worker complet : site officiel, ressources, configuration et API sur le m√
   );
   expect((await request.get("/release.json")).status()).toBe(200);
   await page.locator('[data-action="coop-menu"]').click();
+  await page.locator('[data-action="coop-host"]').click();
+  await page.locator(".coop-server-settings summary").click();
   await expect(page.locator("#coop-local-only")).not.toBeChecked();
   await expect(page.locator("#coop-relay")).toHaveValue("");
   expect(errors).toEqual([]);

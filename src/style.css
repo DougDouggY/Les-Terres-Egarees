@@ -8638,6 +8638,10 @@ textarea,
   font-size: 12px;
   cursor: pointer;
 }
+body:has(.scale-vote) .coop-banner {
+  top: 8px;
+  bottom: auto;
+}
 .coop-banner[data-connected="false"] {
   border-color: #db9b64;
   color: #ffcc9c;
@@ -10468,4 +10472,28 @@ body:has(.own-creation-wait) .coop-banner[data-connected="true"] {
 }
 .scale-vote footer p {
   margin: 0;
+}
+
+.castle-installation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.castle-installation figure,
+.castle-world {
+  margin: 0;
+}
+.castle-installation img,
+.castle-world img {
+  display: block;
+  width: 100%;
+}
+.castle-world {
+  position: relative;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.castle-world > div {
+  position: relative;
 }

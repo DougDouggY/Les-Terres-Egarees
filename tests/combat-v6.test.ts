@@ -15,10 +15,10 @@ test("V6 défenseur sans riposte : XP unique, uniquement pour les participants r
     r.xp.map((x) => x.id),
     [b.id],
   );
-  assert.equal(r.xp[0].amount, 25);
+  assert.equal(r.xp[0].amount, 12);
   assert.ok(!r.xp.some((x) => x.id === spectator.id));
   E.applyXp(s, r);
-  assert.equal(b.xp, 25);
+  assert.equal(b.xp, 12);
 });
 test("V6 attaque et ripostes : un seul crédit au participant allié", () => {
   const s = createSandbox(),
@@ -33,7 +33,7 @@ test("V6 attaque et ripostes : un seul crédit au participant allié", () => {
     [a.id],
   );
   assert.equal(new Set(r.xp.map((e) => e.id)).size, r.xp.length);
-  assert.ok(r.xp.every((e) => e.amount === 25));
+  assert.ok(r.xp.every((e) => e.amount === 12));
 });
 test("V6 conservation exacte des appels d’éclair V4 et de leur trajectoire", () => {
   const old = fs.readFileSync("tests/fixtures/v4-lightning.txt", "utf8"),

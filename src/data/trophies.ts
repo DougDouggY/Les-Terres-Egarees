@@ -56,7 +56,6 @@ add(
   true,
   "our-home",
   1,
-  "Le chapitre III est encore une carte de test, sans conclusion scénarisée officielle.",
 );
 add(
   "story-end",

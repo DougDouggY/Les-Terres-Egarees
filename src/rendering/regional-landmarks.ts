@@ -1,3 +1,4 @@
+import { FOREST_CROP } from "../data/compact-forest-map";
 import type { Cell } from "../game/types";
 const crops = new WeakMap<HTMLImageElement, Map<number, HTMLCanvasElement>>();
 /** Trim alpha margins only, never the subject: used for complete tree silhouettes. */
@@ -107,6 +108,12 @@ export function regionalMountainSilhouettes(
     visit(k + 128);
   }
   mc.putImageData(pixels, 0, 0);
+  if (width === FOREST_CROP.width && height === FOREST_CROP.height) {
+    for (const cell of cells)
+      if (cell.terrain === "rock")
+        c.drawImage(mountain, cell.x * 64, cell.y * 64, 64, 64);
+    return;
+  }
   for (const cell of cells)
     if (
       cell.terrain === "rock" &&

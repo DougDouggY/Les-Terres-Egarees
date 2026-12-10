@@ -148,6 +148,7 @@ export type Campaign = {
   portraits?: import("./portraits").PortraitState;
   enemyGroups?: Record<string, import("./enemy-activation").EnemyGroup>;
   mapId?: import("./active-map").MapId;
+  chapter3?: import("./chapter3").ChapterThree;
   chapter2?: import("./chapter2").ChapterTwoProgress;
   forestChapter?: import("./forest-chapter").ForestProgress;
   developmentTest?: "chapter-one";

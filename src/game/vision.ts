@@ -86,7 +86,10 @@ export function visibility(s: Campaign) {
     });
   }
   for (const u of alive(s))
-    if (s.players.some((p) => p.visible.includes(key(u.x, u.y))))
+    if (
+      s.players.some((p) => p.visible.includes(key(u.x, u.y))) &&
+      !(s.mapId === "castle" && u.owner === 0 && !cell(u.x, u.y)?.walk)
+    )
       discoverUnit(s, u, u.owner !== 0);
   s.players.forEach(
     (p) => (p.explored = [...new Set([...p.explored, ...p.visible])]),
@@ -94,4 +97,5 @@ export function visibility(s: Campaign) {
 }
 export const seen = (s: Campaign, owner: 1 | 2, u: Unit) =>
   s.players[owner - 1].visible.includes(key(u.x, u.y)) &&
-  (u.owner !== 3 - owner || s.merged);
+  (u.owner !== 3 - owner || s.merged) &&
+  !(s.mapId === "castle" && u.owner === 0 && !cell(u.x, u.y)?.walk);

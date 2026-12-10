@@ -1,3 +1,4 @@
+import { checkCastleVictory } from "./chapter3";
 import { trophyEvent, playerTrophyUnit } from "./trophy-events";
 import {
   beginCampRound,
@@ -203,7 +204,7 @@ function event(s: Campaign, id: string) {
 }
 export function encounter(s: Campaign) {
   visibility(s);
-  if (s.unitReview) return false;
+  if (s.unitReview || s.mapId === "castle") return false;
   if (s.campBattle) return campEncounter(s);
   if (s.forestChapter) return forestEncounter(s);
   if (chapterEnabled(s)) return chapterEncounter(s);
@@ -314,6 +315,10 @@ export function checkEnd(s: Campaign) {
     for (const u of s.units) if (u.summonedBy) u.hp = 0;
     s.phase = "defeat";
     s.scene = null;
+    return;
+  }
+  if (s.mapId === "castle") {
+    checkCastleVictory(s);
     return;
   }
   if (s.campBattle) {

@@ -1,3 +1,4 @@
+import { automaticSaves } from "../game/automatic-saves";
 import { ManualSaves } from "../game/manual-saves";
 import { activateMap } from "../game/active-map";
 import { decode, encode } from "../game/save";
@@ -38,18 +39,21 @@ export function openSaveManager(
     id: string;
     action: "delete" | "overwrite" | "legacy-delete";
   } | null = null;
+  let backups = automaticSaves();
   const render = (error = "") => {
+    backups = automaticSaves();
     let slots: ReturnType<ManualSaves["list"]> = [];
     try {
       slots = store.list();
     } catch (e) {
       error = (e as Error).message;
     }
-    modal.innerHTML = `<section class="modal save-dialog" role="dialog" aria-modal="true" aria-label="Sauvegardes manuelles"><header><h2>Sauvegardes manuelles</h2><button data-slot-close aria-label="Fermer les sauvegardes">✕</button></header><p class="save-error" role="status">${esc(error || snapshotError)}</p>${snapshot ? '<form data-slot-create><label>Nom de la sauvegarde<input name="name" maxlength="64" placeholder="Officielle" required></label><button class="primary">Créer une sauvegarde</button></form>' : ""}<div class="save-slots">${slots.map((s) => `<article data-slot="${esc(s.id)}"><strong>${esc(s.name)}</strong><small>${esc(s.chapter)} · ${esc(s.progression)}<br><time>${new Date(s.updatedAt).toLocaleString("fr-FR")}</time></small>${pending?.id === s.id ? `<div role="alert"><p>${pending.action === "delete" ? "Supprimer" : "Écraser"} « ${esc(s.name)} » ?</p><button data-slot-confirm>Confirmer</button><button data-slot-cancel>Annuler</button></div>` : `<div class="save-slot-actions"><button data-slot-load>Charger</button><button data-slot-rename>Renommer</button>${snapshot ? "<button data-slot-overwrite>Écraser</button>" : ""}<button class="save-delete" data-slot-delete aria-label="Supprimer ${esc(s.name)}"><span aria-hidden="true">🗑</span> Supprimer</button></div>`}</article>`).join("") || "<p>Aucune sauvegarde manuelle.</p>"}</div>${[
-      "lte-save",
-      "lte-chapter-one-test",
-      "lte-chapter-one-start",
-    ]
+    modal.innerHTML = `<section class="modal save-dialog" role="dialog" aria-modal="true" aria-label="Sauvegardes"><header><h2>Sauvegardes manuelles</h2><button data-slot-close aria-label="Fermer les sauvegardes">✕</button></header><p class="save-error" role="status">${esc(error || snapshotError)}</p>${snapshot ? '<form data-slot-create><label>Nom de la sauvegarde<input name="name" maxlength="64" placeholder="Officielle" required></label><button class="primary">Créer une sauvegarde</button></form>' : ""}<div class="save-slots">${slots.map((s) => `<article data-slot="${esc(s.id)}"><strong>${esc(s.name)}</strong><small>${esc(s.chapter)} · ${esc(s.progression)}<br><time>${new Date(s.updatedAt).toLocaleString("fr-FR")}</time></small>${pending?.id === s.id ? `<div role="alert"><p>${pending.action === "delete" ? "Supprimer" : "Écraser"} « ${esc(s.name)} » ?</p><button data-slot-confirm>Confirmer</button><button data-slot-cancel>Annuler</button></div>` : `<div class="save-slot-actions"><button data-slot-load>Charger</button><button data-slot-rename>Renommer</button>${snapshot ? "<button data-slot-overwrite>Écraser</button>" : ""}<button class="save-delete" data-slot-delete aria-label="Supprimer ${esc(s.name)}"><span aria-hidden="true">🗑</span> Supprimer</button></div>`}</article>`).join("") || "<p>Aucune sauvegarde manuelle.</p>"}</div>${backups
+      .map(
+        (entry, index) =>
+          `<article class="legacy-save"><span>Automatique · ${entry.scope === "solo" ? "Solo" : "Coopération"} · <time>${new Date(entry.time).toLocaleString("fr-FR")}</time></span><button data-slot-auto="${index}">Charger sans modifier</button></article>`,
+      )
+      .join("")}${["lte-save", "lte-chapter-one-test", "lte-chapter-one-start"]
       .filter((k) => localStorage.getItem(k))
       .map(
         (k) =>
@@ -86,6 +90,12 @@ export function openSaveManager(
     if (b.hasAttribute("data-slot-load"))
       run(() => {
         const s = store.load(id!);
+        modal.remove();
+        onLoad(s);
+      });
+    if (b.dataset.slotAuto !== undefined)
+      run(() => {
+        const s = decode(backups[Number(b.dataset.slotAuto)].payload);
         modal.remove();
         onLoad(s);
       });

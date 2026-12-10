@@ -89,6 +89,7 @@ export function observeStoryTrophies(s: Campaign) {
       owner,
     );
   const g = s.units.find((u) => u.id === "geraud");
+  trophyOnce(s, "our-home", s.chapter3?.stage === "complete");
   trophyOnce(s, "geraud", !!s.forestChapter?.geraudRecruited, g?.owner);
   trophyOnce(s, "prison-burned", s.campBattle?.prison === "burned");
   trophyOnce(

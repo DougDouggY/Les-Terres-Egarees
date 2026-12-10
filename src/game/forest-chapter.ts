@@ -3,7 +3,7 @@ import { hashSeed } from "./rng";
 import { namedRecruitPaths } from "../data/recruit-paths";
 import { beginChapterTwo } from "./chapter2";
 import { ensurePortraits } from "./portraits";
-import { generateStatistics } from "./progression";
+import { gainLevel, generateStatistics } from "./progression";
 import { patrolDeployment, commitPatrol } from "./patrol-staging";
 import type { Campaign, Unit } from "./types";
 import type { ForestSceneId } from "../data/forest-chapter";
@@ -323,7 +323,15 @@ export function finishForestScene(s: Campaign, id: ForestSceneId) {
     const g = s.units.find((u) => u.id === "geraud")!;
     const owner = ownerForFaction(s, "knight");
     claimRecruit(s, { id: "geraud", eligibility: "knight" }, owner);
-    // Deliberately leave every queue, current index, PV, position and status unchanged.
+    const level = Math.min(
+      classes[g.classId!].maxLevel,
+      chapterArmyLevel(s, owner, 1),
+    );
+    const growth = {
+      seed: hashSeed(`${g.statSeed ?? s.seed}:geraud-recruitment`),
+    };
+    while (g.level < level) gainLevel(growth, g);
+    // Keep his initiative slot, equipment and existing wounds.
     g.owner = owner;
     g.front = owner;
     delete g.aiTargetId;

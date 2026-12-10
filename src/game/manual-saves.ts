@@ -72,20 +72,27 @@ export class ManualSaves {
       payload: encode(structuredClone(state)),
       chapter: state.unitReview
         ? "Essai temporaire des unités"
-        : state.chapter2
-          ? "Chapitre II — Un ennemi commun"
-          : state.forestChapter
-            ? "Chapitre 1 — Pour ne pas oublier"
-            : "Prologue — Les Terres Égarées",
-      progression: state.chapter2
-        ? {
-            introduction: "Présentation du chapitre II",
-            cave: "Dans la grotte de Maëlys",
-            visitors: "Rencontre des Écorcheurs",
-            departure: "Départ de la grotte",
-            "awaiting-battle": "En route avec les Écorcheurs",
-          }[state.chapter2.stage]
-        : `Tour ${state.common.round} · ${state.phase} · ${state.forestChapter?.stage ?? state.chapter1?.pending?.id ?? "Carte tactique"}`,
+        : state.chapter3
+          ? "Chapitre III — Le château oublié"
+          : state.chapter2
+            ? "Chapitre II — Un ennemi commun"
+            : state.forestChapter
+              ? "Chapitre 1 — Pour ne pas oublier"
+              : "Prologue — Les Terres Égarées",
+      progression:
+        state.chapter3?.stage === "complete"
+          ? "Un nouveau foyer · Prêt pour le chapitre IV"
+          : state.chapter3
+            ? `Tour ${state.common.round} · Le château oublié`
+            : state.chapter2
+              ? {
+                  introduction: "Présentation du chapitre II",
+                  cave: "Dans la grotte de Maëlys",
+                  visitors: "Rencontre des Écorcheurs",
+                  departure: "Départ de la grotte",
+                  "awaiting-battle": "En route avec les Écorcheurs",
+                }[state.chapter2.stage]
+              : `Tour ${state.common.round} · ${state.phase} · ${state.forestChapter?.stage ?? state.chapter1?.pending?.id ?? "Carte tactique"}`,
     };
   }
   load(id: string) {

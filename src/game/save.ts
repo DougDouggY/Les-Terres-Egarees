@@ -1,3 +1,4 @@
+import { castleFloorExists, validateChapterThree } from "./chapter3";
 import { validateArmyReserve } from "./army";
 import {
   validateAlliancePostlude,
@@ -66,14 +67,19 @@ export function decode(raw: string): Campaign {
     throw Error("Sauvegarde incompatible");
   if (
     s.mapId !== undefined &&
-    !["prologue", "forest", "forest-compact", "camp-battle"].includes(s.mapId)
+    !["prologue", "forest", "forest-compact", "camp-battle", "castle"].includes(
+      s.mapId,
+    )
   )
     throw Error("Carte inconnue");
   activateMap(s.mapId ?? "prologue");
+  validateChapterThree(s);
   if (s.forestChapter) {
     const f = s.forestChapter;
     if (
-      !["forest", "forest-compact", "camp-battle"].includes(s.mapId) ||
+      !["forest", "forest-compact", "camp-battle", "castle"].includes(
+        s.mapId,
+      ) ||
       ![
         "introduction",
         "choice",
@@ -372,7 +378,8 @@ export function validate(s: Campaign) {
     if (
       !Number.isInteger(u.x) ||
       !Number.isInteger(u.y) ||
-      !cell(u.x, u.y)?.walk
+      (!cell(u.x, u.y)?.walk &&
+        !(s.mapId === "castle" && u.owner === 0 && castleFloorExists(u.x, u.y)))
     )
       throw Error("Unité hors grille ou sur obstacle");
     if (u.hp > 0) {

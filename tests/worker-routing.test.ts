@@ -131,12 +131,14 @@ test("relais : le serveur confirme une connexion de transport même si l’ongle
     count: 0,
   };
   const host = {
+    readyState: 1,
     deserializeAttachment: () => seat,
     serializeAttachment: () => {},
     send: (m: string) => hostMessages.push(m),
     close: () => {},
   };
   const guest = {
+    readyState: 1,
     deserializeAttachment: () => ({ ...seat, owner: 2, member: "guest" }),
     send: (m: string) => guestMessages.push(m),
   };
